@@ -17,6 +17,10 @@ class Rotas {
   static String servicoDetalhe(int idOferta) => '/paciente/servicos/$idOferta';
   static String servicoHorarios(int idOferta) =>
       '/paciente/servicos/$idOferta/horarios';
+  static String agendamentoConfirmar(int idOferta) =>
+      '/paciente/servicos/$idOferta/horarios/confirmar';
+  static String agendamentoSucesso(int idOferta) =>
+      '/paciente/servicos/$idOferta/sucesso';
 
   // Área do prestador (abas)
   static const prestadorAgenda = '/prestador/agenda';

@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../models/visoes/escolha_horario.dart';
 import '../providers/sessao_provider.dart';
 import '../screens/auth/cadastro_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/comum/em_construcao_screen.dart';
 import '../screens/comum/perfil_screen.dart';
 import '../screens/demo/design_system_demo_screen.dart';
+import '../screens/paciente/agendamento_sucesso_screen.dart';
+import '../screens/paciente/confirmar_agendamento_screen.dart';
+import '../screens/paciente/horarios_screen.dart';
 import '../screens/paciente/inicio_screen.dart';
 import '../screens/paciente/paciente_shell.dart';
 import '../screens/paciente/servico_detalhe_screen.dart';
@@ -86,8 +90,22 @@ GoRouter criarRouter(SessaoProvider sessao) {
                   routes: [
                     GoRoute(
                       path: 'horarios', // /paciente/servicos/13/horarios
-                      builder: (context, state) => const EmConstrucaoScreen(
-                          titulo: 'Horários', etapa: 5),
+                      builder: (context, state) => HorariosScreen(
+                        idOferta: int.parse(state.pathParameters['id']!),
+                      ),
+                      routes: [
+                        GoRoute(
+                          path: 'confirmar',
+                          builder: (context, state) =>
+                              _comEscolha(state, (escolha) =>
+                                  ConfirmarAgendamentoScreen(escolha: escolha)),
+                        ),
+                      ],
+                    ),
+                    GoRoute(
+                      path: 'sucesso', // /paciente/servicos/13/sucesso
+                      builder: (context, state) => _comEscolha(state,
+                          (escolha) => AgendamentoSucessoScreen(escolha: escolha)),
                     ),
                   ],
                 ),
@@ -139,6 +157,17 @@ GoRouter criarRouter(SessaoProvider sessao) {
       ),
     ],
   );
+}
+
+/// Telas de confirmação/sucesso recebem a escolha pelo `extra`. Se ela não
+/// existir (ex.: app reiniciado nessa tela), voltamos para a ficha.
+Widget _comEscolha(
+  GoRouterState state,
+  Widget Function(EscolhaHorario escolha) tela,
+) {
+  final escolha = state.extra;
+  if (escolha is EscolhaHorario) return tela(escolha);
+  return ServicoDetalheScreen(idOferta: int.parse(state.pathParameters['id']!));
 }
 
 /// Atalho para criar uma aba com uma tela raiz.
