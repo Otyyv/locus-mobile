@@ -16,6 +16,7 @@ class FaixaDatas extends StatelessWidget {
     required this.selecionado,
     required this.onSelecionar,
     this.ativo,
+    this.controller,
   });
 
   final List<DateTime> dias;
@@ -23,11 +24,18 @@ class FaixaDatas extends StatelessWidget {
   final ValueChanged<DateTime> onSelecionar;
   final bool Function(DateTime dia)? ativo;
 
+  /// Opcional: controla a rolagem (ex.: abrir já posicionado em "hoje").
+  final ScrollController? controller;
+
+  /// Largura de cada dia + espaço entre eles (para calcular a rolagem).
+  static const larguraItem = 60.0 + AppSpacing.xs;
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: 84,
       child: ListView.separated(
+        controller: controller,
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
         itemCount: dias.length,

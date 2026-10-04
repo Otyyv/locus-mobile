@@ -17,7 +17,9 @@ import '../screens/paciente/inicio_screen.dart';
 import '../screens/paciente/paciente_shell.dart';
 import '../screens/paciente/servico_detalhe_screen.dart';
 import '../screens/paciente/servicos_screen.dart';
-import '../widgets/abas_scaffold.dart';
+import '../screens/prestador/agenda_screen.dart';
+import '../screens/prestador/atendimento_detalhe_screen.dart';
+import '../screens/prestador/prestador_shell.dart';
 import 'rotas.dart';
 
 /// Cria o roteador do app.
@@ -130,44 +132,36 @@ GoRouter criarRouter(SessaoProvider sessao) {
 
       // ------------------------ PRESTADOR -------------------------
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) => AbasScaffold(
-          navigationShell: navigationShell,
-          destinos: const [
-            NavigationDestination(
-              icon: Icon(Icons.calendar_month_outlined),
-              selectedIcon: Icon(Icons.calendar_month),
-              label: 'Agenda',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.hourglass_empty),
-              selectedIcon: Icon(Icons.hourglass_full),
-              label: 'Lista de espera',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.notifications_outlined),
-              selectedIcon: Icon(Icons.notifications),
-              label: 'Avisos',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person),
-              label: 'Perfil',
-            ),
-          ],
-        ),
+        builder: (context, state, navigationShell) =>
+            PrestadorShell(navigationShell: navigationShell),
         branches: [
-          _aba(
-            Rotas.prestadorAgenda,
-            const EmConstrucaoScreen(titulo: 'Agenda', etapa: 7),
+          // Aba Agenda (+ detalhe do atendimento + horários)
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Rotas.prestadorAgenda,
+                builder: (context, state) => const AgendaScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'atendimento/:id', // /prestador/agenda/atendimento/5
+                    builder: (context, state) => AtendimentoDetalheScreen(
+                      idAgendamento: int.parse(state.pathParameters['id']!),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'horarios', // /prestador/agenda/horarios
+                    builder: (context, state) =>
+                        const EmConstrucaoScreen(titulo: 'Horários', etapa: 8),
+                  ),
+                ],
+              ),
+            ],
           ),
           _aba(
             Rotas.prestadorListaEspera,
             const EmConstrucaoScreen(titulo: 'Lista de espera', etapa: 8),
           ),
-          _aba(
-            Rotas.prestadorAvisos,
-            const EmConstrucaoScreen(titulo: 'Avisos', etapa: 8),
-          ),
+          _aba(Rotas.prestadorAvisos, const AvisosScreen()),
           _aba(Rotas.prestadorPerfil, const PerfilScreen()),
         ],
       ),

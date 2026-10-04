@@ -27,4 +27,9 @@ class Rotas {
   static const prestadorListaEspera = '/prestador/lista-espera';
   static const prestadorAvisos = '/prestador/avisos';
   static const prestadorPerfil = '/prestador/perfil';
+
+  // Telas internas do prestador
+  static const prestadorHorarios = '/prestador/agenda/horarios';
+  static String prestadorAtendimento(int idAgendamento) =>
+      '/prestador/agenda/atendimento/$idAgendamento';
 }
