@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Internet: necessária para o google_fonts baixar Sora/Inter (e, no futuro, para a API). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="locus_mobile"
+        android:label="Locus"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
