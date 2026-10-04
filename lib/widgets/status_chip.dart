@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../models/enums.dart';
+import '../models/visoes/servico_oferta.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
@@ -20,6 +22,30 @@ class StatusChip extends StatelessWidget {
     required this.tom,
     this.icone,
   });
+
+  /// Chip pronto para o status de um agendamento.
+  factory StatusChip.agendamento(StatusAgendamento status, {Key? key}) {
+    final tom = switch (status) {
+      StatusAgendamento.agendado => StatusTom.info,
+      StatusAgendamento.confirmado => StatusTom.sucesso,
+      StatusAgendamento.realizado => StatusTom.neutro,
+      StatusAgendamento.falta => StatusTom.erro,
+      StatusAgendamento.cancelado => StatusTom.erro,
+    };
+    return StatusChip(key: key, label: status.label, tom: tom);
+  }
+
+  /// Chip "Vagas disponíveis" ou "Lista de espera" de um serviço.
+  factory StatusChip.vagas(ServicoOferta servico, {Key? key}) {
+    return servico.temVagaLivre
+        ? StatusChip(key: key, label: 'Vagas disponíveis', tom: StatusTom.sucesso)
+        : StatusChip(
+            key: key,
+            label: 'Lista de espera',
+            tom: StatusTom.info,
+            icone: Icons.hourglass_empty,
+          );
+  }
 
   final String label;
   final StatusTom tom;

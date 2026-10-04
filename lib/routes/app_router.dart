@@ -7,6 +7,10 @@ import '../screens/auth/login_screen.dart';
 import '../screens/comum/em_construcao_screen.dart';
 import '../screens/comum/perfil_screen.dart';
 import '../screens/demo/design_system_demo_screen.dart';
+import '../screens/paciente/inicio_screen.dart';
+import '../screens/paciente/paciente_shell.dart';
+import '../screens/paciente/servico_detalhe_screen.dart';
+import '../screens/paciente/servicos_screen.dart';
 import '../widgets/abas_scaffold.dart';
 import 'rotas.dart';
 
@@ -51,36 +55,45 @@ GoRouter criarRouter(SessaoProvider sessao) {
 
       // ------------------------- PACIENTE -------------------------
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) => AbasScaffold(
-          navigationShell: navigationShell,
-          destinos: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home),
-              label: 'Início',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.medical_services_outlined),
-              selectedIcon: Icon(Icons.medical_services),
-              label: 'Serviços',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.event_outlined),
-              selectedIcon: Icon(Icons.event),
-              label: 'Agendamentos',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person),
-              label: 'Perfil',
-            ),
-          ],
-        ),
+        builder: (context, state, navigationShell) =>
+            PacienteShell(navigationShell: navigationShell),
         branches: [
-          _aba(Rotas.pacienteInicio,
-              const EmConstrucaoScreen(titulo: 'Início', etapa: 4)),
-          _aba(Rotas.pacienteServicos,
-              const EmConstrucaoScreen(titulo: 'Serviços', etapa: 4)),
+          // Aba Início (+ tela de avisos)
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: Rotas.pacienteInicio,
+              builder: (context, state) => const InicioScreen(),
+              routes: [
+                GoRoute(
+                  path: 'avisos', // /paciente/inicio/avisos
+                  builder: (context, state) =>
+                      const EmConstrucaoScreen(titulo: 'Avisos', etapa: 6),
+                ),
+              ],
+            ),
+          ]),
+          // Aba Serviços (+ ficha do serviço + horários)
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: Rotas.pacienteServicos,
+              builder: (context, state) => const ServicosScreen(),
+              routes: [
+                GoRoute(
+                  path: ':id', // /paciente/servicos/13
+                  builder: (context, state) => ServicoDetalheScreen(
+                    idOferta: int.parse(state.pathParameters['id']!),
+                  ),
+                  routes: [
+                    GoRoute(
+                      path: 'horarios', // /paciente/servicos/13/horarios
+                      builder: (context, state) => const EmConstrucaoScreen(
+                          titulo: 'Horários', etapa: 5),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ]),
           _aba(Rotas.pacienteAgendamentos,
               const EmConstrucaoScreen(titulo: 'Agendamentos', etapa: 6)),
           _aba(Rotas.pacientePerfil, const PerfilScreen()),

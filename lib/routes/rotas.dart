@@ -12,6 +12,12 @@ class Rotas {
   static const pacienteAgendamentos = '/paciente/agendamentos';
   static const pacientePerfil = '/paciente/perfil';
 
+  // Telas internas do paciente (abrem "por cima", dentro da aba)
+  static const pacienteAvisos = '/paciente/inicio/avisos';
+  static String servicoDetalhe(int idOferta) => '/paciente/servicos/$idOferta';
+  static String servicoHorarios(int idOferta) =>
+      '/paciente/servicos/$idOferta/horarios';
+
   // Área do prestador (abas)
   static const prestadorAgenda = '/prestador/agenda';
   static const prestadorListaEspera = '/prestador/lista-espera';
