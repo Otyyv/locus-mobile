@@ -99,15 +99,18 @@ class _EstadoBase extends StatelessWidget {
           children: [
             Icon(icone, size: 48, color: corIcone),
             const SizedBox(height: AppSpacing.md),
-            Text(titulo,
-                style: AppTextStyles.subtitulo, textAlign: TextAlign.center),
+            Text(
+              titulo,
+              style: AppTextStyles.subtitulo,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: AppSpacing.xs),
-            Text(mensagem,
-                style: AppTextStyles.legenda, textAlign: TextAlign.center),
-            if (acao != null) ...[
-              const SizedBox(height: AppSpacing.lg),
-              acao!,
-            ],
+            Text(
+              mensagem,
+              style: AppTextStyles.legenda,
+              textAlign: TextAlign.center,
+            ),
+            if (acao != null) ...[const SizedBox(height: AppSpacing.lg), acao!],
           ],
         ),
       ),

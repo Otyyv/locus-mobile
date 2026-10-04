@@ -68,8 +68,9 @@ class AppTheme {
             }
             return AppColors.verde;
           }),
-          foregroundColor:
-              const WidgetStatePropertyAll(AppColors.textoSobreVerde),
+          foregroundColor: const WidgetStatePropertyAll(
+            AppColors.textoSobreVerde,
+          ),
           // Sem "onda" por cima: o escurecimento já indica o toque.
           overlayColor: const WidgetStatePropertyAll(Colors.transparent),
           elevation: const WidgetStatePropertyAll(0),
@@ -183,6 +184,18 @@ class AppTheme {
         }),
       ),
 
+      // Sub-abas no topo das telas (ex.: Próximos / Anteriores).
+      tabBarTheme: TabBarThemeData(
+        labelColor: AppColors.verde,
+        unselectedLabelColor: AppColors.textoSecundario,
+        indicatorColor: AppColors.verde,
+        indicatorSize: TabBarIndicatorSize.tab,
+        dividerColor: AppColors.borda,
+        labelStyle: AppTextStyles.corpoForte,
+        unselectedLabelStyle: AppTextStyles.corpo,
+        overlayColor: const WidgetStatePropertyAll(AppColors.verdeSuave),
+      ),
+
       cardTheme: const CardThemeData(
         color: AppColors.superficie,
         elevation: 0,
@@ -221,8 +234,9 @@ class AppTheme {
   }
 
   /// Ícones dentro dos campos acompanham o estado (foco/erro).
-  static final WidgetStateColor _corIconeCampo =
-      WidgetStateColor.resolveWith((estados) {
+  static final WidgetStateColor _corIconeCampo = WidgetStateColor.resolveWith((
+    estados,
+  ) {
     if (estados.contains(WidgetState.error)) return AppColors.erro;
     if (estados.contains(WidgetState.focused)) return AppColors.verde;
     return AppColors.textoSecundario;

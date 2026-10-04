@@ -37,13 +37,19 @@ class AgendamentoSucessoScreen extends StatelessWidget {
                 color: AppColors.verde,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.check,
-                  size: 56, color: AppColors.textoSobreVerde),
+              child: const Icon(
+                Icons.check,
+                size: 56,
+                color: AppColors.textoSobreVerde,
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Text('Agendamento confirmado!',
-              style: AppTextStyles.tituloGrande, textAlign: TextAlign.center),
+          Text(
+            'Agendamento confirmado!',
+            style: AppTextStyles.tituloGrande,
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: AppSpacing.xs),
           Text(
             'Seu horário já está reservado. Não é preciso esperar resposta '
@@ -56,8 +62,10 @@ class AgendamentoSucessoScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(escolha.servico.servico.nome,
-                    style: AppTextStyles.subtitulo),
+                Text(
+                  escolha.servico.servico.nome,
+                  style: AppTextStyles.subtitulo,
+                ),
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
                   '${Formatadores.dataPorExtenso(inicio)} às '

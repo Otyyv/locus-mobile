@@ -28,11 +28,10 @@ class ServicosProvider extends ChangeNotifier {
 
   /// Serviços que passam pelos filtros escolhidos.
   List<ServicoOferta> get filtrados => _servicos.where((s) {
-        final okCategoria =
-            _categoria == null || s.servico.categoria == _categoria;
-        final okCusto = _custo == null || s.oferta.tipoCusto == _custo;
-        return okCategoria && okCusto;
-      }).toList();
+    final okCategoria = _categoria == null || s.servico.categoria == _categoria;
+    final okCusto = _custo == null || s.oferta.tipoCusto == _custo;
+    return okCategoria && okCusto;
+  }).toList();
 
   int quantidadePorCategoria(Categoria c) =>
       _servicos.where((s) => s.servico.categoria == c).length;

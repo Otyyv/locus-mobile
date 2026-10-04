@@ -5,10 +5,12 @@ import '../models/visoes/escolha_horario.dart';
 import '../providers/sessao_provider.dart';
 import '../screens/auth/cadastro_screen.dart';
 import '../screens/auth/login_screen.dart';
+import '../screens/comum/avisos_screen.dart';
 import '../screens/comum/em_construcao_screen.dart';
 import '../screens/comum/perfil_screen.dart';
 import '../screens/demo/design_system_demo_screen.dart';
 import '../screens/paciente/agendamento_sucesso_screen.dart';
+import '../screens/paciente/agendamentos_screen.dart';
 import '../screens/paciente/confirmar_agendamento_screen.dart';
 import '../screens/paciente/horarios_screen.dart';
 import '../screens/paciente/inicio_screen.dart';
@@ -36,8 +38,9 @@ GoRouter criarRouter(SessaoProvider sessao) {
 
       if (!sessao.logado) return telaPublica ? null : Rotas.login;
 
-      final inicio =
-          sessao.isPrestador ? Rotas.prestadorAgenda : Rotas.pacienteInicio;
+      final inicio = sessao.isPrestador
+          ? Rotas.prestadorAgenda
+          : Rotas.pacienteInicio;
       if (telaPublica) return inicio;
       if (sessao.isPrestador && rota.startsWith('/paciente')) return inicio;
       if (!sessao.isPrestador && rota.startsWith('/prestador')) return inicio;
@@ -63,57 +66,64 @@ GoRouter criarRouter(SessaoProvider sessao) {
             PacienteShell(navigationShell: navigationShell),
         branches: [
           // Aba Início (+ tela de avisos)
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: Rotas.pacienteInicio,
-              builder: (context, state) => const InicioScreen(),
-              routes: [
-                GoRoute(
-                  path: 'avisos', // /paciente/inicio/avisos
-                  builder: (context, state) =>
-                      const EmConstrucaoScreen(titulo: 'Avisos', etapa: 6),
-                ),
-              ],
-            ),
-          ]),
-          // Aba Serviços (+ ficha do serviço + horários)
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: Rotas.pacienteServicos,
-              builder: (context, state) => const ServicosScreen(),
-              routes: [
-                GoRoute(
-                  path: ':id', // /paciente/servicos/13
-                  builder: (context, state) => ServicoDetalheScreen(
-                    idOferta: int.parse(state.pathParameters['id']!),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Rotas.pacienteInicio,
+                builder: (context, state) => const InicioScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'avisos', // /paciente/inicio/avisos
+                    builder: (context, state) => const AvisosScreen(),
                   ),
-                  routes: [
-                    GoRoute(
-                      path: 'horarios', // /paciente/servicos/13/horarios
-                      builder: (context, state) => HorariosScreen(
-                        idOferta: int.parse(state.pathParameters['id']!),
-                      ),
-                      routes: [
-                        GoRoute(
-                          path: 'confirmar',
-                          builder: (context, state) =>
-                              _comEscolha(state, (escolha) =>
-                                  ConfirmarAgendamentoScreen(escolha: escolha)),
+                ],
+              ),
+            ],
+          ),
+          // Aba Serviços (+ ficha do serviço + horários)
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Rotas.pacienteServicos,
+                builder: (context, state) => const ServicosScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':id', // /paciente/servicos/13
+                    builder: (context, state) => ServicoDetalheScreen(
+                      idOferta: int.parse(state.pathParameters['id']!),
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: 'horarios', // /paciente/servicos/13/horarios
+                        builder: (context, state) => HorariosScreen(
+                          idOferta: int.parse(state.pathParameters['id']!),
                         ),
-                      ],
-                    ),
-                    GoRoute(
-                      path: 'sucesso', // /paciente/servicos/13/sucesso
-                      builder: (context, state) => _comEscolha(state,
-                          (escolha) => AgendamentoSucessoScreen(escolha: escolha)),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ]),
-          _aba(Rotas.pacienteAgendamentos,
-              const EmConstrucaoScreen(titulo: 'Agendamentos', etapa: 6)),
+                        routes: [
+                          GoRoute(
+                            path: 'confirmar',
+                            builder: (context, state) => _comEscolha(
+                              state,
+                              (escolha) =>
+                                  ConfirmarAgendamentoScreen(escolha: escolha),
+                            ),
+                          ),
+                        ],
+                      ),
+                      GoRoute(
+                        path: 'sucesso', // /paciente/servicos/13/sucesso
+                        builder: (context, state) => _comEscolha(
+                          state,
+                          (escolha) =>
+                              AgendamentoSucessoScreen(escolha: escolha),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+          _aba(Rotas.pacienteAgendamentos, const AgendamentosScreen()),
           _aba(Rotas.pacientePerfil, const PerfilScreen()),
         ],
       ),
@@ -146,12 +156,18 @@ GoRouter criarRouter(SessaoProvider sessao) {
           ],
         ),
         branches: [
-          _aba(Rotas.prestadorAgenda,
-              const EmConstrucaoScreen(titulo: 'Agenda', etapa: 7)),
-          _aba(Rotas.prestadorListaEspera,
-              const EmConstrucaoScreen(titulo: 'Lista de espera', etapa: 8)),
-          _aba(Rotas.prestadorAvisos,
-              const EmConstrucaoScreen(titulo: 'Avisos', etapa: 8)),
+          _aba(
+            Rotas.prestadorAgenda,
+            const EmConstrucaoScreen(titulo: 'Agenda', etapa: 7),
+          ),
+          _aba(
+            Rotas.prestadorListaEspera,
+            const EmConstrucaoScreen(titulo: 'Lista de espera', etapa: 8),
+          ),
+          _aba(
+            Rotas.prestadorAvisos,
+            const EmConstrucaoScreen(titulo: 'Avisos', etapa: 8),
+          ),
           _aba(Rotas.prestadorPerfil, const PerfilScreen()),
         ],
       ),

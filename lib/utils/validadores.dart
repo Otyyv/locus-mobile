@@ -21,7 +21,8 @@ class Validadores {
     final erro = obrigatorio(valor, 'O e-mail');
     if (erro != null) return erro;
     // Formato básico: algo@algo.algo
-    final valido = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(valor!.trim());
+    final valido = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+        .hasMatch(valor!.trim());
     return valido ? null : 'Informe um e-mail válido.';
   }
 

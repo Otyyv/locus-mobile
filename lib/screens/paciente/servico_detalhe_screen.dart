@@ -99,7 +99,8 @@ class _ServicoDetalheScreenState extends State<ServicoDetalheScreen> {
   Future<void> _entrarNaFila() async {
     final confirmou = await _confirmar(
       titulo: 'Entrar na lista de espera?',
-      mensagem: 'As vagas deste serviço estão esgotadas no semestre. '
+      mensagem:
+          'As vagas deste serviço estão esgotadas no semestre. '
           'Quando uma vaga abrir, você recebe um aviso no app e poderá '
           'escolher um horário.',
       acao: 'Entrar',
@@ -108,9 +109,9 @@ class _ServicoDetalheScreenState extends State<ServicoDetalheScreen> {
 
     await _executar(() async {
       await context.read<ListaEsperaRepository>().entrar(
-            idUsuario: _idUsuario,
-            idInstituicaoServico: widget.idOferta,
-          );
+        idUsuario: _idUsuario,
+        idInstituicaoServico: widget.idOferta,
+      );
     }, sucesso: 'Você entrou na lista de espera!');
   }
 
@@ -220,8 +221,10 @@ class _ServicoDetalheScreenState extends State<ServicoDetalheScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(s.servico.nome, style: AppTextStyles.titulo),
-                    Text(s.servico.categoria.label,
-                        style: AppTextStyles.legenda),
+                    Text(
+                      s.servico.categoria.label,
+                      style: AppTextStyles.legenda,
+                    ),
                   ],
                 ),
               ),
@@ -257,8 +260,10 @@ class _ServicoDetalheScreenState extends State<ServicoDetalheScreen> {
                 const Icon(Icons.info_outline, color: AppColors.verde),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
-                  child: Text(s.servico.orientacoes,
-                      style: AppTextStyles.corpo),
+                  child: Text(
+                    s.servico.orientacoes,
+                    style: AppTextStyles.corpo,
+                  ),
                 ),
               ],
             ),
@@ -324,8 +329,10 @@ class _ServicoDetalheScreenState extends State<ServicoDetalheScreen> {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('🎉 Abriu uma vaga para você!',
-              style: AppTextStyles.corpoForte.copyWith(color: AppColors.verde)),
+          Text(
+            '🎉 Abriu uma vaga para você!',
+            style: AppTextStyles.corpoForte.copyWith(color: AppColors.verde),
+          ),
           const SizedBox(height: AppSpacing.sm),
           LocusButton(
             label: 'Ver horários',
@@ -385,8 +392,9 @@ class _ProfissionalItem extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 20,
-            backgroundColor:
-                docente ? AppColors.verdeSuave : AppColors.superficieAlta,
+            backgroundColor: docente
+                ? AppColors.verdeSuave
+                : AppColors.superficieAlta,
             child: Icon(
               docente ? Icons.verified_outlined : Icons.school_outlined,
               size: 20,

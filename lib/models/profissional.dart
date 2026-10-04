@@ -24,20 +24,20 @@ class Profissional {
   final String registroProfissional;
 
   factory Profissional.fromJson(Map<String, dynamic> json) => Profissional(
-        id: json['id_profissional'] as int,
-        idInstituicaoServico: json['id_instituicao_servico'] as int,
-        idUsuario: json['id_usuario'] as int?,
-        nome: json['nome'] as String,
-        tipoVinculo: TipoVinculo.fromJson(json['tipo_vinculo'] as String),
-        registroProfissional: json['registro_profissional'] as String,
-      );
+    id: json['id_profissional'] as int,
+    idInstituicaoServico: json['id_instituicao_servico'] as int,
+    idUsuario: json['id_usuario'] as int?,
+    nome: json['nome'] as String,
+    tipoVinculo: TipoVinculo.fromJson(json['tipo_vinculo'] as String),
+    registroProfissional: json['registro_profissional'] as String,
+  );
 
   Map<String, dynamic> toJson() => {
-        'id_profissional': id,
-        'id_instituicao_servico': idInstituicaoServico,
-        'id_usuario': idUsuario,
-        'nome': nome,
-        'tipo_vinculo': tipoVinculo.json,
-        'registro_profissional': registroProfissional,
-      };
+    'id_profissional': id,
+    'id_instituicao_servico': idInstituicaoServico,
+    'id_usuario': idUsuario,
+    'nome': nome,
+    'tipo_vinculo': tipoVinculo.json,
+    'registro_profissional': registroProfissional,
+  };
 }

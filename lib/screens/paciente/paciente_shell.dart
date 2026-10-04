@@ -8,6 +8,7 @@ import '../../providers/servicos_provider.dart';
 import '../../providers/sessao_provider.dart';
 import '../../repositories/agendamento_repository.dart';
 import '../../repositories/aviso_repository.dart';
+import '../../repositories/lista_espera_repository.dart';
 import '../../repositories/servico_repository.dart';
 import '../../widgets/abas_scaffold.dart';
 
@@ -34,6 +35,7 @@ class PacienteShell extends StatelessWidget {
         ChangeNotifierProvider(
           create: (c) => AgendamentosPacienteProvider(
             c.read<AgendamentoRepository>(),
+            c.read<ListaEsperaRepository>(),
             idUsuario(c),
           ),
         ),

@@ -49,9 +49,9 @@ class _LoginScreenState extends State<LoginScreen> {
     });
     try {
       await context.read<SessaoProvider>().entrar(
-            email: _emailController.text,
-            senha: _senhaController.text,
-          );
+        email: _emailController.text,
+        senha: _senhaController.text,
+      );
       // Não precisamos navegar: o go_router percebe o login e redireciona.
     } on RepositoryException catch (e) {
       setState(() => _erro = e.mensagem);
@@ -159,7 +159,11 @@ class _PainelDemonstracao extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.science_outlined, color: AppColors.verde, size: 18),
+              const Icon(
+                Icons.science_outlined,
+                color: AppColors.verde,
+                size: 18,
+              ),
               const SizedBox(width: AppSpacing.xs),
               Text('MODO DEMONSTRAÇÃO', style: AppTextStyles.rotulo),
             ],
@@ -188,8 +192,10 @@ class _PainelDemonstracao extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const Icon(Icons.chevron_right,
-                        color: AppColors.textoSecundario),
+                    const Icon(
+                      Icons.chevron_right,
+                      color: AppColors.textoSecundario,
+                    ),
                   ],
                 ),
               ),

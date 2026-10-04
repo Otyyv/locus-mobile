@@ -17,13 +17,13 @@ class AvisoTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   static IconData _icone(TipoAviso tipo) => switch (tipo) {
-        TipoAviso.confirmacao => Icons.event_available,
-        TipoAviso.lembrete => Icons.alarm,
-        TipoAviso.cancelamento => Icons.event_busy,
-        TipoAviso.vagaLiberada => Icons.celebration_outlined,
-        TipoAviso.atendimento => Icons.assignment_outlined,
-        TipoAviso.listaEspera => Icons.hourglass_empty,
-      };
+    TipoAviso.confirmacao => Icons.event_available,
+    TipoAviso.lembrete => Icons.alarm,
+    TipoAviso.cancelamento => Icons.event_busy,
+    TipoAviso.vagaLiberada => Icons.celebration_outlined,
+    TipoAviso.atendimento => Icons.assignment_outlined,
+    TipoAviso.listaEspera => Icons.hourglass_empty,
+  };
 
   @override
   Widget build(BuildContext context) {

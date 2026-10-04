@@ -12,71 +12,64 @@ class AppTextStyles {
 
   // --- Sora ---
   static TextStyle get logo => GoogleFonts.sora(
-        fontSize: 28,
-        fontWeight: FontWeight.w700,
-        color: AppColors.texto,
-      );
+    fontSize: 28,
+    fontWeight: FontWeight.w700,
+    color: AppColors.texto,
+  );
 
   static TextStyle get tituloGrande => GoogleFonts.sora(
-        fontSize: 24,
-        fontWeight: FontWeight.w700,
-        color: AppColors.texto,
-      );
+    fontSize: 24,
+    fontWeight: FontWeight.w700,
+    color: AppColors.texto,
+  );
 
   static TextStyle get titulo => GoogleFonts.sora(
-        fontSize: 20,
-        fontWeight: FontWeight.w600,
-        color: AppColors.texto,
-      );
+    fontSize: 20,
+    fontWeight: FontWeight.w600,
+    color: AppColors.texto,
+  );
 
   static TextStyle get subtitulo => GoogleFonts.sora(
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
-        color: AppColors.texto,
-      );
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    color: AppColors.texto,
+  );
 
   static TextStyle get botao => GoogleFonts.sora(
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 1,
-      );
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 1,
+  );
 
   // --- Inter ---
-  static TextStyle get corpo => GoogleFonts.inter(
-        fontSize: 14,
-        height: 1.4,
-        color: AppColors.texto,
-      );
+  static TextStyle get corpo =>
+      GoogleFonts.inter(fontSize: 14, height: 1.4, color: AppColors.texto);
 
   static TextStyle get corpoForte => GoogleFonts.inter(
-        fontSize: 14,
-        height: 1.4,
-        fontWeight: FontWeight.w600,
-        color: AppColors.texto,
-      );
+    fontSize: 14,
+    height: 1.4,
+    fontWeight: FontWeight.w600,
+    color: AppColors.texto,
+  );
 
   static TextStyle get legenda => GoogleFonts.inter(
-        fontSize: 12,
-        height: 1.4,
-        color: AppColors.textoSecundario,
-      );
+    fontSize: 12,
+    height: 1.4,
+    color: AppColors.textoSecundario,
+  );
 
   /// Label pequena em caixa alta, usada acima dos campos de texto.
   static TextStyle get rotulo => GoogleFonts.inter(
-        fontSize: 11,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 1.2,
-        color: AppColors.textoSecundario,
-      );
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 1.2,
+    color: AppColors.textoSecundario,
+  );
 
   /// Texto digitado dentro dos campos.
-  static TextStyle get campo => GoogleFonts.inter(
-        fontSize: 16,
-        color: AppColors.texto,
-      );
+  static TextStyle get campo =>
+      GoogleFonts.inter(fontSize: 16, color: AppColors.texto);
 
-  static TextStyle get chip => GoogleFonts.inter(
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-      );
+  static TextStyle get chip =>
+      GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600);
 }

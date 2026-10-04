@@ -17,9 +17,13 @@ class AppColors {
   // --- Fundos ---
   static const Color fundo = Color(0xFF252525); // dark-grey (fundo das telas)
   static const Color superficie = Color(0xFF2E2E2E); // cartões
-  static const Color superficieAlta = Color(0xFF383838); // chips, itens elevados
+  static const Color superficieAlta = Color(
+    0xFF383838,
+  ); // chips, itens elevados
   static const Color borda = Color(0xFF444444); // contornos discretos
-  static const Color linhaCampo = Color(0xFF6B6B6B); // linha inferior dos campos
+  static const Color linhaCampo = Color(
+    0xFF6B6B6B,
+  ); // linha inferior dos campos
 
   // --- Textos ---
   static const Color texto = Color(0xFFF1F1F1); // main-white

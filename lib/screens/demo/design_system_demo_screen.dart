@@ -22,7 +22,13 @@ class DesignSystemDemoScreen extends StatefulWidget {
 class _DesignSystemDemoScreenState extends State<DesignSystemDemoScreen> {
   // A chave do Form permite validar todos os campos de uma vez.
   final _formKey = GlobalKey<FormState>();
-  final _filtros = ['Todos', 'Psicologia', 'Fisioterapia', 'Estética', 'Odontologia'];
+  final _filtros = [
+    'Todos',
+    'Psicologia',
+    'Fisioterapia',
+    'Estética',
+    'Odontologia',
+  ];
   String _filtroSelecionado = 'Todos';
   bool _carregando = false;
   int _abaAtual = 0;
@@ -32,9 +38,8 @@ class _DesignSystemDemoScreenState extends State<DesignSystemDemoScreen> {
     await Future.delayed(const Duration(seconds: 2));
     if (!mounted) return; // a tela pode ter sido fechada durante a espera
     setState(() => _carregando = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Agendamento confirmado!')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Agendamento confirmado!')));
   }
 
   @override
@@ -72,7 +77,10 @@ class _DesignSystemDemoScreenState extends State<DesignSystemDemoScreen> {
             'a comunidade de graça ou a preço social.',
             style: AppTextStyles.corpo,
           ),
-          Text('Legenda em Inter, cor secundária', style: AppTextStyles.legenda),
+          Text(
+            'Legenda em Inter, cor secundária',
+            style: AppTextStyles.legenda,
+          ),
 
           const _Secao('Botões'),
           LocusButton(
@@ -99,8 +107,9 @@ class _DesignSystemDemoScreenState extends State<DesignSystemDemoScreen> {
                 LocusTextField(
                   label: 'Nome completo',
                   dica: 'Maria da Silva',
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Informe seu nome' : null,
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Informe seu nome'
+                      : null,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 LocusTextField(
@@ -108,8 +117,9 @@ class _DesignSystemDemoScreenState extends State<DesignSystemDemoScreen> {
                   dica: 'voce@email.com',
                   icone: Icons.mail_outline,
                   tipoTeclado: TextInputType.emailAddress,
-                  validator: (v) =>
-                      (v == null || !v.contains('@')) ? 'E-mail inválido' : null,
+                  validator: (v) => (v == null || !v.contains('@'))
+                      ? 'E-mail inválido'
+                      : null,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 LocusTextField(
@@ -192,7 +202,10 @@ class _DesignSystemDemoScreenState extends State<DesignSystemDemoScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Limpeza de pele', style: AppTextStyles.corpoForte),
-                      Text('Estética • Preço social', style: AppTextStyles.legenda),
+                      Text(
+                        'Estética • Preço social',
+                        style: AppTextStyles.legenda,
+                      ),
                     ],
                   ),
                 ),
@@ -208,10 +221,22 @@ class _DesignSystemDemoScreenState extends State<DesignSystemDemoScreen> {
         selectedIndex: _abaAtual,
         onDestinationSelected: (i) => setState(() => _abaAtual = i),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Início'),
-          NavigationDestination(icon: Icon(Icons.medical_services_outlined), label: 'Serviços'),
-          NavigationDestination(icon: Icon(Icons.event_outlined), label: 'Agendamentos'),
-          NavigationDestination(icon: Icon(Icons.person_outline), label: 'Perfil'),
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            label: 'Início',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.medical_services_outlined),
+            label: 'Serviços',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.event_outlined),
+            label: 'Agendamentos',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            label: 'Perfil',
+          ),
         ],
       ),
     );

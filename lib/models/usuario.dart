@@ -21,18 +21,18 @@ class Usuario {
   String get primeiroNome => nome.split(' ').first;
 
   factory Usuario.fromJson(Map<String, dynamic> json) => Usuario(
-        id: json['id_usuario'] as int,
-        nome: json['nome'] as String,
-        email: json['email'] as String,
-        telefone: json['telefone'] as String,
-        tipoUsuario: TipoUsuario.fromJson(json['tipo_usuario'] as String),
-      );
+    id: json['id_usuario'] as int,
+    nome: json['nome'] as String,
+    email: json['email'] as String,
+    telefone: json['telefone'] as String,
+    tipoUsuario: TipoUsuario.fromJson(json['tipo_usuario'] as String),
+  );
 
   Map<String, dynamic> toJson() => {
-        'id_usuario': id,
-        'nome': nome,
-        'email': email,
-        'telefone': telefone,
-        'tipo_usuario': tipoUsuario.json,
-      };
+    'id_usuario': id,
+    'nome': nome,
+    'email': email,
+    'telefone': telefone,
+    'tipo_usuario': tipoUsuario.json,
+  };
 }

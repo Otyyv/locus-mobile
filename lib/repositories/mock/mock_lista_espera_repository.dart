@@ -18,18 +18,21 @@ class MockListaEsperaRepository implements ListaEsperaRepository {
     await _db.simularRede();
 
     // Regra: não pode entrar duas vezes na mesma lista.
-    final jaNaFila =
-        _db.fila(idInstituicaoServico).any((e) => e.idUsuario == idUsuario);
+    final jaNaFila = _db
+        .fila(idInstituicaoServico)
+        .any((e) => e.idUsuario == idUsuario);
     if (jaNaFila) {
       throw const RepositoryException(
         'Você já está na lista de espera deste serviço.',
       );
     }
 
-    final temAtivo = _db.agendamentos.any((a) =>
-        a.idUsuario == idUsuario &&
-        a.status.isAtivo &&
-        _db.ofertaDoAgendamento(a) == idInstituicaoServico);
+    final temAtivo = _db.agendamentos.any(
+      (a) =>
+          a.idUsuario == idUsuario &&
+          a.status.isAtivo &&
+          _db.ofertaDoAgendamento(a) == idInstituicaoServico,
+    );
     if (temAtivo) {
       throw const RepositoryException(
         'Você já tem um agendamento ativo neste serviço.',
@@ -103,10 +106,12 @@ class MockListaEsperaRepository implements ListaEsperaRepository {
 
     // Só faz sentido oferecer se existe horário livre para o paciente escolher.
     final agora = DateTime.now();
-    final temHorarioLivre = _db.servicoHorarios.any((sh) =>
-        sh.idInstituicaoServico == idInstituicaoServico &&
-        sh.status == StatusServicoHorario.disponivel &&
-        _db.horario(sh.idHorario).inicio.isAfter(agora));
+    final temHorarioLivre = _db.servicoHorarios.any(
+      (sh) =>
+          sh.idInstituicaoServico == idInstituicaoServico &&
+          sh.status == StatusServicoHorario.disponivel &&
+          _db.horario(sh.idHorario).inicio.isAfter(agora),
+    );
     if (!temHorarioLivre) {
       throw const RepositoryException(
         'Não há horários livres. Abra um horário antes de oferecer a vaga.',

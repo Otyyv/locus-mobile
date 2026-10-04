@@ -18,8 +18,7 @@ class SecaoTitulo extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: Text(titulo, style: AppTextStyles.subtitulo)),
-          if (acao != null)
-            TextButton(onPressed: onAcao, child: Text(acao!)),
+          if (acao != null) TextButton(onPressed: onAcao, child: Text(acao!)),
         ],
       ),
     );

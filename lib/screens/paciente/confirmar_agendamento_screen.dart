@@ -52,10 +52,10 @@ class _ConfirmarAgendamentoScreenState
     });
     try {
       await context.read<AgendamentoRepository>().agendar(
-            idUsuario: context.read<SessaoProvider>().usuario!.id,
-            idServicoHorario: widget.escolha.horario.id,
-            observacoes: _observacoes.text,
-          );
+        idUsuario: context.read<SessaoProvider>().usuario!.id,
+        idServicoHorario: widget.escolha.horario.id,
+        observacoes: _observacoes.text,
+      );
       if (!mounted) return;
 
       // Atualiza as telas que mostram agendamentos, avisos e vagas.
@@ -94,10 +94,16 @@ class _ConfirmarAgendamentoScreenState
               children: [
                 Text(servico.servico.nome, style: AppTextStyles.titulo),
                 const SizedBox(height: AppSpacing.md),
-                _Item(Icons.calendar_today_outlined, 'Data',
-                    Formatadores.dataPorExtenso(horario.inicio)),
-                _Item(Icons.schedule, 'Horário',
-                    '${horario.horario.horaInicio} às ${horario.horario.horaFim}'),
+                _Item(
+                  Icons.calendar_today_outlined,
+                  'Data',
+                  Formatadores.dataPorExtenso(horario.inicio),
+                ),
+                _Item(
+                  Icons.schedule,
+                  'Horário',
+                  '${horario.horario.horaInicio} às ${horario.horario.horaFim}',
+                ),
                 if (profissional != null)
                   _Item(
                     Icons.person_outline,
@@ -105,8 +111,11 @@ class _ConfirmarAgendamentoScreenState
                     '${profissional.nome}\n${profissional.tipoVinculo.label} • '
                         '${profissional.registroProfissional}',
                   ),
-                _Item(Icons.payments_outlined, 'Custo',
-                    Formatadores.custo(servico.oferta)),
+                _Item(
+                  Icons.payments_outlined,
+                  'Custo',
+                  Formatadores.custo(servico.oferta),
+                ),
               ],
             ),
           ),
@@ -119,8 +128,10 @@ class _ConfirmarAgendamentoScreenState
                 const Icon(Icons.info_outline, color: AppColors.verde),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
-                  child: Text(servico.servico.orientacoes,
-                      style: AppTextStyles.corpo),
+                  child: Text(
+                    servico.servico.orientacoes,
+                    style: AppTextStyles.corpo,
+                  ),
                 ),
               ],
             ),
@@ -129,7 +140,8 @@ class _ConfirmarAgendamentoScreenState
           const SizedBox(height: AppSpacing.lg),
           LocusTextField(
             label: 'Observações (opcional)',
-            dica: 'Ex.: tenho alergia a algum material, uso cadeira de rodas...',
+            dica:
+                'Ex.: tenho alergia a algum material, uso cadeira de rodas...',
             controller: _observacoes,
             maxLinhas: 3,
           ),

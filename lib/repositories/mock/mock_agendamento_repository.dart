@@ -33,10 +33,12 @@ class MockAgendamentoRepository implements AgendamentoRepository {
     }
 
     // Regra: no máximo um agendamento ativo por serviço.
-    final temAtivo = _db.agendamentos.any((a) =>
-        a.idUsuario == idUsuario &&
-        a.status.isAtivo &&
-        _db.ofertaDoAgendamento(a) == idOferta);
+    final temAtivo = _db.agendamentos.any(
+      (a) =>
+          a.idUsuario == idUsuario &&
+          a.status.isAtivo &&
+          _db.ofertaDoAgendamento(a) == idOferta,
+    );
     if (temAtivo) {
       throw const RepositoryException(
         'Você já tem um agendamento ativo neste serviço.',
@@ -46,8 +48,10 @@ class MockAgendamentoRepository implements AgendamentoRepository {
     // Regra: vagas do semestre. Quem recebeu vaga da lista de espera
     // pode agendar mesmo com o serviço esgotado.
     final oferta = _db.montarOferta(_db.oferta(idOferta));
-    final entradaNaFila =
-        _db.fila(idOferta).where((e) => e.idUsuario == idUsuario).firstOrNull;
+    final entradaNaFila = _db
+        .fila(idOferta)
+        .where((e) => e.idUsuario == idUsuario)
+        .firstOrNull;
     final recebeuVaga = entradaNaFila?.status == StatusListaEspera.vagaOfertada;
     if (!oferta.temVagaLivre && !recebeuVaga) {
       throw const RepositoryException(
@@ -126,7 +130,10 @@ class MockAgendamentoRepository implements AgendamentoRepository {
     final detalhe = _db.montarAgendamento(_db.agendamento(idAgendamento));
 
     if (!RegrasNegocio.podeConfirmarPresenca(
-        detalhe.status, detalhe.inicio, DateTime.now())) {
+      detalhe.status,
+      detalhe.inicio,
+      DateTime.now(),
+    )) {
       final horas = RegrasNegocio.janelaConfirmacaoPresenca.inHours;
       throw RepositoryException(
         detalhe.status == StatusAgendamento.agendado
@@ -152,12 +159,15 @@ class MockAgendamentoRepository implements AgendamentoRepository {
     final detalhe = _db.montarAgendamento(_db.agendamento(idAgendamento));
 
     if (!RegrasNegocio.podeCancelar(
-        detalhe.status, detalhe.inicio, DateTime.now())) {
+      detalhe.status,
+      detalhe.inicio,
+      DateTime.now(),
+    )) {
       final horas = RegrasNegocio.antecedenciaMinimaCancelamento.inHours;
       throw RepositoryException(
         detalhe.status.isAtivo
             ? 'Cancelamentos só são permitidos até $horas horas antes do '
-                'atendimento. Entre em contato com a clínica.'
+                  'atendimento. Entre em contato com a clínica.'
             : 'Este agendamento não pode ser cancelado.',
       );
     }
@@ -208,12 +218,15 @@ class MockAgendamentoRepository implements AgendamentoRepository {
     final detalhe = _db.montarAgendamento(_db.agendamento(idAgendamento));
 
     if (!RegrasNegocio.podeRegistrarAtendimento(
-        detalhe.status, detalhe.inicio, DateTime.now())) {
+      detalhe.status,
+      detalhe.inicio,
+      DateTime.now(),
+    )) {
       throw RepositoryException(
         detalhe.status.isAtivo
             ? 'Só é possível registrar após o horário do atendimento.'
             : 'Este atendimento já foi registrado como '
-                '"${detalhe.status.label}".',
+                  '"${detalhe.status.label}".',
       );
     }
 

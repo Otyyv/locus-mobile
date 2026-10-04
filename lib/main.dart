@@ -35,10 +35,12 @@ Future<void> main() async {
   final banco = criarDadosDeExemplo();
   final AuthRepository authRepository = MockAuthRepository(banco);
   final ServicoRepository servicoRepository = MockServicoRepository(banco);
-  final AgendamentoRepository agendamentoRepository =
-      MockAgendamentoRepository(banco);
-  final ListaEsperaRepository listaEsperaRepository =
-      MockListaEsperaRepository(banco);
+  final AgendamentoRepository agendamentoRepository = MockAgendamentoRepository(
+    banco,
+  );
+  final ListaEsperaRepository listaEsperaRepository = MockListaEsperaRepository(
+    banco,
+  );
   final AvisoRepository avisoRepository = MockAvisoRepository(banco);
 
   runApp(

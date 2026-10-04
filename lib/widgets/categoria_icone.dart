@@ -7,11 +7,11 @@ import '../theme/app_colors.dart';
 /// modelo) porque é um detalhe visual.
 extension CategoriaIcone on Categoria {
   IconData get icone => switch (this) {
-        Categoria.psicologia => Icons.psychology_outlined,
-        Categoria.fisioterapia => Icons.accessibility_new,
-        Categoria.estetica => Icons.spa_outlined,
-        Categoria.odontologia => Icons.sentiment_satisfied_alt,
-      };
+    Categoria.psicologia => Icons.psychology_outlined,
+    Categoria.fisioterapia => Icons.accessibility_new,
+    Categoria.estetica => Icons.spa_outlined,
+    Categoria.odontologia => Icons.sentiment_satisfied_alt,
+  };
 }
 
 /// Ícone da especialidade dentro de um círculo verde-suave.

@@ -38,7 +38,11 @@ class StatusChip extends StatelessWidget {
   /// Chip "Vagas disponíveis" ou "Lista de espera" de um serviço.
   factory StatusChip.vagas(ServicoOferta servico, {Key? key}) {
     return servico.temVagaLivre
-        ? StatusChip(key: key, label: 'Vagas disponíveis', tom: StatusTom.sucesso)
+        ? StatusChip(
+            key: key,
+            label: 'Vagas disponíveis',
+            tom: StatusTom.sucesso,
+          )
         : StatusChip(
             key: key,
             label: 'Lista de espera',
@@ -53,19 +57,19 @@ class StatusChip extends StatelessWidget {
 
   // Cor de fundo para cada tom.
   Color get _corFundo => switch (tom) {
-        StatusTom.sucesso => AppColors.verdeSuave,
-        StatusTom.info => AppColors.accent,
-        StatusTom.erro => AppColors.erroSuave,
-        StatusTom.neutro => AppColors.superficieAlta,
-      };
+    StatusTom.sucesso => AppColors.verdeSuave,
+    StatusTom.info => AppColors.accent,
+    StatusTom.erro => AppColors.erroSuave,
+    StatusTom.neutro => AppColors.superficieAlta,
+  };
 
   // Cor do texto (e da bolinha) para cada tom.
   Color get _corTexto => switch (tom) {
-        StatusTom.sucesso => AppColors.verde,
-        StatusTom.info => AppColors.texto,
-        StatusTom.erro => AppColors.erro,
-        StatusTom.neutro => AppColors.textoSecundario,
-      };
+    StatusTom.sucesso => AppColors.verde,
+    StatusTom.info => AppColors.texto,
+    StatusTom.erro => AppColors.erro,
+    StatusTom.neutro => AppColors.textoSecundario,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +88,11 @@ class StatusChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icone ?? Icons.circle, size: icone != null ? 14 : 8, color: corTexto),
+          Icon(
+            icone ?? Icons.circle,
+            size: icone != null ? 14 : 8,
+            color: corTexto,
+          ),
           const SizedBox(width: AppSpacing.xxs + 2),
           Text(label, style: AppTextStyles.chip.copyWith(color: corTexto)),
         ],

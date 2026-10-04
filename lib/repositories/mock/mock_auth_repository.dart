@@ -35,8 +35,9 @@ class MockAuthRepository implements AuthRepository {
     await _db.simularRede();
 
     final emailNormalizado = email.trim().toLowerCase();
-    final jaExiste =
-        _db.usuarios.any((u) => u.email.toLowerCase() == emailNormalizado);
+    final jaExiste = _db.usuarios.any(
+      (u) => u.email.toLowerCase() == emailNormalizado,
+    );
     if (jaExiste) {
       throw const RepositoryException('Já existe uma conta com este e-mail.');
     }

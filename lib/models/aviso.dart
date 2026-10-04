@@ -21,29 +21,29 @@ class Aviso {
   final DateTime dataCriacao;
 
   Aviso copyWith({bool? lido}) => Aviso(
-        id: id,
-        idUsuario: idUsuario,
-        tipo: tipo,
-        mensagem: mensagem,
-        lido: lido ?? this.lido,
-        dataCriacao: dataCriacao,
-      );
+    id: id,
+    idUsuario: idUsuario,
+    tipo: tipo,
+    mensagem: mensagem,
+    lido: lido ?? this.lido,
+    dataCriacao: dataCriacao,
+  );
 
   factory Aviso.fromJson(Map<String, dynamic> json) => Aviso(
-        id: json['id_aviso'] as int,
-        idUsuario: json['id_usuario'] as int,
-        tipo: TipoAviso.fromJson(json['tipo'] as String),
-        mensagem: json['mensagem'] as String,
-        lido: json['lido'] as bool,
-        dataCriacao: DateTime.parse(json['data_criacao'] as String),
-      );
+    id: json['id_aviso'] as int,
+    idUsuario: json['id_usuario'] as int,
+    tipo: TipoAviso.fromJson(json['tipo'] as String),
+    mensagem: json['mensagem'] as String,
+    lido: json['lido'] as bool,
+    dataCriacao: DateTime.parse(json['data_criacao'] as String),
+  );
 
   Map<String, dynamic> toJson() => {
-        'id_aviso': id,
-        'id_usuario': idUsuario,
-        'tipo': tipo.json,
-        'mensagem': mensagem,
-        'lido': lido,
-        'data_criacao': dataCriacao.toIso8601String(),
-      };
+    'id_aviso': id,
+    'id_usuario': idUsuario,
+    'tipo': tipo.json,
+    'mensagem': mensagem,
+    'lido': lido,
+    'data_criacao': dataCriacao.toIso8601String(),
+  };
 }

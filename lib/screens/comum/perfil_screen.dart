@@ -82,8 +82,11 @@ class PerfilScreen extends StatelessWidget {
               children: [
                 _Linha(Icons.mail_outline, 'E-mail', usuario.email),
                 _Linha(Icons.phone_outlined, 'Telefone', usuario.telefone),
-                _Linha(Icons.badge_outlined, 'Tipo de usuário',
-                    usuario.tipoUsuario.label),
+                _Linha(
+                  Icons.badge_outlined,
+                  'Tipo de usuário',
+                  usuario.tipoUsuario.label,
+                ),
               ],
             ),
           ),
@@ -92,12 +95,21 @@ class PerfilScreen extends StatelessWidget {
             LocusCard(
               child: Column(
                 children: [
-                  _Linha(Icons.medical_services_outlined, 'Serviço',
-                      servico.servico.nome),
-                  _Linha(Icons.school_outlined, 'Vínculo',
-                      profissional.tipoVinculo.label),
-                  _Linha(Icons.verified_outlined, 'Registro',
-                      profissional.registroProfissional),
+                  _Linha(
+                    Icons.medical_services_outlined,
+                    'Serviço',
+                    servico.servico.nome,
+                  ),
+                  _Linha(
+                    Icons.school_outlined,
+                    'Vínculo',
+                    profissional.tipoVinculo.label,
+                  ),
+                  _Linha(
+                    Icons.verified_outlined,
+                    'Registro',
+                    profissional.registroProfissional,
+                  ),
                 ],
               ),
             ),
@@ -110,10 +122,15 @@ class PerfilScreen extends StatelessWidget {
                 const Icon(Icons.palette_outlined, color: AppColors.verde),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
-                  child: Text('Design system (demonstração)',
-                      style: AppTextStyles.corpo),
+                  child: Text(
+                    'Design system (demonstração)',
+                    style: AppTextStyles.corpo,
+                  ),
                 ),
-                const Icon(Icons.chevron_right, color: AppColors.textoSecundario),
+                const Icon(
+                  Icons.chevron_right,
+                  color: AppColors.textoSecundario,
+                ),
               ],
             ),
           ),

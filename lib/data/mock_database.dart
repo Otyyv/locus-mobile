@@ -132,16 +132,21 @@ class MockDatabase {
 
   /// Vagas do semestre já usadas (cancelados devolvem a vaga).
   int vagasOcupadas(int idInstituicaoServico) => agendamentos
-      .where((a) =>
-          a.status != StatusAgendamento.cancelado &&
-          ofertaDoAgendamento(a) == idInstituicaoServico)
+      .where(
+        (a) =>
+            a.status != StatusAgendamento.cancelado &&
+            ofertaDoAgendamento(a) == idInstituicaoServico,
+      )
       .length;
 
   /// Fila atual do serviço, na ordem de chegada.
   List<ListaEspera> fila(int idInstituicaoServico) {
     return listaEspera
-        .where((e) =>
-            e.idInstituicaoServico == idInstituicaoServico && e.status.isNaFila)
+        .where(
+          (e) =>
+              e.idInstituicaoServico == idInstituicaoServico &&
+              e.status.isNaFila,
+        )
         .toList()
       ..sort((a, b) => a.dataEntrada.compareTo(b.dataEntrada));
   }
@@ -151,19 +156,20 @@ class MockDatabase {
   // ---------------------------------------------------------------------
 
   ServicoOferta montarOferta(InstituicaoServico o) => ServicoOferta(
-        servico: servico(o.idServico),
-        oferta: o,
-        profissionais:
-            profissionais.where((p) => p.idInstituicaoServico == o.id).toList(),
-        vagasOcupadas: vagasOcupadas(o.id),
-        pessoasNaFila: fila(o.id).length,
-      );
+    servico: servico(o.idServico),
+    oferta: o,
+    profissionais: profissionais
+        .where((p) => p.idInstituicaoServico == o.id)
+        .toList(),
+    vagasOcupadas: vagasOcupadas(o.id),
+    pessoasNaFila: fila(o.id).length,
+  );
 
   HorarioVaga montarHorarioVaga(ServicoHorario sh) => HorarioVaga(
-        servicoHorario: sh,
-        horario: horario(sh.idHorario),
-        profissional: profissional(sh.idProfissional),
-      );
+    servicoHorario: sh,
+    horario: horario(sh.idHorario),
+    profissional: profissional(sh.idProfissional),
+  );
 
   AgendamentoDetalhado montarAgendamento(Agendamento a) {
     final sh = servicoHorario(a.idServicoHorario);
@@ -193,14 +199,16 @@ class MockDatabase {
   // ---------------------------------------------------------------------
 
   void criarAviso(int idUsuario, TipoAviso tipo, String mensagem) {
-    avisos.add(Aviso(
-      id: novoId(),
-      idUsuario: idUsuario,
-      tipo: tipo,
-      mensagem: mensagem,
-      lido: false,
-      dataCriacao: DateTime.now(),
-    ));
+    avisos.add(
+      Aviso(
+        id: novoId(),
+        idUsuario: idUsuario,
+        tipo: tipo,
+        mensagem: mensagem,
+        lido: false,
+        dataCriacao: DateTime.now(),
+      ),
+    );
   }
 
   /// Avisa todos os profissionais do serviço que têm login no app.
@@ -210,7 +218,8 @@ class MockDatabase {
     String mensagem,
   ) {
     for (final p in profissionais) {
-      if (p.idInstituicaoServico == idInstituicaoServico && p.idUsuario != null) {
+      if (p.idInstituicaoServico == idInstituicaoServico &&
+          p.idUsuario != null) {
         criarAviso(p.idUsuario!, tipo, mensagem);
       }
     }
@@ -224,7 +233,9 @@ class MockDatabase {
     if (aguardando.isEmpty) return null;
 
     final primeiro = aguardando.first;
-    atualizarEntradaFila(primeiro.copyWith(status: StatusListaEspera.vagaOfertada));
+    atualizarEntradaFila(
+      primeiro.copyWith(status: StatusListaEspera.vagaOfertada),
+    );
 
     final nomeServico = servico(oferta(idInstituicaoServico).idServico).nome;
     criarAviso(

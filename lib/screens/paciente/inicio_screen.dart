@@ -84,11 +84,16 @@ class _InicioScreenState extends State<InicioScreen> {
         child: ListView(
           padding: AppSpacing.tela,
           children: [
-            Text('Olá, ${usuario?.primeiroNome ?? ''}!',
-                style: AppTextStyles.tituloGrande),
+            Text(
+              'Olá, ${usuario?.primeiroNome ?? ''}!',
+              style: AppTextStyles.tituloGrande,
+            ),
             const SizedBox(height: AppSpacing.xxs),
-            Text('Atendimentos gratuitos ou a preço social nas '
-                'clínicas-escola da UNIT-PE.', style: AppTextStyles.legenda),
+            Text(
+              'Atendimentos gratuitos ou a preço social nas '
+              'clínicas-escola da UNIT-PE.',
+              style: AppTextStyles.legenda,
+            ),
 
             const SecaoTitulo('Próximo agendamento'),
             const _ProximoAgendamento(),
@@ -152,9 +157,9 @@ class _ProximoAgendamentoState extends State<_ProximoAgendamento> {
     setState(() => _confirmando = true);
     final mensageiro = ScaffoldMessenger.of(context);
     try {
-      await context
-          .read<AgendamentosPacienteProvider>()
-          .confirmarPresenca(agendamento.id);
+      await context.read<AgendamentosPacienteProvider>().confirmarPresenca(
+        agendamento.id,
+      );
       mensageiro.showSnackBar(
         const SnackBar(content: Text('Presença confirmada. Até lá!')),
       );
@@ -184,8 +189,10 @@ class _ProximoAgendamentoState extends State<_ProximoAgendamento> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Você não tem atendimentos marcados.',
-                style: AppTextStyles.corpo),
+            Text(
+              'Você não tem atendimentos marcados.',
+              style: AppTextStyles.corpo,
+            ),
             const SizedBox(height: AppSpacing.sm),
             LocusButton.secundario(
               label: 'Ver serviços',
@@ -206,8 +213,10 @@ class _ProximoAgendamentoState extends State<_ProximoAgendamento> {
               CategoriaAvatar(proximo.servico.categoria, tamanho: 40),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Text(proximo.servico.nome,
-                    style: AppTextStyles.subtitulo),
+                child: Text(
+                  proximo.servico.nome,
+                  style: AppTextStyles.subtitulo,
+                ),
               ),
             ],
           ),
@@ -218,9 +227,11 @@ class _ProximoAgendamentoState extends State<_ProximoAgendamento> {
             '${Formatadores.hora(proximo.inicio)}',
           ),
           if (proximo.profissional != null)
-            _InfoLinha(Icons.person_outline,
-                '${proximo.profissional!.nome} '
-                '(${proximo.profissional!.tipoVinculo.label.toLowerCase()})'),
+            _InfoLinha(
+              Icons.person_outline,
+              '${proximo.profissional!.nome} '
+              '(${proximo.profissional!.tipoVinculo.label.toLowerCase()})',
+            ),
           const SizedBox(height: AppSpacing.sm),
           StatusChip.agendamento(proximo.status),
           if (proximo.podeConfirmarPresenca) ...[

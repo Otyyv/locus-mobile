@@ -89,9 +89,11 @@ class _HorariosScreenState extends State<HorariosScreen> {
   /// Horários do dia que aparecem na tela: livres e ocupados.
   /// Os fechados pela clínica (cancelado) não aparecem.
   List<HorarioVaga> _horariosDoDia(DateTime dia) => _horarios
-      .where((h) =>
-          Formatadores.mesmoDia(h.inicio, dia) &&
-          h.status != StatusServicoHorario.cancelado)
+      .where(
+        (h) =>
+            Formatadores.mesmoDia(h.inicio, dia) &&
+            h.status != StatusServicoHorario.cancelado,
+      )
       .toList();
 
   void _continuar() {
@@ -142,7 +144,11 @@ class _HorariosScreenState extends State<HorariosScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            AppSpacing.md,
+          ),
           child: Text(_servico!.servico.nome, style: AppTextStyles.subtitulo),
         ),
         FaixaDatas(
@@ -156,7 +162,11 @@ class _HorariosScreenState extends State<HorariosScreen> {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md, AppSpacing.lg, AppSpacing.md, AppSpacing.sm),
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.sm,
+          ),
           child: Text(
             Formatadores.dataPorExtenso(_diaSelecionado),
             style: AppTextStyles.corpoForte,
@@ -173,7 +183,8 @@ class _HorariosScreenState extends State<HorariosScreen> {
                   onRefresh: _carregar,
                   child: GridView.count(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md),
+                      horizontal: AppSpacing.md,
+                    ),
                     crossAxisCount: 3,
                     mainAxisSpacing: AppSpacing.sm,
                     crossAxisSpacing: AppSpacing.sm,
@@ -185,8 +196,7 @@ class _HorariosScreenState extends State<HorariosScreen> {
                           legenda: h.profissional?.nome.split(' ').first,
                           ocupado: !h.livre,
                           selecionado: _horarioSelecionado?.id == h.id,
-                          onTap: () =>
-                              setState(() => _horarioSelecionado = h),
+                          onTap: () => setState(() => _horarioSelecionado = h),
                         ),
                     ],
                   ),

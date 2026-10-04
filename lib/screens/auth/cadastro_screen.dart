@@ -50,12 +50,12 @@ class _CadastroScreenState extends State<CadastroScreen> {
     });
     try {
       await context.read<SessaoProvider>().cadastrar(
-            nome: _nome.text,
-            email: _email.text,
-            telefone: _telefone.text,
-            senha: _senha.text,
-            tipoUsuario: _tipo,
-          );
+        nome: _nome.text,
+        email: _email.text,
+        telefone: _telefone.text,
+        senha: _senha.text,
+        tipoUsuario: _tipo,
+      );
       // Cadastro já faz login: o go_router leva para a área do paciente.
     } on RepositoryException catch (e) {
       setState(() => _erro = e.mensagem);

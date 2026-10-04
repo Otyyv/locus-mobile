@@ -20,18 +20,18 @@ class Servico {
   final String orientacoes; // proposta: ainda não está no banco
 
   factory Servico.fromJson(Map<String, dynamic> json) => Servico(
-        id: json['id_servico'] as int,
-        nome: json['nome'] as String,
-        categoria: Categoria.fromJson(json['categoria'] as String),
-        descricao: json['descricao'] as String,
-        orientacoes: json['orientacoes'] as String? ?? '',
-      );
+    id: json['id_servico'] as int,
+    nome: json['nome'] as String,
+    categoria: Categoria.fromJson(json['categoria'] as String),
+    descricao: json['descricao'] as String,
+    orientacoes: json['orientacoes'] as String? ?? '',
+  );
 
   Map<String, dynamic> toJson() => {
-        'id_servico': id,
-        'nome': nome,
-        'categoria': categoria.json,
-        'descricao': descricao,
-        'orientacoes': orientacoes,
-      };
+    'id_servico': id,
+    'nome': nome,
+    'categoria': categoria.json,
+    'descricao': descricao,
+    'orientacoes': orientacoes,
+  };
 }

@@ -38,8 +38,16 @@ const _senhaDemo = '123456';
 const usuariosDemonstracao = [
   UsuarioDemo('Paciente • comunidade externa', 'maria@exemplo.com', _senhaDemo),
   UsuarioDemo('Paciente • aluno', 'joao@exemplo.com', _senhaDemo),
-  UsuarioDemo('Prestador • docente de Psicologia', 'carla@exemplo.com', _senhaDemo),
-  UsuarioDemo('Prestador • estudante de Fisioterapia', 'lucas@exemplo.com', _senhaDemo),
+  UsuarioDemo(
+    'Prestador • docente de Psicologia',
+    'carla@exemplo.com',
+    _senhaDemo,
+  ),
+  UsuarioDemo(
+    'Prestador • estudante de Fisioterapia',
+    'lucas@exemplo.com',
+    _senhaDemo,
+  ),
 ];
 
 /// Cria o banco em memória com os dados de exemplo.
@@ -67,7 +75,7 @@ class _Grade {
 
 class _GeradorDadosExemplo {
   _GeradorDadosExemplo(this.agora)
-      : hoje = DateTime(agora.year, agora.month, agora.day);
+    : hoje = DateTime(agora.year, agora.month, agora.day);
 
   final DateTime agora;
   final DateTime hoje;
@@ -114,7 +122,8 @@ class _GeradorDadosExemplo {
       instituicao: const Instituicao(
         id: 1,
         nome: 'UNIT-PE – Clínicas-Escola',
-        endereco: 'Av. Mal. Mascarenhas de Morais, 4861 – Imbiribeira, Recife – PE',
+        endereco:
+            'Av. Mal. Mascarenhas de Morais, 4861 – Imbiribeira, Recife – PE',
         telefone: '(81) 3000-0000', // fictício
         email: 'clinicas@exemplo.com', // fictício
         site: 'www.exemplo.com/clinicas', // fictício
@@ -137,35 +146,76 @@ class _GeradorDadosExemplo {
   // -------------------------------------------------------------------
 
   void _criarUsuarios() {
-    void add(int id, String nome, String email, String tel, TipoUsuario tipo,
-        {String? senha}) {
-      usuarios.add(Usuario(
-        id: id,
-        nome: nome,
-        email: email,
-        telefone: tel,
-        tipoUsuario: tipo,
-      ));
+    void add(
+      int id,
+      String nome,
+      String email,
+      String tel,
+      TipoUsuario tipo, {
+      String? senha,
+    }) {
+      usuarios.add(
+        Usuario(
+          id: id,
+          nome: nome,
+          email: email,
+          telefone: tel,
+          tipoUsuario: tipo,
+        ),
+      );
       if (senha != null) senhas[id] = senha;
     }
 
     // Usuários de demonstração (podem fazer login).
-    add(1, 'Maria Silva Santos', 'maria@exemplo.com', '(81) 99876-5432',
-        TipoUsuario.comunidadeExterna, senha: _senhaDemo);
-    add(2, 'João Pedro Oliveira', 'joao@exemplo.com', '(81) 98765-1234',
-        TipoUsuario.aluno, senha: _senhaDemo);
-    add(3, 'Carla Mendes', 'carla@exemplo.com', '(81) 99654-3210',
-        TipoUsuario.profissional, senha: _senhaDemo);
-    add(4, 'Lucas Ferreira', 'lucas@exemplo.com', '(81) 99123-4567',
-        TipoUsuario.profissional, senha: _senhaDemo);
+    add(
+      1,
+      'Maria Silva Santos',
+      'maria@exemplo.com',
+      '(81) 99876-5432',
+      TipoUsuario.comunidadeExterna,
+      senha: _senhaDemo,
+    );
+    add(
+      2,
+      'João Pedro Oliveira',
+      'joao@exemplo.com',
+      '(81) 98765-1234',
+      TipoUsuario.aluno,
+      senha: _senhaDemo,
+    );
+    add(
+      3,
+      'Carla Mendes',
+      'carla@exemplo.com',
+      '(81) 99654-3210',
+      TipoUsuario.profissional,
+      senha: _senhaDemo,
+    );
+    add(
+      4,
+      'Lucas Ferreira',
+      'lucas@exemplo.com',
+      '(81) 99123-4567',
+      TipoUsuario.profissional,
+      senha: _senhaDemo,
+    );
 
     // Outros pacientes (só aparecem nas agendas e filas).
     const nomes = [
-      'Ana Paula Ribeiro', 'Carlos Eduardo Silva', 'Fernanda Lima',
-      'José Roberto Santos', 'Mariana Costa', 'Pedro Henrique Alves',
-      'Luciana Ferreira', 'Roberto Melo', 'Patrícia Gomes',
-      'Eduardo Batista', 'Camila Rodrigues', 'Severino Nascimento',
-      'Tereza Cristina Barbosa', 'Gustavo Albuquerque',
+      'Ana Paula Ribeiro',
+      'Carlos Eduardo Silva',
+      'Fernanda Lima',
+      'José Roberto Santos',
+      'Mariana Costa',
+      'Pedro Henrique Alves',
+      'Luciana Ferreira',
+      'Roberto Melo',
+      'Patrícia Gomes',
+      'Eduardo Batista',
+      'Camila Rodrigues',
+      'Severino Nascimento',
+      'Tereza Cristina Barbosa',
+      'Gustavo Albuquerque',
     ];
     const tipos = [
       TipoUsuario.comunidadeExterna,
@@ -176,8 +226,13 @@ class _GeradorDadosExemplo {
     for (var i = 0; i < nomes.length; i++) {
       final id = 20 + i;
       final login = nomes[i].split(' ').first.toLowerCase();
-      add(id, nomes[i], '$login$id@exemplo.com',
-          '(81) 9${8000 + i * 37}-${1000 + i * 211}', tipos[i % tipos.length]);
+      add(
+        id,
+        nomes[i],
+        '$login$id@exemplo.com',
+        '(81) 9${8000 + i * 37}-${1000 + i * 211}',
+        tipos[i % tipos.length],
+      );
       _pacientesFicticios.add(id);
     }
   }
@@ -201,23 +256,27 @@ class _GeradorDadosExemplo {
       required List<Profissional> equipe,
     }) {
       final idServico = idOferta - 10;
-      servicos.add(Servico(
-        id: idServico,
-        nome: nome,
-        categoria: categoria,
-        descricao: descricao,
-        orientacoes: orientacoes,
-      ));
-      ofertas.add(InstituicaoServico(
-        id: idOferta,
-        idInstituicao: 1,
-        idServico: idServico,
-        tipoCusto: custo,
-        valor: valor,
-        publicoAtendido: publico,
-        formaContato: 'Recepção da clínica-escola de ${categoria.label}',
-        vagasSemestre: vagas,
-      ));
+      servicos.add(
+        Servico(
+          id: idServico,
+          nome: nome,
+          categoria: categoria,
+          descricao: descricao,
+          orientacoes: orientacoes,
+        ),
+      );
+      ofertas.add(
+        InstituicaoServico(
+          id: idOferta,
+          idInstituicao: 1,
+          idServico: idServico,
+          tipoCusto: custo,
+          valor: valor,
+          publicoAtendido: publico,
+          formaContato: 'Recepção da clínica-escola de ${categoria.label}',
+          vagasSemestre: vagas,
+        ),
+      );
       _grades[idOferta] = grade;
       profissionais.addAll(equipe);
     }
@@ -226,16 +285,21 @@ class _GeradorDadosExemplo {
     const segQuaSex = [1, 3, 5];
     const terQui = [2, 4];
 
-    Profissional prof(int id, int idOferta, String nome, TipoVinculo vinculo,
-            String registro, {int? idUsuario}) =>
-        Profissional(
-          id: id,
-          idInstituicaoServico: idOferta,
-          idUsuario: idUsuario,
-          nome: nome,
-          tipoVinculo: vinculo,
-          registroProfissional: registro,
-        );
+    Profissional prof(
+      int id,
+      int idOferta,
+      String nome,
+      TipoVinculo vinculo,
+      String registro, {
+      int? idUsuario,
+    }) => Profissional(
+      id: id,
+      idInstituicaoServico: idOferta,
+      idUsuario: idUsuario,
+      nome: nome,
+      tipoVinculo: vinculo,
+      registroProfissional: registro,
+    );
     const docente = TipoVinculo.docenteSupervisor;
     const estudante = TipoVinculo.estudante;
 
@@ -243,9 +307,11 @@ class _GeradorDadosExemplo {
       idOferta: _psicoIndividual,
       nome: 'Psicoterapia individual',
       categoria: Categoria.psicologia,
-      descricao: 'Atendimento psicológico individual realizado por estudantes '
+      descricao:
+          'Atendimento psicológico individual realizado por estudantes '
           'de Psicologia sob supervisão docente. Sessões de 50 minutos.',
-      orientacoes: 'Chegue com 10 minutos de antecedência e traga um documento '
+      orientacoes:
+          'Chegue com 10 minutos de antecedência e traga um documento '
           'com foto. Menores de 18 anos devem vir com um responsável na '
           'primeira sessão.',
       custo: TipoCusto.gratuito,
@@ -253,12 +319,28 @@ class _GeradorDadosExemplo {
       vagas: 10, // ajustado depois para ficar ESGOTADO
       grade: const _Grade(segASex, [8, 9, 10, 11, 14, 15, 16]),
       equipe: [
-        prof(1, _psicoIndividual, 'Carla Mendes', docente, 'CRP 02/14523',
-            idUsuario: 3),
-        prof(2, _psicoIndividual, 'Ana Beatriz Souza', estudante,
-            'Matrícula 202210345'),
-        prof(3, _psicoIndividual, 'Rafael Lima', estudante,
-            'Matrícula 202210512'),
+        prof(
+          1,
+          _psicoIndividual,
+          'Carla Mendes',
+          docente,
+          'CRP 02/14523',
+          idUsuario: 3,
+        ),
+        prof(
+          2,
+          _psicoIndividual,
+          'Ana Beatriz Souza',
+          estudante,
+          'Matrícula 202210345',
+        ),
+        prof(
+          3,
+          _psicoIndividual,
+          'Rafael Lima',
+          estudante,
+          'Matrícula 202210512',
+        ),
       ],
     );
 
@@ -266,19 +348,31 @@ class _GeradorDadosExemplo {
       idOferta: _psicoInfantil,
       nome: 'Psicoterapia infantil',
       categoria: Categoria.psicologia,
-      descricao: 'Atendimento psicológico para crianças, com recursos lúdicos '
+      descricao:
+          'Atendimento psicológico para crianças, com recursos lúdicos '
           'e orientação aos pais ou responsáveis.',
-      orientacoes: 'A criança deve vir acompanhada de um responsável, que '
+      orientacoes:
+          'A criança deve vir acompanhada de um responsável, que '
           'participa do início da sessão. Traga um documento da criança.',
       custo: TipoCusto.gratuito,
       publico: 'Crianças de 4 a 12 anos, com responsável',
       vagas: 8,
       grade: const _Grade(terQui, [14, 15, 16]),
       equipe: [
-        prof(4, _psicoInfantil, 'Paulo Henrique Araújo', docente,
-            'CRP 02/09871'),
-        prof(5, _psicoInfantil, 'Juliana Costa', estudante,
-            'Matrícula 202211087'),
+        prof(
+          4,
+          _psicoInfantil,
+          'Paulo Henrique Araújo',
+          docente,
+          'CRP 02/09871',
+        ),
+        prof(
+          5,
+          _psicoInfantil,
+          'Juliana Costa',
+          estudante,
+          'Matrícula 202211087',
+        ),
       ],
     );
 
@@ -286,9 +380,11 @@ class _GeradorDadosExemplo {
       idOferta: _fisioOrtopedica,
       nome: 'Fisioterapia ortopédica',
       categoria: Categoria.fisioterapia,
-      descricao: 'Avaliação e tratamento de dores e lesões em músculos, '
+      descricao:
+          'Avaliação e tratamento de dores e lesões em músculos, '
           'articulações e coluna, com exercícios e recursos terapêuticos.',
-      orientacoes: 'Use roupas confortáveis (short ou legging e camiseta). '
+      orientacoes:
+          'Use roupas confortáveis (short ou legging e camiseta). '
           'Traga exames e encaminhamento médico, se tiver.',
       custo: TipoCusto.social,
       valor: 10,
@@ -296,12 +392,28 @@ class _GeradorDadosExemplo {
       vagas: 30,
       grade: const _Grade(segQuaSex, [8, 9, 10, 11]),
       equipe: [
-        prof(6, _fisioOrtopedica, 'Marcos Vieira', docente,
-            'CREFITO-1 123456-F'),
-        prof(7, _fisioOrtopedica, 'Lucas Ferreira', estudante,
-            'Matrícula 202120233', idUsuario: 4),
-        prof(8, _fisioOrtopedica, 'Beatriz Nunes', estudante,
-            'Matrícula 202120477'),
+        prof(
+          6,
+          _fisioOrtopedica,
+          'Marcos Vieira',
+          docente,
+          'CREFITO-1 123456-F',
+        ),
+        prof(
+          7,
+          _fisioOrtopedica,
+          'Lucas Ferreira',
+          estudante,
+          'Matrícula 202120233',
+          idUsuario: 4,
+        ),
+        prof(
+          8,
+          _fisioOrtopedica,
+          'Beatriz Nunes',
+          estudante,
+          'Matrícula 202120477',
+        ),
       ],
     );
 
@@ -309,19 +421,31 @@ class _GeradorDadosExemplo {
       idOferta: _fisioRespiratoria,
       nome: 'Fisioterapia respiratória',
       categoria: Categoria.fisioterapia,
-      descricao: 'Exercícios e técnicas para melhorar a respiração em casos de '
+      descricao:
+          'Exercícios e técnicas para melhorar a respiração em casos de '
           'asma, bronquite, DPOC e pós-COVID.',
-      orientacoes: 'Use roupas confortáveis e traga sua bombinha, se usar. '
+      orientacoes:
+          'Use roupas confortáveis e traga sua bombinha, se usar. '
           'Evite refeições pesadas 1 hora antes.',
       custo: TipoCusto.gratuito,
       publico: 'Crianças e adultos com doenças respiratórias',
       vagas: 20,
       grade: const _Grade(terQui, [8, 9, 10]),
       equipe: [
-        prof(9, _fisioRespiratoria, 'Fernanda Rocha', docente,
-            'CREFITO-1 98765-F'),
-        prof(10, _fisioRespiratoria, 'Pedro Alves', estudante,
-            'Matrícula 202121090'),
+        prof(
+          9,
+          _fisioRespiratoria,
+          'Fernanda Rocha',
+          docente,
+          'CREFITO-1 98765-F',
+        ),
+        prof(
+          10,
+          _fisioRespiratoria,
+          'Pedro Alves',
+          estudante,
+          'Matrícula 202121090',
+        ),
       ],
     );
 
@@ -329,9 +453,11 @@ class _GeradorDadosExemplo {
       idOferta: _manicure,
       nome: 'Manicure e pedicure',
       categoria: Categoria.estetica,
-      descricao: 'Cuidados com as unhas das mãos e dos pés, realizados por '
+      descricao:
+          'Cuidados com as unhas das mãos e dos pés, realizados por '
           'estudantes de Estética com materiais esterilizados.',
-      orientacoes: 'Venha com as unhas sem esmalte. Se possível, traga seu '
+      orientacoes:
+          'Venha com as unhas sem esmalte. Se possível, traga seu '
           'próprio kit de alicate e lixa.',
       custo: TipoCusto.social,
       valor: 15,
@@ -339,8 +465,13 @@ class _GeradorDadosExemplo {
       vagas: 40,
       grade: const _Grade(segASex, [14, 15, 16]),
       equipe: [
-        prof(11, _manicure, 'Renata Gomes', docente,
-            'Matrícula docente 004521'),
+        prof(
+          11,
+          _manicure,
+          'Renata Gomes',
+          docente,
+          'Matrícula docente 004521',
+        ),
         prof(12, _manicure, 'Camila Santos', estudante, 'Matrícula 202230118'),
         prof(13, _manicure, 'Larissa Melo', estudante, 'Matrícula 202230245'),
       ],
@@ -350,9 +481,11 @@ class _GeradorDadosExemplo {
       idOferta: _limpezaPele,
       nome: 'Limpeza de pele',
       categoria: Categoria.estetica,
-      descricao: 'Higienização profunda do rosto com extração de cravos e '
+      descricao:
+          'Higienização profunda do rosto com extração de cravos e '
           'hidratação, após avaliação do tipo de pele.',
-      orientacoes: 'Venha sem maquiagem. Evite sol intenso e produtos com '
+      orientacoes:
+          'Venha sem maquiagem. Evite sol intenso e produtos com '
           'ácidos na semana anterior.',
       custo: TipoCusto.social,
       valor: 25,
@@ -360,10 +493,20 @@ class _GeradorDadosExemplo {
       vagas: 4, // ajustado depois para ficar ESGOTADO
       grade: const _Grade([3, 5], [14, 15]),
       equipe: [
-        prof(14, _limpezaPele, 'Patrícia Lins', docente,
-            'Matrícula docente 003987'),
-        prof(15, _limpezaPele, 'Débora Cavalcanti', estudante,
-            'Matrícula 202230301'),
+        prof(
+          14,
+          _limpezaPele,
+          'Patrícia Lins',
+          docente,
+          'Matrícula docente 003987',
+        ),
+        prof(
+          15,
+          _limpezaPele,
+          'Débora Cavalcanti',
+          estudante,
+          'Matrícula 202230301',
+        ),
       ],
     );
 
@@ -371,9 +514,11 @@ class _GeradorDadosExemplo {
       idOferta: _limpezaDental,
       nome: 'Limpeza dental (profilaxia)',
       categoria: Categoria.odontologia,
-      descricao: 'Remoção de placa bacteriana e tártaro, polimento dos dentes '
+      descricao:
+          'Remoção de placa bacteriana e tártaro, polimento dos dentes '
           'e orientações de higiene bucal.',
-      orientacoes: 'Escove os dentes antes da consulta. Informe se usa algum '
+      orientacoes:
+          'Escove os dentes antes da consulta. Informe se usa algum '
           'medicamento contínuo ou tem alergias.',
       custo: TipoCusto.gratuito,
       publico: 'Crianças a partir de 6 anos e adultos',
@@ -381,10 +526,20 @@ class _GeradorDadosExemplo {
       grade: const _Grade(segQuaSex, [8, 9, 10, 11]),
       equipe: [
         prof(16, _limpezaDental, 'Ricardo Barros', docente, 'CRO-PE 11234'),
-        prof(17, _limpezaDental, 'Thiago Moura', estudante,
-            'Matrícula 202140876'),
-        prof(18, _limpezaDental, 'Isabela Freitas', estudante,
-            'Matrícula 202141002'),
+        prof(
+          17,
+          _limpezaDental,
+          'Thiago Moura',
+          estudante,
+          'Matrícula 202140876',
+        ),
+        prof(
+          18,
+          _limpezaDental,
+          'Isabela Freitas',
+          estudante,
+          'Matrícula 202141002',
+        ),
       ],
     );
 
@@ -392,9 +547,11 @@ class _GeradorDadosExemplo {
       idOferta: _restauracao,
       nome: 'Restauração dentária',
       categoria: Categoria.odontologia,
-      descricao: 'Tratamento de cáries com restauração em resina, após '
+      descricao:
+          'Tratamento de cáries com restauração em resina, após '
           'avaliação clínica.',
-      orientacoes: 'Traga raio-X recente, se tiver. Alimente-se antes, pois '
+      orientacoes:
+          'Traga raio-X recente, se tiver. Alimente-se antes, pois '
           'pode haver anestesia local.',
       custo: TipoCusto.social,
       valor: 30,
@@ -403,8 +560,13 @@ class _GeradorDadosExemplo {
       grade: const _Grade(terQui, [8, 9, 10]),
       equipe: [
         prof(19, _restauracao, 'Helena Duarte', docente, 'CRO-PE 9876'),
-        prof(20, _restauracao, 'Gabriel Pires', estudante,
-            'Matrícula 202141155'),
+        prof(
+          20,
+          _restauracao,
+          'Gabriel Pires',
+          estudante,
+          'Matrícula 202141155',
+        ),
       ],
     );
   }
@@ -441,18 +603,20 @@ class _GeradorDadosExemplo {
               .where((p) => p.idInstituicaoServico == oferta.id)
               .toList();
           // Alguns horários futuros (a partir de depois de amanhã) fechados.
-          final fechado = horario.inicio.isAfter(_dia(2)) &&
-              _aleatorio.nextDouble() < 0.08;
+          final fechado =
+              horario.inicio.isAfter(_dia(2)) && _aleatorio.nextDouble() < 0.08;
 
-          servicoHorarios.add(ServicoHorario(
-            id: _novoId(),
-            idInstituicaoServico: oferta.id,
-            idHorario: horario.id,
-            idProfissional: equipe[(dia.day + h) % equipe.length].id,
-            status: fechado
-                ? StatusServicoHorario.cancelado
-                : StatusServicoHorario.disponivel,
-          ));
+          servicoHorarios.add(
+            ServicoHorario(
+              id: _novoId(),
+              idInstituicaoServico: oferta.id,
+              idHorario: horario.id,
+              idProfissional: equipe[(dia.day + h) % equipe.length].id,
+              status: fechado
+                  ? StatusServicoHorario.cancelado
+                  : StatusServicoHorario.disponivel,
+            ),
+          );
         }
       }
     }
@@ -464,14 +628,21 @@ class _GeradorDadosExemplo {
 
   void _criarAgendamentosDosUsuariosDemo() {
     // Maria (paciente): histórico + 2 próximos
-    _agendar(1, _slot(_fisioOrtopedica, (i) => i.isBefore(_dia(-10)), ultimo: true),
-        StatusAgendamento.realizado);
-    _faltaMaria = _agendar(1,
-        _slot(_manicure, (i) => i.isBefore(_dia(-5)), ultimo: true),
-        StatusAgendamento.falta);
-    _agendar(1,
-        _slot(_fisioRespiratoria, (i) => i.isBefore(_dia(-2)), ultimo: true),
-        StatusAgendamento.cancelado);
+    _agendar(
+      1,
+      _slot(_fisioOrtopedica, (i) => i.isBefore(_dia(-10)), ultimo: true),
+      StatusAgendamento.realizado,
+    );
+    _faltaMaria = _agendar(
+      1,
+      _slot(_manicure, (i) => i.isBefore(_dia(-5)), ultimo: true),
+      StatusAgendamento.falta,
+    );
+    _agendar(
+      1,
+      _slot(_fisioRespiratoria, (i) => i.isBefore(_dia(-2)), ultimo: true),
+      StatusAgendamento.cancelado,
+    );
     // Próximo atendimento dentro de 48h (para poder confirmar presença).
     _proximoMaria = _agendar(
       1,
@@ -481,72 +652,128 @@ class _GeradorDadosExemplo {
       observacoes: 'Tenho alergia a acetona.',
     );
     _futuroMaria = _agendar(
-        1,
-        _slot(_limpezaDental, (i) => i.isAfter(_dia(5))),
-        StatusAgendamento.agendado);
+      1,
+      _slot(_limpezaDental, (i) => i.isAfter(_dia(5))),
+      StatusAgendamento.agendado,
+    );
 
     // João (paciente)
-    _agendar(2, _slot(_limpezaDental, (i) => i.isBefore(_dia(-7)), ultimo: true),
-        StatusAgendamento.realizado);
+    _agendar(
+      2,
+      _slot(_limpezaDental, (i) => i.isBefore(_dia(-7)), ultimo: true),
+      StatusAgendamento.realizado,
+    );
     _futuroJoao = _agendar(
-        2,
-        _slot(_fisioOrtopedica, (i) => i.isAfter(_dia(3))),
-        StatusAgendamento.agendado);
+      2,
+      _slot(_fisioOrtopedica, (i) => i.isAfter(_dia(3))),
+      StatusAgendamento.agendado,
+    );
   }
 
   void _criarAgendamentosDosServicosEsgotados() {
     // --- Psicoterapia individual (serviço da Carla) ---
     const p = _psicoIndividual;
-    _agendar(20, _slot(p, (i) => i.isBefore(_dia(-20)), ultimo: true),
-        StatusAgendamento.realizado);
-    _agendar(21, _slot(p, (i) => i.isBefore(_dia(-13)), ultimo: true),
-        StatusAgendamento.realizado);
-    _agendar(22, _slot(p, (i) => i.isBefore(_dia(-6)), ultimo: true),
-        StatusAgendamento.realizado);
-    _agendar(23, _slot(p, (i) => i.isBefore(_dia(-8)), ultimo: true),
-        StatusAgendamento.falta);
+    _agendar(
+      20,
+      _slot(p, (i) => i.isBefore(_dia(-20)), ultimo: true),
+      StatusAgendamento.realizado,
+    );
+    _agendar(
+      21,
+      _slot(p, (i) => i.isBefore(_dia(-13)), ultimo: true),
+      StatusAgendamento.realizado,
+    );
+    _agendar(
+      22,
+      _slot(p, (i) => i.isBefore(_dia(-6)), ultimo: true),
+      StatusAgendamento.realizado,
+    );
+    _agendar(
+      23,
+      _slot(p, (i) => i.isBefore(_dia(-8)), ultimo: true),
+      StatusAgendamento.falta,
+    );
     // Atendimento de ontem ainda sem registro (para o prestador marcar).
-    _agendar(24, _slot(p, (i) => i.isBefore(hoje), ultimo: true),
-        StatusAgendamento.confirmado);
+    _agendar(
+      24,
+      _slot(p, (i) => i.isBefore(hoje), ultimo: true),
+      StatusAgendamento.confirmado,
+    );
 
     // Agenda de hoje (ou do próximo dia útil, se hoje for fim de semana).
     var diaAgenda = hoje;
     while (diaAgenda.weekday > 5) {
       diaAgenda = diaAgenda.add(const Duration(days: 1));
     }
-    ServicoHorario? as(int hora) => _slot(
-        p, (i) => Formatadores.mesmoDia(i, diaAgenda) && i.hour == hora);
+    ServicoHorario? as(int hora) =>
+        _slot(p, (i) => Formatadores.mesmoDia(i, diaAgenda) && i.hour == hora);
     _agendar(25, as(10), StatusAgendamento.confirmado);
     _canceladoHojePsico = _agendar(30, as(11), StatusAgendamento.cancelado);
     _agendar(26, as(14), StatusAgendamento.agendado);
     _agendar(27, as(16), StatusAgendamento.agendado);
 
-    _agendar(28, _slot(p, (i) => i.isAfter(_dia(2))), StatusAgendamento.agendado);
-    _agendar(29, _slot(p, (i) => i.isAfter(_dia(5))), StatusAgendamento.agendado);
+    _agendar(
+      28,
+      _slot(p, (i) => i.isAfter(_dia(2))),
+      StatusAgendamento.agendado,
+    );
+    _agendar(
+      29,
+      _slot(p, (i) => i.isAfter(_dia(5))),
+      StatusAgendamento.agendado,
+    );
     _definirVagasComoEsgotado(p);
 
     // --- Limpeza de pele ---
     const lp = _limpezaPele;
-    _agendar(20, _slot(lp, (i) => i.isBefore(_dia(-14)), ultimo: true),
-        StatusAgendamento.realizado);
-    _agendar(24, _slot(lp, (i) => i.isBefore(_dia(-3)), ultimo: true),
-        StatusAgendamento.realizado);
-    _agendar(21, _slot(lp, (i) => i.isAfter(_dia(1))), StatusAgendamento.agendado);
-    _agendar(25, _slot(lp, (i) => i.isAfter(_dia(6))), StatusAgendamento.agendado);
+    _agendar(
+      20,
+      _slot(lp, (i) => i.isBefore(_dia(-14)), ultimo: true),
+      StatusAgendamento.realizado,
+    );
+    _agendar(
+      24,
+      _slot(lp, (i) => i.isBefore(_dia(-3)), ultimo: true),
+      StatusAgendamento.realizado,
+    );
+    _agendar(
+      21,
+      _slot(lp, (i) => i.isAfter(_dia(1))),
+      StatusAgendamento.agendado,
+    );
+    _agendar(
+      25,
+      _slot(lp, (i) => i.isAfter(_dia(6))),
+      StatusAgendamento.agendado,
+    );
     _definirVagasComoEsgotado(lp);
 
     // --- Psicoterapia infantil (com vagas) ---
     const pi = _psicoInfantil;
-    _agendar(31, _slot(pi, (i) => i.isBefore(_dia(-5)), ultimo: true),
-        StatusAgendamento.realizado);
-    _agendar(32, _slot(pi, (i) => i.isAfter(_dia(1))), StatusAgendamento.agendado);
-    _agendar(33, _slot(pi, (i) => i.isAfter(_dia(4))), StatusAgendamento.agendado);
+    _agendar(
+      31,
+      _slot(pi, (i) => i.isBefore(_dia(-5)), ultimo: true),
+      StatusAgendamento.realizado,
+    );
+    _agendar(
+      32,
+      _slot(pi, (i) => i.isAfter(_dia(1))),
+      StatusAgendamento.agendado,
+    );
+    _agendar(
+      33,
+      _slot(pi, (i) => i.isAfter(_dia(4))),
+      StatusAgendamento.agendado,
+    );
   }
 
   /// Ocupa ~30-40% dos horários dos demais serviços com pacientes fictícios.
   void _criarAgendamentosAleatorios() {
     const idsOfertas = [
-      _fisioOrtopedica, _fisioRespiratoria, _manicure, _limpezaDental,
+      _fisioOrtopedica,
+      _fisioRespiratoria,
+      _manicure,
+      _limpezaDental,
       _restauracao,
     ];
     for (final idOferta in idsOfertas) {
@@ -565,8 +792,9 @@ class _GeradorDadosExemplo {
         final passado = inicio.isBefore(agora);
         if (_aleatorio.nextDouble() > (passado ? 0.4 : 0.3)) continue;
 
-        final candidatos =
-            _pacientesFicticios.where((u) => !ativos.contains(u)).toList();
+        final candidatos = _pacientesFicticios
+            .where((u) => !ativos.contains(u))
+            .toList();
         if (candidatos.isEmpty) continue;
         final paciente = candidatos[_aleatorio.nextInt(candidatos.length)];
 
@@ -576,8 +804,8 @@ class _GeradorDadosExemplo {
           status = inicio.isAfter(agora.subtract(const Duration(days: 2)))
               ? StatusAgendamento.confirmado
               : (_aleatorio.nextDouble() < 0.15
-                  ? StatusAgendamento.falta
-                  : StatusAgendamento.realizado);
+                    ? StatusAgendamento.falta
+                    : StatusAgendamento.realizado);
         } else {
           final dentroDe48h = inicio.isBefore(agora.add(horas(48)));
           status = dentroDe48h && _aleatorio.nextBool()
@@ -598,13 +826,15 @@ class _GeradorDadosExemplo {
 
   void _criarListasDeEspera() {
     void entrar(int idUsuario, int idOferta, int diasAtras) {
-      listaEspera.add(ListaEspera(
-        id: _novoId(),
-        idUsuario: idUsuario,
-        idInstituicaoServico: idOferta,
-        dataEntrada: _dia(-diasAtras).add(const Duration(hours: 9)),
-        status: StatusListaEspera.aguardando,
-      ));
+      listaEspera.add(
+        ListaEspera(
+          id: _novoId(),
+          idUsuario: idUsuario,
+          idInstituicaoServico: idOferta,
+          dataEntrada: _dia(-diasAtras).add(const Duration(hours: 9)),
+          status: StatusListaEspera.aguardando,
+        ),
+      );
     }
 
     entrar(31, _psicoIndividual, 10);
@@ -617,70 +847,103 @@ class _GeradorDadosExemplo {
   }
 
   void _criarAvisos() {
-    void aviso(int idUsuario, TipoAviso tipo, String msg, DateTime quando,
-        {bool lido = false}) {
-      avisos.add(Aviso(
-        id: _novoId(),
-        idUsuario: idUsuario,
-        tipo: tipo,
-        mensagem: msg,
-        lido: lido,
-        dataCriacao: quando,
-      ));
+    void aviso(
+      int idUsuario,
+      TipoAviso tipo,
+      String msg,
+      DateTime quando, {
+      bool lido = false,
+    }) {
+      avisos.add(
+        Aviso(
+          id: _novoId(),
+          idUsuario: idUsuario,
+          tipo: tipo,
+          mensagem: msg,
+          lido: lido,
+          dataCriacao: quando,
+        ),
+      );
     }
 
     // Maria
     if (_proximoMaria != null) {
-      aviso(1, TipoAviso.lembrete,
-          'Lembrete: você tem ${_nomeDoServico(_proximoMaria!)} em '
-          '${_dataHora(_proximoMaria!)}. Confirme sua presença pelo app.',
-          agora.subtract(const Duration(hours: 2)));
+      aviso(
+        1,
+        TipoAviso.lembrete,
+        'Lembrete: você tem ${_nomeDoServico(_proximoMaria!)} em '
+        '${_dataHora(_proximoMaria!)}. Confirme sua presença pelo app.',
+        agora.subtract(const Duration(hours: 2)),
+      );
     }
     if (_futuroMaria != null) {
-      aviso(1, TipoAviso.confirmacao,
-          'Agendamento confirmado: ${_nomeDoServico(_futuroMaria!)} em '
-          '${_dataHora(_futuroMaria!)}.',
-          _futuroMaria!.dataSolicitacao, lido: true);
+      aviso(
+        1,
+        TipoAviso.confirmacao,
+        'Agendamento confirmado: ${_nomeDoServico(_futuroMaria!)} em '
+        '${_dataHora(_futuroMaria!)}.',
+        _futuroMaria!.dataSolicitacao,
+        lido: true,
+      );
     }
-    aviso(1, TipoAviso.listaEspera,
-        'Você entrou na lista de espera de Limpeza de pele. Avisaremos '
-        'quando abrir uma vaga.',
-        _dia(-5).add(const Duration(hours: 9)), lido: true);
+    aviso(
+      1,
+      TipoAviso.listaEspera,
+      'Você entrou na lista de espera de Limpeza de pele. Avisaremos '
+      'quando abrir uma vaga.',
+      _dia(-5).add(const Duration(hours: 9)),
+      lido: true,
+    );
     if (_faltaMaria != null) {
-      aviso(1, TipoAviso.atendimento,
-          'Registramos sua falta em ${_nomeDoServico(_faltaMaria!)} no dia '
-          '${Formatadores.dataCurta(_inicioDoAgendamento(_faltaMaria!))}. '
-          'Se não puder comparecer, cancele com antecedência para liberar a '
-          'vaga para outra pessoa.',
-          _inicioDoAgendamento(_faltaMaria!).add(const Duration(hours: 2)),
-          lido: true);
+      aviso(
+        1,
+        TipoAviso.atendimento,
+        'Registramos sua falta em ${_nomeDoServico(_faltaMaria!)} no dia '
+        '${Formatadores.dataCurta(_inicioDoAgendamento(_faltaMaria!))}. '
+        'Se não puder comparecer, cancele com antecedência para liberar a '
+        'vaga para outra pessoa.',
+        _inicioDoAgendamento(_faltaMaria!).add(const Duration(hours: 2)),
+        lido: true,
+      );
     }
 
     // João
     if (_futuroJoao != null) {
-      aviso(2, TipoAviso.confirmacao,
-          'Agendamento confirmado: ${_nomeDoServico(_futuroJoao!)} em '
-          '${_dataHora(_futuroJoao!)}.',
-          _futuroJoao!.dataSolicitacao);
+      aviso(
+        2,
+        TipoAviso.confirmacao,
+        'Agendamento confirmado: ${_nomeDoServico(_futuroJoao!)} em '
+        '${_dataHora(_futuroJoao!)}.',
+        _futuroJoao!.dataSolicitacao,
+      );
     }
 
     // Carla (prestadora de Psicoterapia individual)
-    aviso(3, TipoAviso.listaEspera,
-        'Novo paciente na lista de espera de Psicoterapia individual: '
-        '${_nomeUsuario(33)}.',
-        _dia(-3).add(const Duration(hours: 9)));
+    aviso(
+      3,
+      TipoAviso.listaEspera,
+      'Novo paciente na lista de espera de Psicoterapia individual: '
+      '${_nomeUsuario(33)}.',
+      _dia(-3).add(const Duration(hours: 9)),
+    );
     if (_canceladoHojePsico != null) {
-      aviso(3, TipoAviso.cancelamento,
-          '${_nomeUsuario(30)} cancelou o atendimento de '
-          '${_dataHora(_canceladoHojePsico!)}. O horário foi liberado.',
-          agora.subtract(const Duration(hours: 1)));
+      aviso(
+        3,
+        TipoAviso.cancelamento,
+        '${_nomeUsuario(30)} cancelou o atendimento de '
+        '${_dataHora(_canceladoHojePsico!)}. O horário foi liberado.',
+        agora.subtract(const Duration(hours: 1)),
+      );
     }
 
     // Lucas (prestador de Fisioterapia ortopédica)
     if (_futuroJoao != null) {
-      aviso(4, TipoAviso.confirmacao,
-          'Novo agendamento: ${_nomeUsuario(2)} em ${_dataHora(_futuroJoao!)}.',
-          _futuroJoao!.dataSolicitacao);
+      aviso(
+        4,
+        TipoAviso.confirmacao,
+        'Novo agendamento: ${_nomeUsuario(2)} em ${_dataHora(_futuroJoao!)}.',
+        _futuroJoao!.dataSolicitacao,
+      );
     }
   }
 
@@ -718,17 +981,22 @@ class _GeradorDadosExemplo {
   String _nomeUsuario(int id) => usuarios.firstWhere((u) => u.id == id).nome;
 
   int _ocupadas(int idOferta) => agendamentos
-      .where((a) =>
-          a.status != StatusAgendamento.cancelado && _ofertaDe(a) == idOferta)
+      .where(
+        (a) =>
+            a.status != StatusAgendamento.cancelado && _ofertaDe(a) == idOferta,
+      )
       .length;
 
   /// Horários livres do serviço, em ordem cronológica.
-  List<ServicoHorario> _slotsLivres(int idOferta) => servicoHorarios
-      .where((sh) =>
-          sh.idInstituicaoServico == idOferta &&
-          sh.status == StatusServicoHorario.disponivel)
-      .toList()
-    ..sort((a, b) => _inicio(a).compareTo(_inicio(b)));
+  List<ServicoHorario> _slotsLivres(int idOferta) =>
+      servicoHorarios
+          .where(
+            (sh) =>
+                sh.idInstituicaoServico == idOferta &&
+                sh.status == StatusServicoHorario.disponivel,
+          )
+          .toList()
+        ..sort((a, b) => _inicio(a).compareTo(_inicio(b)));
 
   /// Primeiro (ou último) horário livre do serviço que atende ao `filtro`.
   ServicoHorario? _slot(
@@ -736,8 +1004,9 @@ class _GeradorDadosExemplo {
     bool Function(DateTime inicio) filtro, {
     bool ultimo = false,
   }) {
-    final candidatos =
-        _slotsLivres(idOferta).where((sh) => filtro(_inicio(sh))).toList();
+    final candidatos = _slotsLivres(idOferta)
+        .where((sh) => filtro(_inicio(sh)))
+        .toList();
     if (candidatos.isEmpty) return null;
     return ultimo ? candidatos.last : candidatos.first;
   }
@@ -758,7 +1027,9 @@ class _GeradorDadosExemplo {
 
     // Pedido feito alguns dias antes do atendimento (nunca no futuro).
     final inicio = _inicio(sh);
-    var solicitacao = inicio.subtract(Duration(days: 2 + _aleatorio.nextInt(8)));
+    var solicitacao = inicio.subtract(
+      Duration(days: 2 + _aleatorio.nextInt(8)),
+    );
     if (solicitacao.isAfter(agora)) {
       solicitacao = agora.subtract(const Duration(hours: 5));
     }

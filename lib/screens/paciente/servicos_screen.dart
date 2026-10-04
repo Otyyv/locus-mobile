@@ -106,7 +106,11 @@ class _ServicosScreenState extends State<ServicosScreen> {
       onRefresh: provider.carregar,
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md, 0, AppSpacing.md, AppSpacing.lg),
+          AppSpacing.md,
+          0,
+          AppSpacing.md,
+          AppSpacing.lg,
+        ),
         itemCount: lista.length,
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
         itemBuilder: (context, i) => ServicoCard(

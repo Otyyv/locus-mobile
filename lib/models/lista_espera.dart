@@ -19,26 +19,26 @@ class ListaEspera {
   final StatusListaEspera status;
 
   ListaEspera copyWith({StatusListaEspera? status}) => ListaEspera(
-        id: id,
-        idUsuario: idUsuario,
-        idInstituicaoServico: idInstituicaoServico,
-        dataEntrada: dataEntrada,
-        status: status ?? this.status,
-      );
+    id: id,
+    idUsuario: idUsuario,
+    idInstituicaoServico: idInstituicaoServico,
+    dataEntrada: dataEntrada,
+    status: status ?? this.status,
+  );
 
   factory ListaEspera.fromJson(Map<String, dynamic> json) => ListaEspera(
-        id: json['id_lista_espera'] as int,
-        idUsuario: json['id_usuario'] as int,
-        idInstituicaoServico: json['id_instituicao_servico'] as int,
-        dataEntrada: DateTime.parse(json['data_entrada'] as String),
-        status: StatusListaEspera.fromJson(json['status'] as String),
-      );
+    id: json['id_lista_espera'] as int,
+    idUsuario: json['id_usuario'] as int,
+    idInstituicaoServico: json['id_instituicao_servico'] as int,
+    dataEntrada: DateTime.parse(json['data_entrada'] as String),
+    status: StatusListaEspera.fromJson(json['status'] as String),
+  );
 
   Map<String, dynamic> toJson() => {
-        'id_lista_espera': id,
-        'id_usuario': idUsuario,
-        'id_instituicao_servico': idInstituicaoServico,
-        'data_entrada': dataEntrada.toIso8601String(),
-        'status': status.json,
-      };
+    'id_lista_espera': id,
+    'id_usuario': idUsuario,
+    'id_instituicao_servico': idInstituicaoServico,
+    'data_entrada': dataEntrada.toIso8601String(),
+    'status': status.json,
+  };
 }

@@ -40,13 +40,13 @@ class InstituicaoServico {
       );
 
   Map<String, dynamic> toJson() => {
-        'id_instituicao_servico': id,
-        'id_instituicao': idInstituicao,
-        'id_servico': idServico,
-        'tipo_custo': tipoCusto.json,
-        'valor': valor,
-        'publico_atendido': publicoAtendido,
-        'forma_contato': formaContato,
-        'vagas_semestre': vagasSemestre,
-      };
+    'id_instituicao_servico': id,
+    'id_instituicao': idInstituicao,
+    'id_servico': idServico,
+    'tipo_custo': tipoCusto.json,
+    'valor': valor,
+    'publico_atendido': publicoAtendido,
+    'forma_contato': formaContato,
+    'vagas_semestre': vagasSemestre,
+  };
 }

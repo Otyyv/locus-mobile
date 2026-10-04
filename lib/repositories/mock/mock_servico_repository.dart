@@ -24,8 +24,9 @@ class MockServicoRepository implements ServicoRepository {
     final lista = _db.ofertas.map(_db.montarOferta).toList();
     // Ordena por especialidade e depois por nome.
     lista.sort((a, b) {
-      final porCategoria =
-          a.servico.categoria.index.compareTo(b.servico.categoria.index);
+      final porCategoria = a.servico.categoria.index.compareTo(
+        b.servico.categoria.index,
+      );
       return porCategoria != 0
           ? porCategoria
           : a.servico.nome.compareTo(b.servico.nome);

@@ -16,8 +16,8 @@ class SessaoProvider extends ChangeNotifier {
   SessaoProvider({
     required AuthRepository authRepository,
     required ServicoRepository servicoRepository,
-  })  : _auth = authRepository,
-        _servicos = servicoRepository;
+  }) : _auth = authRepository,
+       _servicos = servicoRepository;
 
   final AuthRepository _auth;
   final ServicoRepository _servicos;
@@ -67,9 +67,12 @@ class SessaoProvider extends ChangeNotifier {
 
   Future<void> _iniciarSessao(Usuario usuario) async {
     if (usuario.tipoUsuario.isPrestador) {
-      final profissional = await _servicos.buscarProfissionalDoUsuario(usuario.id);
-      _servicoDoPrestador =
-          await _servicos.buscarServico(profissional.idInstituicaoServico);
+      final profissional = await _servicos.buscarProfissionalDoUsuario(
+        usuario.id,
+      );
+      _servicoDoPrestador = await _servicos.buscarServico(
+        profissional.idInstituicaoServico,
+      );
       _profissional = profissional;
     }
     _usuario = usuario;

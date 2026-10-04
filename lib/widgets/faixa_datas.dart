@@ -81,12 +81,18 @@ class _DiaItem extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(Formatadores.diaSemanaCurto(dia),
-                  style: AppTextStyles.legenda.copyWith(color: corTexto)),
-              Text(dia.day.toString().padLeft(2, '0'),
-                  style: AppTextStyles.titulo.copyWith(color: corTexto)),
-              Text(Formatadores.mesCurto(dia),
-                  style: AppTextStyles.legenda.copyWith(color: corTexto)),
+              Text(
+                Formatadores.diaSemanaCurto(dia),
+                style: AppTextStyles.legenda.copyWith(color: corTexto),
+              ),
+              Text(
+                dia.day.toString().padLeft(2, '0'),
+                style: AppTextStyles.titulo.copyWith(color: corTexto),
+              ),
+              Text(
+                Formatadores.mesCurto(dia),
+                style: AppTextStyles.legenda.copyWith(color: corTexto),
+              ),
             ],
           ),
         ),

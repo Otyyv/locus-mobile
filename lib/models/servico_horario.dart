@@ -20,26 +20,26 @@ class ServicoHorario {
   final StatusServicoHorario status;
 
   ServicoHorario copyWith({StatusServicoHorario? status}) => ServicoHorario(
-        id: id,
-        idInstituicaoServico: idInstituicaoServico,
-        idHorario: idHorario,
-        idProfissional: idProfissional,
-        status: status ?? this.status,
-      );
+    id: id,
+    idInstituicaoServico: idInstituicaoServico,
+    idHorario: idHorario,
+    idProfissional: idProfissional,
+    status: status ?? this.status,
+  );
 
   factory ServicoHorario.fromJson(Map<String, dynamic> json) => ServicoHorario(
-        id: json['id_servico_horario'] as int,
-        idInstituicaoServico: json['id_instituicao_servico'] as int,
-        idHorario: json['id_horario'] as int,
-        idProfissional: json['id_profissional'] as int?,
-        status: StatusServicoHorario.fromJson(json['status'] as String),
-      );
+    id: json['id_servico_horario'] as int,
+    idInstituicaoServico: json['id_instituicao_servico'] as int,
+    idHorario: json['id_horario'] as int,
+    idProfissional: json['id_profissional'] as int?,
+    status: StatusServicoHorario.fromJson(json['status'] as String),
+  );
 
   Map<String, dynamic> toJson() => {
-        'id_servico_horario': id,
-        'id_instituicao_servico': idInstituicaoServico,
-        'id_horario': idHorario,
-        'id_profissional': idProfissional,
-        'status': status.json,
-      };
+    'id_servico_horario': id,
+    'id_instituicao_servico': idInstituicaoServico,
+    'id_horario': idHorario,
+    'id_profissional': idProfissional,
+    'status': status.json,
+  };
 }

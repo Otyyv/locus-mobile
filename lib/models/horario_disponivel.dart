@@ -42,9 +42,9 @@ class HorarioDisponivel {
       );
 
   Map<String, dynamic> toJson() => {
-        'id_horario': id,
-        'data': data.toIso8601String().substring(0, 10),
-        'hora_inicio': horaInicio,
-        'hora_fim': horaFim,
-      };
+    'id_horario': id,
+    'data': data.toIso8601String().substring(0, 10),
+    'hora_inicio': horaInicio,
+    'hora_fim': horaFim,
+  };
 }
