@@ -230,6 +230,47 @@ void main() {
       expect(db.entradaFila(fila.first.id).status, StatusListaEspera.atendido);
     });
 
+    test('prestador oferece vaga ao 1º da fila (que recebe aviso)', () async {
+      await filas.oferecerVagaAoPrimeiro(psicoIndividual);
+      final fila = await filas.listarDoServico(psicoIndividual);
+      expect(fila.first.entrada.status, StatusListaEspera.vagaOfertada);
+      expect(fila[1].entrada.status, StatusListaEspera.aguardando);
+      expect(
+        db.avisos.any(
+          (a) =>
+              a.idUsuario == fila.first.paciente.id &&
+              a.tipo == TipoAviso.vagaLiberada,
+        ),
+        isTrue,
+      );
+    });
+
+    test(
+      'horário reservado não pode ser fechado; livre abre e fecha',
+      () async {
+        final horarios = await servicos.listarHorarios(manicure);
+        final reservado = horarios.firstWhere(
+          (h) => h.status == StatusServicoHorario.reservado,
+        );
+        expect(
+          () => servicos.fecharHorario(reservado.id),
+          throwsA(isA<RepositoryException>()),
+        );
+
+        final livre = horarios.firstWhere((h) => h.livre);
+        await servicos.fecharHorario(livre.id);
+        expect(
+          db.servicoHorario(livre.id).status,
+          StatusServicoHorario.cancelado,
+        );
+        await servicos.abrirHorario(livre.id);
+        expect(
+          db.servicoHorario(livre.id).status,
+          StatusServicoHorario.disponivel,
+        );
+      },
+    );
+
     test('prestador marca falta só depois do horário', () async {
       final detalhes = db.agendamentos.map(db.montarAgendamento).toList();
       final passado = detalhes.firstWhere(

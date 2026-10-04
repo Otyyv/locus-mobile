@@ -184,6 +184,25 @@ class AppTheme {
         }),
       ),
 
+      // Interruptor liga/desliga (ex.: abrir/fechar horário).
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((estados) {
+          if (estados.contains(WidgetState.disabled)) {
+            return AppColors.textoDesabilitado;
+          }
+          return estados.contains(WidgetState.selected)
+              ? AppColors.textoSobreVerde
+              : AppColors.textoSecundario;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((estados) {
+          if (estados.contains(WidgetState.disabled)) return AppColors.borda;
+          return estados.contains(WidgetState.selected)
+              ? AppColors.verde
+              : AppColors.superficieAlta;
+        }),
+        trackOutlineColor: const WidgetStatePropertyAll(AppColors.borda),
+      ),
+
       // Sub-abas no topo das telas (ex.: Próximos / Anteriores).
       tabBarTheme: TabBarThemeData(
         labelColor: AppColors.verde,

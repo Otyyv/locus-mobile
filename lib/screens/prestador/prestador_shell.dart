@@ -4,9 +4,12 @@ import 'package:provider/provider.dart';
 
 import '../../providers/agenda_prestador_provider.dart';
 import '../../providers/avisos_provider.dart';
+import '../../providers/lista_espera_prestador_provider.dart';
 import '../../providers/sessao_provider.dart';
 import '../../repositories/agendamento_repository.dart';
 import '../../repositories/aviso_repository.dart';
+import '../../repositories/lista_espera_repository.dart';
+import '../../repositories/servico_repository.dart';
 import '../../widgets/abas_scaffold.dart';
 
 /// "Moldura" da área do prestador: abas inferiores + providers do prestador.
@@ -24,6 +27,13 @@ class PrestadorShell extends StatelessWidget {
           create: (c) => AgendaPrestadorProvider(
             c.read<AgendamentoRepository>(),
             // O prestador vê a agenda do serviço em que atua.
+            c.read<SessaoProvider>().servicoDoPrestador!.id,
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (c) => ListaEsperaPrestadorProvider(
+            c.read<ListaEsperaRepository>(),
+            c.read<ServicoRepository>(),
             c.read<SessaoProvider>().servicoDoPrestador!.id,
           ),
         ),

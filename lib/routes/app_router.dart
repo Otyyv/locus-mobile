@@ -6,7 +6,6 @@ import '../providers/sessao_provider.dart';
 import '../screens/auth/cadastro_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/comum/avisos_screen.dart';
-import '../screens/comum/em_construcao_screen.dart';
 import '../screens/comum/perfil_screen.dart';
 import '../screens/demo/design_system_demo_screen.dart';
 import '../screens/paciente/agendamento_sucesso_screen.dart';
@@ -19,6 +18,8 @@ import '../screens/paciente/servico_detalhe_screen.dart';
 import '../screens/paciente/servicos_screen.dart';
 import '../screens/prestador/agenda_screen.dart';
 import '../screens/prestador/atendimento_detalhe_screen.dart';
+import '../screens/prestador/horarios_prestador_screen.dart';
+import '../screens/prestador/lista_espera_prestador_screen.dart';
 import '../screens/prestador/prestador_shell.dart';
 import 'rotas.dart';
 
@@ -151,16 +152,13 @@ GoRouter criarRouter(SessaoProvider sessao) {
                   GoRoute(
                     path: 'horarios', // /prestador/agenda/horarios
                     builder: (context, state) =>
-                        const EmConstrucaoScreen(titulo: 'Horários', etapa: 8),
+                        const HorariosPrestadorScreen(),
                   ),
                 ],
               ),
             ],
           ),
-          _aba(
-            Rotas.prestadorListaEspera,
-            const EmConstrucaoScreen(titulo: 'Lista de espera', etapa: 8),
-          ),
+          _aba(Rotas.prestadorListaEspera, const ListaEsperaPrestadorScreen()),
           _aba(Rotas.prestadorAvisos, const AvisosScreen()),
           _aba(Rotas.prestadorPerfil, const PerfilScreen()),
         ],
