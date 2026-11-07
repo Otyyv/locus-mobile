@@ -4,7 +4,7 @@ App Flutter (Android) de agendamento nas clínicas-escola da UNIT-PE: psicologia
 
 Repositório: https://github.com/Otyyv/locus-mobile
 
-A história completa do projeto (etapas, decisões, Figma, pesquisa, apresentações) está em @docs/HISTORICO.md.
+A história completa do projeto (etapas, decisões, Figma, apresentações) está em @docs/HISTORICO.md.
 
 ## Como trabalhar neste projeto
 
@@ -65,7 +65,6 @@ O app está dividido em 4 partes, cada uma com um dono: base, catálogo e agenda
 - `docs/prints/`: 14 prints das telas do app, usados no protótipo do Figma e na apresentação.
 - `docs/apresentacao/Locus_Apresentacao_V5.html`: apresentação atual (20 slides). Abre direto no navegador. É um pacote gerado: os slides ficam num template JSON dentro do próprio HTML, junto com imagens e fontes em base64.
 - **Protótipo navegável no Figma:** arquivo "Locus – App Mobile (protótipo)", página App, com 14 telas e conexões a partir de "01 - Login".
-- **Pesquisa (Google Forms):** as 45 respostas atuais são **simuladas**, com autorização do professor nesta fase. Os números da apresentação vêm delas e devem ser trocados quando houver respostas reais.
 
 ## Pendências conhecidas
 

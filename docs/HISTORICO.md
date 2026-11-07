@@ -95,47 +95,7 @@ O professor perguntou por que fazer um **app**, se tudo poderia ser feito pela *
   - modo offline;
   - login com digital.
 
-## 6. Pesquisa (Google Forms)
-
-- Formulário "Pesquisa: Conhecimento e Uso dos Serviços Acadêmicos de Saúde" (12 perguntas).
-- **Atenção: as 45 respostas atuais são simuladas.** Foram geradas automaticamente, com autorização do professor para esta fase do projeto:
-  - 25 numa primeira rodada;
-  - 20 numa segunda, ajustada para que a maior dificuldade fosse **agendamento**, e não divulgação.
-- **Resultados usados nas apresentações** (calculados sobre as 45):
-
-  | Indicador | Resultado |
-  |---|---|
-  | Dificuldade para agendar | 78% |
-  | Falta de divulgação | 49% |
-  | Locomoção | 27% |
-  | Usariam uma plataforma unificada | 84% |
-  | Agendaram pelo WhatsApp (entre quem já usou) | 64% |
-  | Esperaram mais de 1 semana | 61% |
-
-- **Notas médias, de 1 a 5:**
-
-  | Item | Nota |
-  |---|---|
-  | Custos | 1,8 |
-  | Agendar | 2,1 |
-  | Informação | 2,4 |
-  | Qualidade | 3,2 |
-  | Satisfação | 3,8 |
-
-- **O que mais pedem na plataforma:**
-
-  | Recurso | % |
-  |---|---|
-  | Agendamento online | 71% |
-  | Filtro por custo e tipo | 56% |
-  | Lembrete | 49% |
-  | Contato direto | 44% |
-  | Avaliações | 42% |
-  | Mapa | 36% |
-
-- **Quando houver respostas reais,** esses números precisam ser trocados nas apresentações.
-
-## 7. Apresentações (`docs/apresentacao/`)
+## 6. Apresentações (`docs/apresentacao/`)
 
 Os arquivos HTML abrem direto no navegador, sem internet.
 - **`Locus_Apresentacao_V5.html`:** apresentação longa, com 20 slides. Inclui:
@@ -150,7 +110,7 @@ Os arquivos HTML abrem direto no navegador, sem internet.
 - **`Locus_Pitch_v2.html` e `Locus_Pitch_v2.pdf`:** pitch curto, com 9 slides e visual claro. Nos slides 4 (Solicitante) e 5 (Resolvedor), um celular passa as telas do app sozinho, e a lista ao lado é **clicável**: clicar num item mostra a tela correspondente. As opções ficam em preto e a ativa em verde. No PDF, o celular fica parado na tela de login.
 - **Slides no Canva:** existe também uma apresentação de 11 slides, feita no começo.
 
-## 8. Divisão da equipe
+## 7. Divisão da equipe
 
 O app foi dividido em 4 partes, cada uma com um dono. Os detalhes estão em `docs/DIVISAO_EQUIPE.md`.
 
@@ -161,11 +121,10 @@ O app foi dividido em 4 partes, cada uma com um dono. Os detalhes estão em `doc
 | 3 | Acompanhamento do paciente, regras e testes |
 | 4 | Prestador, lista de espera e dados de exemplo |
 
-## 9. Pendências
+## 8. Pendências
 
 - **Integração com a API Spring Boot:** criar os `Http*Repository` em `lib/repositories/http/` e trocar em `lib/main.dart`. O README explica o passo a passo.
 - **Notificações push reais:** hoje os avisos só aparecem dentro do app. Precisa de um pacote novo, aprovado pela equipe.
 - **Recursos das "próximas versões":** check-in por QR, digital, calendário etc.
 - **Protótipo:** falta o print da lista de espera do prestador, no Figma e no Pitch.
 - **Limite de agendamentos simultâneos:** decidir se deve existir um limite entre serviços diferentes (seção 2).
-- **Pesquisa:** trocar as respostas simuladas por respostas reais.
