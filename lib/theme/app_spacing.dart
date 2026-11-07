@@ -20,7 +20,8 @@ class AppSpacing {
 class AppRadius {
   AppRadius._();
 
-  static const double sm = 6; // botões e campos ("levemente arredondados")
-  static const double md = 12; // cartões
-  static const double pill = 100; // chips em formato de pílula
+  static const double xs = 4; // chips de status
+  static const double sm = 10; // botões, campos de busca, horários
+  static const double md = 14; // cartões
+  static const double pill = 100; // chips de filtro em formato de pílula
 }

@@ -10,6 +10,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
 import '../../utils/validadores.dart';
+import '../../widgets/fundo_brilho.dart';
 import '../../widgets/locus_button.dart';
 import '../../widgets/locus_card.dart';
 import '../../widgets/locus_logo.dart';
@@ -71,72 +72,75 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: AppSpacing.xl),
-              const Center(child: LocusLogo(tamanho: 40)),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                'Agendamento nas clínicas-escola da UNIT-PE',
-                style: AppTextStyles.legenda,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              Text('Entrar', style: AppTextStyles.tituloGrande),
-              const SizedBox(height: AppSpacing.lg),
-              Form(
-                key: _formKey,
-                child: Column(
+      // Brilho verde suave no topo (como no Figma).
+      body: FundoBrilho(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: AppSpacing.xl),
+                const Center(child: LocusLogo(tamanho: 40)),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  'Agendamento nas clínicas-escola da UNIT-PE',
+                  style: AppTextStyles.legenda,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                Text('Entrar', style: AppTextStyles.tituloGrande),
+                const SizedBox(height: AppSpacing.lg),
+                Form(
+                  key: _formKey,
+                  child: Column(
+                    children: [
+                      LocusTextField(
+                        label: 'E-mail',
+                        dica: 'voce@email.com',
+                        icone: Icons.mail_outline,
+                        controller: _emailController,
+                        tipoTeclado: TextInputType.emailAddress,
+                        acaoTeclado: TextInputAction.next,
+                        validator: Validadores.email,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      LocusTextField(
+                        label: 'Senha',
+                        icone: Icons.lock_outline,
+                        controller: _senhaController,
+                        senha: true,
+                        acaoTeclado: TextInputAction.done,
+                        validator: (v) => Validadores.obrigatorio(v, 'A senha'),
+                      ),
+                    ],
+                  ),
+                ),
+                if (_erro != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  MensagemErro(_erro!),
+                ],
+                const SizedBox(height: AppSpacing.lg),
+                LocusButton(
+                  label: 'Entrar',
+                  carregando: _carregando,
+                  onPressed: _entrar,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    LocusTextField(
-                      label: 'E-mail',
-                      dica: 'voce@email.com',
-                      icone: Icons.mail_outline,
-                      controller: _emailController,
-                      tipoTeclado: TextInputType.emailAddress,
-                      acaoTeclado: TextInputAction.next,
-                      validator: Validadores.email,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    LocusTextField(
-                      label: 'Senha',
-                      icone: Icons.lock_outline,
-                      controller: _senhaController,
-                      senha: true,
-                      acaoTeclado: TextInputAction.done,
-                      validator: (v) => Validadores.obrigatorio(v, 'A senha'),
+                    Text('Ainda não tem conta?', style: AppTextStyles.corpo),
+                    TextButton(
+                      onPressed: () => context.push(Rotas.cadastro),
+                      child: const Text('Criar conta'),
                     ),
                   ],
                 ),
-              ),
-              if (_erro != null) ...[
-                const SizedBox(height: AppSpacing.md),
-                MensagemErro(_erro!),
+                const SizedBox(height: AppSpacing.lg),
+                _PainelDemonstracao(onSelecionar: _preencher),
               ],
-              const SizedBox(height: AppSpacing.lg),
-              LocusButton(
-                label: 'Entrar',
-                carregando: _carregando,
-                onPressed: _entrar,
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text('Ainda não tem conta?', style: AppTextStyles.corpo),
-                  TextButton(
-                    onPressed: () => context.push(Rotas.cadastro),
-                    child: const Text('Criar conta'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              _PainelDemonstracao(onSelecionar: _preencher),
-            ],
+            ),
           ),
         ),
       ),

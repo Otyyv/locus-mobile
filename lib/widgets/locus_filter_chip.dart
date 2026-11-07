@@ -40,7 +40,7 @@ class LocusFilterChip extends StatelessWidget {
           ),
           child: Text(
             label,
-            style: AppTextStyles.chip.copyWith(
+            style: AppTextStyles.filtro.copyWith(
               color: selecionado ? AppColors.textoSobreVerde : AppColors.texto,
             ),
           ),

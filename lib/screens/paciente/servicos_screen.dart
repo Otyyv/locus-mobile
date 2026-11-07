@@ -6,12 +6,14 @@ import '../../models/enums.dart';
 import '../../providers/servicos_provider.dart';
 import '../../routes/rotas.dart';
 import '../../theme/app_spacing.dart';
+import '../../theme/app_text_styles.dart';
 import '../../widgets/estado_tela.dart';
 import '../../widgets/locus_button.dart';
 import '../../widgets/locus_filter_chip.dart';
+import '../../widgets/locus_search_field.dart';
 import '../../widgets/servico_card.dart';
 
-/// Aba "Serviços": lista com filtros por especialidade e por custo.
+/// Aba "Serviços": busca por nome e filtros por especialidade e custo.
 class ServicosScreen extends StatefulWidget {
   const ServicosScreen({super.key});
 
@@ -20,6 +22,14 @@ class ServicosScreen extends StatefulWidget {
 }
 
 class _ServicosScreenState extends State<ServicosScreen> {
+  final _busca = TextEditingController();
+
+  @override
+  void dispose() {
+    _busca.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -33,10 +43,28 @@ class _ServicosScreenState extends State<ServicosScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<ServicosProvider>();
 
+    // Mantém o campo igual ao provider (ex.: "Limpar filtros" ou o
+    // atalho de especialidade do Início apagam a busca).
+    if (_busca.text != provider.busca) _busca.text = provider.busca;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Serviços')),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              0,
+              AppSpacing.md,
+              AppSpacing.sm,
+            ),
+            child: LocusSearchField(
+              controller: _busca,
+              dica: 'Buscar serviços...',
+              onChanged: provider.buscar,
+            ),
+          ),
           // Filtros por especialidade
           _LinhaDeFiltros(
             children: [
@@ -70,6 +98,21 @@ class _ServicosScreenState extends State<ServicosScreen> {
                 ),
             ],
           ),
+          if (provider.todos.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.sm,
+                AppSpacing.md,
+                0,
+              ),
+              child: Text(
+                provider.filtrados.length == 1
+                    ? '1 serviço encontrado'
+                    : '${provider.filtrados.length} serviços encontrados',
+                style: AppTextStyles.legenda,
+              ),
+            ),
           const SizedBox(height: AppSpacing.sm),
           Expanded(child: _conteudo(provider)),
         ],
@@ -93,7 +136,7 @@ class _ServicosScreenState extends State<ServicosScreen> {
       return EstadoVazio(
         icone: Icons.search_off,
         titulo: 'Nenhum serviço encontrado',
-        mensagem: 'Não há serviços com os filtros escolhidos.',
+        mensagem: 'Não há serviços com a busca ou os filtros escolhidos.',
         acao: LocusButton.secundario(
           label: 'Limpar filtros',
           expandido: false,

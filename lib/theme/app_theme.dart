@@ -37,7 +37,7 @@ class AppTheme {
         onPrimary: AppColors.textoSobreVerde,
         secondary: AppColors.verde,
         onSecondary: AppColors.textoSobreVerde,
-        tertiary: AppColors.accent,
+        tertiary: AppColors.info,
         surface: AppColors.fundo,
         onSurface: AppColors.texto,
         surfaceContainerHighest: AppColors.superficie,
@@ -176,7 +176,7 @@ class AppTheme {
           );
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((estados) {
-          return AppTextStyles.chip.copyWith(
+          return AppTextStyles.filtro.copyWith(
             color: estados.contains(WidgetState.selected)
                 ? AppColors.verde
                 : AppColors.textoSecundario,
@@ -247,6 +247,7 @@ class AppTheme {
         contentTextStyle: AppTextStyles.corpo,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
+          side: BorderSide(color: AppColors.borda),
         ),
       ),
     );

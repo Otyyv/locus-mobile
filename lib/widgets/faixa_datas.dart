@@ -7,8 +7,9 @@ import '../utils/formatadores.dart';
 
 /// Faixa horizontal de datas ("seg 05 out", "ter 06 out"...).
 ///
-/// `ativo` diz se o dia tem algo para mostrar (ex.: horários livres);
-/// dias inativos aparecem apagados, mas continuam tocáveis.
+/// `ativo` diz se o dia tem vaga: dias com vaga ganham contorno verde e os
+/// sem vaga aparecem apagados (mas continuam tocáveis). Sem `ativo`, todos
+/// os dias ficam iguais.
 class FaixaDatas extends StatelessWidget {
   const FaixaDatas({
     super.key,
@@ -45,7 +46,8 @@ class FaixaDatas extends StatelessWidget {
           return _DiaItem(
             dia: dia,
             selecionado: Formatadores.mesmoDia(dia, selecionado),
-            ativo: ativo?.call(dia) ?? true,
+            // null = sem destaque (ex.: agenda do prestador)
+            comVaga: ativo?.call(dia),
             onTap: () => onSelecionar(dia),
           );
         },
@@ -54,36 +56,73 @@ class FaixaDatas extends StatelessWidget {
   }
 }
 
+/// Legenda "● Com vaga  ● Sem vaga" exibida abaixo da faixa.
+class LegendaVagas extends StatelessWidget {
+  const LegendaVagas({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget item(Color cor, String texto) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.circle, size: 8, color: cor),
+        const SizedBox(width: AppSpacing.xxs),
+        Text(texto, style: AppTextStyles.legenda),
+      ],
+    );
+    return Row(
+      children: [
+        item(AppColors.verde, 'Com vaga'),
+        const SizedBox(width: AppSpacing.md),
+        item(AppColors.textoDesabilitado, 'Sem vaga'),
+      ],
+    );
+  }
+}
+
 class _DiaItem extends StatelessWidget {
   const _DiaItem({
     required this.dia,
     required this.selecionado,
-    required this.ativo,
+    required this.comVaga,
     required this.onTap,
   });
 
   final DateTime dia;
   final bool selecionado;
-  final bool ativo;
+
+  /// true = dia com vaga (contorno verde), false = sem vaga (apagado),
+  /// null = sem destaque.
+  final bool? comVaga;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final Color corTexto;
+    // Três aparências possíveis, como no calendário do Figma.
+    Color fundo = AppColors.superficie;
+    Color borda = AppColors.borda;
+    Color corTexto = AppColors.texto;
     if (selecionado) {
+      fundo = AppColors.verde;
+      borda = AppColors.verde;
       corTexto = AppColors.textoSobreVerde;
-    } else if (ativo) {
-      corTexto = AppColors.texto;
-    } else {
+    } else if (comVaga == true) {
+      fundo = AppColors.verdeSuave;
+      borda = AppColors.verdeBorda;
+    } else if (comVaga == false) {
+      fundo = AppColors.fundo;
       corTexto = AppColors.textoDesabilitado;
     }
 
     return Material(
-      color: selecionado ? AppColors.verde : AppColors.superficie,
-      borderRadius: BorderRadius.circular(AppRadius.md),
+      color: fundo,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        side: BorderSide(color: borda),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.md),
         child: SizedBox(
           width: 60,
           child: Column(

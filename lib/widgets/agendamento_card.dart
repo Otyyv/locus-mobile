@@ -5,7 +5,6 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import '../utils/formatadores.dart';
-import 'categoria_icone.dart';
 import 'locus_card.dart';
 import 'status_chip.dart';
 
@@ -37,50 +36,60 @@ class AgendamentoCard extends StatelessWidget {
     // Já passou do horário, mas o prestador ainda não registrou.
     final aguardandoRegistro = a.status.isAtivo && !a.isFuturo;
 
+    final tom = aguardandoRegistro
+        ? StatusTom.neutro
+        : StatusChip.tomDoStatus(a.status);
+
     return LocusCard(
       onTap: onTap,
+      // Faixa à esquerda com a cor do status (como no Figma).
+      corLateral: StatusChip.corDoTom(tom),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          // Linha de cima: status + data/hora
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xxs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              CategoriaAvatar(a.servico.categoria, tamanho: 40),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      mostrarPaciente ? a.paciente.nome : a.servico.nome,
-                      style: AppTextStyles.corpoForte,
-                    ),
-                    Text(
-                      '${Formatadores.dataComDiaSemana(a.inicio)} • '
-                      '${Formatadores.hora(a.inicio)}',
-                      style: AppTextStyles.corpo,
-                    ),
-                    if (mostrarPaciente)
-                      Text(a.servico.nome, style: AppTextStyles.legenda)
-                    else if (profissional != null)
-                      Text(
-                        '${profissional.nome} '
-                        '(${profissional.tipoVinculo.label.toLowerCase()})',
-                        style: AppTextStyles.legenda,
-                      ),
-                  ],
-                ),
+              aguardandoRegistro
+                  ? const StatusChip(
+                      label: 'Aguardando registro',
+                      tom: StatusTom.neutro,
+                    )
+                  : StatusChip.agendamento(a.status),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.calendar_today_outlined,
+                    size: 14,
+                    color: AppColors.textoSecundario,
+                  ),
+                  const SizedBox(width: AppSpacing.xxs),
+                  Text(
+                    '${Formatadores.dataComDiaSemana(a.inicio)}, '
+                    '${Formatadores.hora(a.inicio)}',
+                    style: AppTextStyles.legenda,
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
-          aguardandoRegistro
-              ? const StatusChip(
-                  label: 'Aguardando registro',
-                  tom: StatusTom.neutro,
-                  icone: Icons.pending_outlined,
-                )
-              : StatusChip.agendamento(a.status),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            mostrarPaciente ? a.paciente.nome : a.servico.nome,
+            style: AppTextStyles.subtitulo,
+          ),
+          const SizedBox(height: 2),
+          if (mostrarPaciente)
+            Text(a.servico.nome, style: AppTextStyles.legenda)
+          else if (profissional != null)
+            Text(
+              '${profissional.nome} · ${profissional.tipoVinculo.label}',
+              style: AppTextStyles.legenda,
+            ),
           if (a.agendamento.observacoes != null) ...[
             const SizedBox(height: AppSpacing.xs),
             Row(

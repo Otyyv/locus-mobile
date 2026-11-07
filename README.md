@@ -269,17 +269,18 @@ Os itens abaixo **ainda não existem no modelo do time** e estão marcados no c�
 
 ## Design system
 
-O app segue o design system do sistema web, em **tema escuro**:
+O app segue o design system do sistema web (verde, branco, cinzas, fontes Sora e Inter), em **tema escuro**. Os fundos, as superfícies com borda fina, os chips de status e o layout dos horários seguem as **telas mobile do Figma** do time:
 
 | Token | Cor | Uso |
 |---|---|---|
 | main-green | `#94FB6C` | botões primários, destaques, marca |
-| dark-grey | `#252525` | fundo das telas |
-| superfície | `#2E2E2E` | cartões |
+| fundo | `#121412` | fundo das telas (Figma mobile) |
+| superfície | `#1A1C1A` + borda `#2E312E` | cartões |
 | main-white | `#F1F1F1` | texto principal |
 | subtitle-grey | `#B5B5B5` | texto secundário |
-| accent | `#09114F` | apoio pontual |
+| info (ciano) | `#6FD6E6` | agendado, lista de espera |
 | erro | `#FF7A8A` | validação, falta, cancelado |
+| accent | `#09114F` | azul-marinho de apoio (uso pontual) |
 
 As fontes são **Sora** (títulos, logo e botões) e **Inter** (textos e campos).
 

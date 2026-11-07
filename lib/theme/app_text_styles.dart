@@ -70,6 +70,14 @@ class AppTextStyles {
   static TextStyle get campo =>
       GoogleFonts.inter(fontSize: 16, color: AppColors.texto);
 
-  static TextStyle get chip =>
-      GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600);
+  /// Texto dos chips de status (usado em CAIXA ALTA).
+  static TextStyle get chip => GoogleFonts.inter(
+    fontSize: 11,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0.6,
+  );
+
+  /// Texto dos chips de filtro e das abas inferiores.
+  static TextStyle get filtro =>
+      GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600);
 }

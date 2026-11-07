@@ -15,7 +15,7 @@ import '../../theme/app_text_styles.dart';
 import '../../utils/formatadores.dart';
 import '../../widgets/estado_tela.dart';
 import '../../widgets/faixa_datas.dart';
-import '../../widgets/horario_chip.dart';
+import '../../widgets/horario_item.dart';
 import '../../widgets/locus_button.dart';
 
 /// Escolha de horário: faixa de datas + horários do dia escolhido.
@@ -160,10 +160,14 @@ class _HorariosScreenState extends State<HorariosScreen> {
             _horarioSelecionado = null;
           }),
         ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, 0, 0),
+          child: LegendaVagas(),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.md,
-            AppSpacing.lg,
+            AppSpacing.md,
             AppSpacing.md,
             AppSpacing.sm,
           ),
@@ -181,24 +185,29 @@ class _HorariosScreenState extends State<HorariosScreen> {
                 )
               : RefreshIndicator(
                   onRefresh: _carregar,
-                  child: GridView.count(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
+                  child: ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      0,
+                      AppSpacing.md,
+                      AppSpacing.md,
                     ),
-                    crossAxisCount: 3,
-                    mainAxisSpacing: AppSpacing.sm,
-                    crossAxisSpacing: AppSpacing.sm,
-                    childAspectRatio: 1.4,
-                    children: [
-                      for (final h in doDia)
-                        HorarioChip(
-                          hora: Formatadores.hora(h.inicio),
-                          legenda: h.profissional?.nome.split(' ').first,
-                          ocupado: !h.livre,
-                          selecionado: _horarioSelecionado?.id == h.id,
-                          onTap: () => setState(() => _horarioSelecionado = h),
-                        ),
-                    ],
+                    itemCount: doDia.length,
+                    separatorBuilder: (_, _) =>
+                        const SizedBox(height: AppSpacing.xs),
+                    itemBuilder: (context, i) {
+                      final h = doDia[i];
+                      final p = h.profissional;
+                      return HorarioItem(
+                        faixa: '${h.horario.horaInicio} – ${h.horario.horaFim}',
+                        profissional: p == null
+                            ? null
+                            : '${p.nome} — ${p.tipoVinculo.label}',
+                        ocupado: !h.livre,
+                        selecionado: _horarioSelecionado?.id == h.id,
+                        onTap: () => setState(() => _horarioSelecionado = h),
+                      );
+                    },
                   ),
                 ),
         ),

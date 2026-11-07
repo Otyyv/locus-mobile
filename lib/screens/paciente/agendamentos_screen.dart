@@ -275,7 +275,7 @@ class _AgendamentosScreenState extends State<AgendamentosScreen> {
                 height: 56,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: vagaOfertada ? AppColors.verde : AppColors.accent,
+                  color: vagaOfertada ? AppColors.verde : AppColors.infoSuave,
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Text(
@@ -283,7 +283,7 @@ class _AgendamentosScreenState extends State<AgendamentosScreen> {
                   style: AppTextStyles.titulo.copyWith(
                     color: vagaOfertada
                         ? AppColors.textoSobreVerde
-                        : AppColors.texto,
+                        : AppColors.info,
                   ),
                 ),
               ),

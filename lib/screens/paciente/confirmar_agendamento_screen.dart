@@ -16,6 +16,7 @@ import '../../theme/app_text_styles.dart';
 import '../../utils/formatadores.dart';
 import '../../widgets/locus_button.dart';
 import '../../widgets/locus_card.dart';
+import '../../widgets/lista_verificacao.dart';
 import '../../widgets/locus_text_field.dart';
 import '../../widgets/mensagem_erro.dart';
 import '../../widgets/secao_titulo.dart';
@@ -121,21 +122,7 @@ class _ConfirmarAgendamentoScreenState
           ),
 
           const SecaoTitulo('Orientações'),
-          LocusCard(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.info_outline, color: AppColors.verde),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    servico.servico.orientacoes,
-                    style: AppTextStyles.corpo,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          LocusCard(child: ListaVerificacao(servico.servico.orientacoes)),
 
           const SizedBox(height: AppSpacing.lg),
           LocusTextField(

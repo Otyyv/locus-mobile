@@ -22,6 +22,7 @@ import '../../theme/app_text_styles.dart';
 import '../../utils/formatadores.dart';
 import '../../widgets/categoria_icone.dart';
 import '../../widgets/estado_tela.dart';
+import '../../widgets/lista_verificacao.dart';
 import '../../widgets/locus_button.dart';
 import '../../widgets/locus_card.dart';
 import '../../widgets/secao_titulo.dart';
@@ -253,21 +254,7 @@ class _ServicoDetalheScreenState extends State<ServicoDetalheScreen> {
           Text(s.oferta.publicoAtendido, style: AppTextStyles.corpo),
 
           const SecaoTitulo('Orientações para o atendimento'),
-          LocusCard(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.info_outline, color: AppColors.verde),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    s.servico.orientacoes,
-                    style: AppTextStyles.corpo,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          LocusCard(child: ListaVerificacao(s.servico.orientacoes)),
 
           const SecaoTitulo('Vagas no semestre'),
           Text(

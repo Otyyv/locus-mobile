@@ -53,15 +53,20 @@ class PerfilScreen extends StatelessWidget {
       body: ListView(
         padding: AppSpacing.tela,
         children: [
+          // Avatar contornado com as iniciais (estilo do Figma).
           Center(
-            child: CircleAvatar(
-              radius: 40,
-              backgroundColor: AppColors.verde,
+            child: Container(
+              width: 84,
+              height: 84,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppColors.superficieAlta,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.texto, width: 2),
+              ),
               child: Text(
                 _iniciais(usuario.nome),
-                style: AppTextStyles.titulo.copyWith(
-                  color: AppColors.textoSobreVerde,
-                ),
+                style: AppTextStyles.tituloGrande,
               ),
             ),
           ),
