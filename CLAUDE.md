@@ -2,6 +2,10 @@
 
 App Flutter (Android) de agendamento nas clínicas-escola da UNIT-PE: psicologia, fisioterapia, estética e odontologia. Projeto acadêmico de ADS (5º período). O `README.md` descreve funcionalidades, tecnologias e como rodar. Este arquivo guarda o que não está lá.
 
+Repositório: https://github.com/Otyyv/locus-mobile
+
+A história completa do projeto (etapas, decisões, Figma, pesquisa, apresentações) está em @docs/HISTORICO.md.
+
 ## Como trabalhar neste projeto
 
 - A equipe tem pouca experiência com mobile: explique em português simples e faça mudanças em passos pequenos.
@@ -67,4 +71,3 @@ O app está dividido em 4 partes, cada uma com um dono: base, catálogo e agenda
 
 - Integrar com a API Spring Boot quando ela existir.
 - Tela de lista de espera do prestador ficou fora do protótipo do Figma.
-- Projeto ainda sem repositório no GitHub.

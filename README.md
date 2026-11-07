@@ -86,8 +86,8 @@ O item **Android toolchain** precisa estar com ✓. Os itens Chrome e Visual Stu
 ### 2. Baixar o projeto
 
 ```bash
-git clone <URL-DO-REPOSITORIO>
-cd locus_mobile
+git clone https://github.com/Otyyv/locus-mobile.git
+cd locus-mobile
 flutter pub get
 ```
 
