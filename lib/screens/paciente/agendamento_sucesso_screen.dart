@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../models/visoes/escolha_horario.dart';
+import '../../repositories/repository_exception.dart';
+import '../../repositories/servico_repository.dart';
 import '../../routes/rotas.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
+import '../../utils/calendario_agendamento.dart';
 import '../../utils/formatadores.dart';
 import '../../utils/regras_negocio.dart';
 import '../../widgets/locus_button.dart';
@@ -16,6 +20,40 @@ class AgendamentoSucessoScreen extends StatelessWidget {
   const AgendamentoSucessoScreen({super.key, required this.escolha});
 
   final EscolhaHorario escolha;
+
+  /// Abre o calendário do celular com o evento já preenchido.
+  /// O nome e o endereço da clínica vêm do repositório (mock hoje, API depois).
+  Future<void> _adicionarAoCalendario(BuildContext context) async {
+    final mensageiro = ScaffoldMessenger.of(context);
+    final repositorio = context.read<ServicoRepository>();
+
+    var instituicao = 'Clínica-escola UNIT-PE';
+    String? endereco;
+    try {
+      final dados = await repositorio.buscarInstituicao();
+      instituicao = dados.nome;
+      endereco = dados.endereco;
+    } on RepositoryException {
+      // Sem os dados da clínica, o evento sai só com o nome padrão.
+    }
+
+    final evento = montarEventoAgendamento(
+      servico: escolha.servico.servico.nome,
+      instituicao: instituicao,
+      endereco: endereco,
+      profissional: escolha.horario.profissional?.nome,
+      inicio: escolha.horario.inicio,
+    );
+
+    final abriu = await adicionarAoCalendario(evento);
+    if (!abriu) {
+      mensageiro.showSnackBar(
+        const SnackBar(
+          content: Text('Não encontramos um app de calendário neste celular.'),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +130,13 @@ class AgendamentoSucessoScreen extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          // Parte 2: abre o calendário do celular; a pessoa confirma lá.
+          LocusButton.secundario(
+            label: 'Adicionar ao calendário',
+            icone: Icons.event_available,
+            onPressed: () => _adicionarAoCalendario(context),
           ),
           const SizedBox(height: AppSpacing.xl),
           LocusButton(
