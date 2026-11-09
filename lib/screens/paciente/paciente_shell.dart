@@ -60,7 +60,7 @@ class PacienteShell extends StatelessWidget {
           NavigationDestination(
             icon: Icon(Icons.event_outlined),
             selectedIcon: Icon(Icons.event),
-            label: 'Agendamentos',
+            label: 'Agenda',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),
