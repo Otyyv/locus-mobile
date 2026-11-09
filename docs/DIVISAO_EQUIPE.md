@@ -59,6 +59,7 @@ O app tem 81 arquivos Dart, com uns 9.500 linhas. A divisão é por **funcionali
 - `lib/models/`: `servico`, `instituicao`, `instituicao_servico`, `profissional`, `horario_disponivel` e `servico_horario`.
 - `lib/models/visoes/`: `servico_oferta`, `horario_vaga` e `escolha_horario`.
 - **Widgets:** `servico_card`, `categoria_icone`, `faixa_datas`, `horario_item` e `lista_verificacao`.
+- `lib/utils/busca_texto.dart` e `test/busca_texto_test.dart`: busca de texto (sem acento, várias palavras) e seus testes.
 
 **Próximas tarefas:**
 - `HttpServicoRepository`, ligado à API.

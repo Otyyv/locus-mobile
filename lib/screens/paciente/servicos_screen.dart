@@ -65,17 +65,18 @@ class _ServicosScreenState extends State<ServicosScreen> {
               onChanged: provider.buscar,
             ),
           ),
-          // Filtros por especialidade
+          // Filtros por especialidade, com a quantidade de resultados
+          // de cada uma considerando a busca e o custo escolhidos.
           _LinhaDeFiltros(
             children: [
               LocusFilterChip(
-                label: 'Todas',
+                label: 'Todas (${provider.quantidadeComFiltrosAtuais(null)})',
                 selecionado: provider.categoria == null,
                 onTap: () => provider.filtrarCategoria(null),
               ),
               for (final c in Categoria.values)
                 LocusFilterChip(
-                  label: c.label,
+                  label: '${c.label} (${provider.quantidadeComFiltrosAtuais(c)})',
                   selecionado: provider.categoria == c,
                   onTap: () => provider.filtrarCategoria(c),
                 ),
@@ -102,15 +103,30 @@ class _ServicosScreenState extends State<ServicosScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.md,
+                AppSpacing.xs,
                 AppSpacing.sm,
-                AppSpacing.md,
                 0,
               ),
-              child: Text(
-                provider.filtrados.length == 1
-                    ? '1 serviço encontrado'
-                    : '${provider.filtrados.length} serviços encontrados',
-                style: AppTextStyles.legenda,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      provider.filtrados.length == 1
+                          ? '1 serviço encontrado'
+                          : '${provider.filtrados.length} serviços encontrados',
+                      style: AppTextStyles.legenda,
+                    ),
+                  ),
+                  // Atalho para limpar tudo sem precisar zerar a lista.
+                  if (provider.temFiltro)
+                    TextButton(
+                      onPressed: provider.limparFiltros,
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      child: const Text('Limpar filtros'),
+                    ),
+                ],
               ),
             ),
           const SizedBox(height: AppSpacing.sm),
@@ -133,10 +149,14 @@ class _ServicosScreenState extends State<ServicosScreen> {
 
     final lista = provider.filtrados;
     if (lista.isEmpty) {
+      final termo = provider.busca.trim();
       return EstadoVazio(
         icone: Icons.search_off,
         titulo: 'Nenhum serviço encontrado',
-        mensagem: 'Não há serviços com a busca ou os filtros escolhidos.',
+        mensagem: termo.isEmpty
+            ? 'Não há serviços com os filtros escolhidos.'
+            : 'Nada encontrado para "$termo". '
+                  'Tente outra palavra ou limpe os filtros.',
         acao: LocusButton.secundario(
           label: 'Limpar filtros',
           expandido: false,
@@ -148,6 +168,8 @@ class _ServicosScreenState extends State<ServicosScreen> {
     return RefreshIndicator(
       onRefresh: provider.carregar,
       child: ListView.separated(
+        // Fecha o teclado quando a pessoa rola a lista.
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.md,
           0,
