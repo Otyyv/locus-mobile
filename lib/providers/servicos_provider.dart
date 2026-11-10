@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/enums.dart';
 import '../models/visoes/servico_oferta.dart';
+import '../repositories/cache/cache_servico_repository.dart';
 import '../repositories/repository_exception.dart';
 import '../repositories/servico_repository.dart';
 import '../utils/busca_texto.dart';
@@ -15,6 +16,7 @@ class ServicosProvider extends ChangeNotifier {
   List<ServicoOferta> _servicos = [];
   bool _carregando = false;
   String? _erro;
+  DateTime? _copiaLocalDesde;
 
   // Filtros: `null` (ou texto vazio) significa "todos".
   String _busca = '';
@@ -23,6 +25,10 @@ class ServicosProvider extends ChangeNotifier {
 
   bool get carregando => _carregando;
   String? get erro => _erro;
+
+  /// Quando a lista vem da cópia salva no celular (sem conexão), guarda a
+  /// data dessa cópia. `null` = dados atualizados.
+  DateTime? get copiaLocalDesde => _copiaLocalDesde;
   String get busca => _busca;
   Categoria? get categoria => _categoria;
   TipoCusto? get custo => _custo;
@@ -64,6 +70,10 @@ class ServicosProvider extends ChangeNotifier {
     notifyListeners();
     try {
       _servicos = await _repository.listarServicos();
+      _copiaLocalDesde = switch (_repository) {
+        final FonteComCopiaLocal fonte => fonte.copiaLocalDesde,
+        _ => null,
+      };
     } on RepositoryException catch (e) {
       _erro = e.mensagem;
     } finally {
