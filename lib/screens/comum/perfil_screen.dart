@@ -120,6 +120,9 @@ class PerfilScreen extends StatelessWidget {
             ),
           ],
           const SizedBox(height: AppSpacing.md),
+          // Login seguro: acesso com a digital.
+          const _CartaoBiometria(),
+          const SizedBox(height: AppSpacing.md),
           LocusCard(
             onTap: () => context.push(Rotas.designSystem),
             child: Row(
@@ -156,6 +159,75 @@ class PerfilScreen extends StatelessWidget {
     final primeira = partes.first[0];
     final ultima = partes.length > 1 ? partes.last[0] : '';
     return (primeira + ultima).toUpperCase();
+  }
+}
+
+/// Interruptor "Entrar com a digital". Some se o aparelho não tiver
+/// biometria cadastrada.
+class _CartaoBiometria extends StatefulWidget {
+  const _CartaoBiometria();
+
+  @override
+  State<_CartaoBiometria> createState() => _CartaoBiometriaState();
+}
+
+class _CartaoBiometriaState extends State<_CartaoBiometria> {
+  late final Future<bool> _disponivel;
+  bool _alterando = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _disponivel = context.read<SessaoProvider>().biometriaDisponivel();
+  }
+
+  Future<void> _alterar(bool ativar) async {
+    final sessao = context.read<SessaoProvider>();
+    final mensageiro = ScaffoldMessenger.of(context);
+    setState(() => _alterando = true);
+    final ok = await sessao.definirBiometria(ativar);
+    if (!mounted) return;
+    setState(() => _alterando = false);
+    if (!ok) {
+      mensageiro.showSnackBar(
+        const SnackBar(content: Text('Não foi possível confirmar sua digital.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ativa = context.watch<SessaoProvider>().biometriaAtiva;
+    return FutureBuilder<bool>(
+      future: _disponivel,
+      builder: (context, snapshot) {
+        if (snapshot.data != true) return const SizedBox.shrink();
+        return LocusCard(
+          child: Row(
+            children: [
+              const Icon(Icons.fingerprint, color: AppColors.verde),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Entrar com a digital', style: AppTextStyles.corpo),
+                    Text(
+                      'Ao reabrir o app, desbloqueie com a digital.',
+                      style: AppTextStyles.legenda,
+                    ),
+                  ],
+                ),
+              ),
+              Switch(
+                value: ativa,
+                onChanged: _alterando ? null : _alterar,
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }
 
