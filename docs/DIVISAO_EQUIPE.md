@@ -1,6 +1,6 @@
 # Locus — divisão do app entre 4 pessoas
 
-O app tem 81 arquivos Dart, com uns 9.500 linhas. A divisão é por **funcionalidade**: cada pessoa fica dona de um pedaço que vai da tela até os dados. Assim cada uma consegue mexer no seu pedaço sem pisar no código das outras.
+Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divisão é por **funcionalidade**: cada pessoa fica dona de um pedaço que vai da tela até os dados. Assim cada uma consegue mexer no seu pedaço sem pisar no código das outras.
 
 ```
                 ┌──────────────────────────────────────────┐
@@ -13,10 +13,10 @@ O app tem 81 arquivos Dart, com uns 9.500 linhas. A divisão é por **funcionali
         └────────────────────┴────────────────────┴────────────────────┘
 ```
 
-| Parte | Tamanho aproximado | Telas |
+| Parte | Tamanho na divisão inicial | Telas |
 |---|---|---|
-| 1. Base, acesso e design system | ~2.560 linhas | Login, Cadastro, Perfil, Demo do design system |
-| 2. Catálogo e agendamento | ~2.090 linhas | Serviços, Ficha do serviço, Horários, Confirmação, Sucesso |
+| 1. Base, acesso e design system | ~2.560 linhas | Login, Cadastro, Desbloqueio com digital, Perfil, Editar perfil, Demo do design system |
+| 2. Catálogo e agendamento | ~2.090 linhas | Serviços, Ficha do serviço, Horários, Confirmação (com envio do encaminhamento), Sucesso |
 | 3. Acompanhamento do paciente | ~2.160 linhas + testes | Início, Meus agendamentos, Avisos |
 | 4. Prestador e lista de espera | ~2.720 linhas (1.060 são dados de exemplo) | Agenda, Atendimento, Horários do prestador, Lista de espera |
 
@@ -24,26 +24,33 @@ O app tem 81 arquivos Dart, com uns 9.500 linhas. A divisão é por **funcionali
 
 ## Parte 1 — Base, acesso e design system
 
-**É o "chão" do app.** Cuida do visual, da navegação e do login.
+**É o "chão" do app.** Cuida do visual, da navegação e do login seguro.
 
 **Arquivos:**
 - `lib/main.dart`: onde os repositórios são ligados. É o único lugar que decide se os dados vêm do mock ou da API.
 - `lib/app.dart`
-- `lib/routes/app_router.dart` e `lib/routes/rotas.dart`: todas as rotas e a proteção por login e perfil.
+- `lib/routes/app_router.dart` e `lib/routes/rotas.dart`: todas as rotas e a proteção por login, perfil e desbloqueio.
 - `lib/theme/`: cores, espaçamentos, textos e tema.
-- `lib/screens/auth/`: `login_screen.dart` e `cadastro_screen.dart`.
-- `lib/screens/comum/perfil_screen.dart`
+- `lib/screens/auth/`: `login_screen.dart`, `cadastro_screen.dart` e `desbloqueio_screen.dart`.
+- `lib/screens/comum/perfil_screen.dart` e `lib/screens/comum/editar_perfil_screen.dart`
 - `lib/screens/demo/design_system_demo_screen.dart`
-- `lib/providers/sessao_provider.dart`: guarda quem está logado.
+- `lib/providers/sessao_provider.dart`: guarda quem está logado, a sessão salva, a inatividade e a biometria.
 - `lib/repositories/auth_repository.dart`, `lib/repositories/repository_exception.dart` e `lib/repositories/mock/mock_auth_repository.dart`
+- `lib/repositories/sessao/`: `armazenamento_sessao.dart` (sessão criptografada) e `biometria.dart` (digital).
 - `lib/models/usuario.dart`
-- `lib/utils/validadores.dart`
-- **Widgets compartilhados** em `lib/widgets/`: `locus_button`, `locus_text_field`, `locus_card`, `locus_logo`, `locus_filter_chip`, `locus_search_field`, `status_chip`, `estado_tela`, `mensagem_erro`, `abas_scaffold`, `fundo_brilho` e `secao_titulo`.
+- `lib/utils/validadores.dart`: inclui a regra de senha forte.
+- **Widgets compartilhados** em `lib/widgets/`: `locus_button`, `locus_text_field`, `locus_card`, `locus_logo`, `locus_filter_chip`, `locus_search_field`, `status_chip`, `estado_tela`, `mensagem_erro`, `abas_scaffold`, `fundo_brilho`, `secao_titulo` e `monitor_inatividade`.
+- **Android:** `android/app/src/main/AndroidManifest.xml`, `MainActivity.kt` (precisa ser `FlutterFragmentActivity` por causa da biometria) e os ícones em `android/app/src/main/res/mipmap-*`.
+- **Testes:** `test/login_seguro_test.dart`, `test/biometria_test.dart` e `test/editar_perfil_test.dart`.
+
+**Feito:**
+- ✅ Ícone do app com a identidade do Locus (PR #3).
+- ✅ Login seguro: senha forte, sessão criptografada no aparelho e saída após 15 min sem uso (PR #6).
+- ✅ Login com a digital (PR #7).
+- ✅ Editar perfil: nome, telefone e troca de senha (PR #8).
 
 **Próximas tarefas:**
-- Criar a base da integração com a API Spring Boot, em `lib/repositories/http/`: cliente HTTP, endereço da API e token de login. Fazer o `HttpAuthRepository`.
-- Login com a digital. Precisa de um pacote novo, então a equipe tem que aprovar antes.
-- Editar perfil.
+- Criar a base da integração com a API Spring Boot **por HTTPS**, em `lib/repositories/http/`: cliente HTTPS, endereço da API e token de login (JWT), guardado no mesmo armazenamento criptografado da sessão. Fazer o `HttpAuthRepository`.
 - Manter o design system atualizado com o Figma.
 
 ---
@@ -54,18 +61,25 @@ O app tem 81 arquivos Dart, com uns 9.500 linhas. A divisão é por **funcionali
 
 **Arquivos:**
 - `lib/screens/paciente/`: `servicos_screen.dart`, `servico_detalhe_screen.dart`, `horarios_screen.dart`, `confirmar_agendamento_screen.dart` e `agendamento_sucesso_screen.dart`.
-- `lib/providers/servicos_provider.dart`: lista, busca e filtros.
+- `lib/providers/servicos_provider.dart`: lista, busca, filtros e aviso de cópia local.
 - `lib/repositories/servico_repository.dart` e `lib/repositories/mock/mock_servico_repository.dart`
+- `lib/repositories/cache/`: `armazenamento_local.dart`, `servico_oferta_codec.dart`, `cache_servico_repository.dart` e `sem_conexao_servico_repository.dart` (funcionamento offline).
+- `lib/repositories/documento_repository.dart` e `lib/repositories/mock/mock_documento_repository.dart`: envio do encaminhamento.
 - `lib/models/`: `servico`, `instituicao`, `instituicao_servico`, `profissional`, `horario_disponivel` e `servico_horario`.
-- `lib/models/visoes/`: `servico_oferta`, `horario_vaga` e `escolha_horario`.
-- **Widgets:** `servico_card`, `categoria_icone`, `faixa_datas`, `horario_item` e `lista_verificacao`.
-- `lib/utils/busca_texto.dart` e `test/busca_texto_test.dart`: busca de texto (sem acento, várias palavras) e seus testes.
+- `lib/models/visoes/`: `servico_oferta`, `horario_vaga`, `escolha_horario` e `foto_anexada`.
+- **Widgets:** `servico_card`, `categoria_icone`, `faixa_datas`, `horario_item`, `lista_verificacao` e `anexo_encaminhamento`.
+- `lib/utils/busca_texto.dart`: busca de texto (sem acento, várias palavras).
+- `lib/utils/calendario_agendamento.dart`: monta o evento do calendário.
+- **Testes:** `test/busca_texto_test.dart`, `test/calendario_agendamento_test.dart`, `test/cache_servico_repository_test.dart` e `test/encaminhamento_test.dart`.
+
+**Feito:**
+- ✅ Melhorar busca e filtros (PR #1).
+- ✅ "Adicionar ao calendário do celular" na tela de sucesso (PR #4).
+- ✅ Funcionamento offline do catálogo (PR #5).
+- ✅ Enviar a foto do encaminhamento pela câmera ou galeria antes da consulta (PR #9).
 
 **Próximas tarefas:**
-- `HttpServicoRepository`, ligado à API.
-- Melhorar busca e filtros.
-- "Adicionar ao calendário do celular" na tela de sucesso.
-- Enviar documento pela câmera, como o encaminhamento, antes da consulta.
+- `HttpServicoRepository` e `HttpDocumentoRepository`, ligados à API por HTTPS.
 
 ---
 
@@ -86,9 +100,13 @@ O app tem 81 arquivos Dart, com uns 9.500 linhas. A divisão é por **funcionali
 - **Widgets:** `agendamento_card` e `aviso_tile`.
 - `test/regras_e_repositorios_test.dart`
 
+**Feito:**
+- ✅ Rótulo da aba "Agenda" sem quebrar linha em telas menores (PR #2, feito pela Parte 2 com revisão desta parte).
+
 **Próximas tarefas:**
-- `HttpAgendamentoRepository` e `HttpAvisoRepository`, ligados à API.
+- `HttpAgendamentoRepository` e `HttpAvisoRepository`, ligados à API por HTTPS.
 - **Notificações push reais**: vaga liberada com "Aceitar/Recusar" e lembrete de confirmação. É o principal argumento do "por que app". Precisa de um pacote novo, então a equipe tem que aprovar.
+- Cópia local dos agendamentos do paciente e fila de operações feitas sem conexão (confirmar e cancelar), seguindo o mesmo modelo de `lib/repositories/cache/`.
 - Manter os testes passando e criar testes para cada regra nova.
 
 ---
@@ -105,7 +123,7 @@ O app tem 81 arquivos Dart, com uns 9.500 linhas. A divisão é por **funcionali
 - `lib/data/mock_database.dart` e `lib/data/dados_exemplo.dart`: o "banco" em memória e os dados de exemplo.
 
 **Próximas tarefas:**
-- `HttpListaEsperaRepository`, ligado à API.
+- `HttpListaEsperaRepository`, ligado à API por HTTPS.
 - **Check-in por QR Code**: o paciente mostra o QR e o prestador lê, ou o contrário. A presença é registrada sozinha. Precisa de um pacote novo, então a equipe tem que aprovar.
 - Manter os dados de exemplo coerentes com o banco do time. Os campos que ainda não existem levam `// proposta: ainda não está no banco`.
 
@@ -118,18 +136,38 @@ Cada um tem **um dono**. Quem precisar mudar algo nele combina com o dono antes,
 | Arquivo | Dono | Quando os outros precisam mexer |
 |---|---|---|
 | `lib/routes/app_router.dart` e `rotas.dart` | Parte 1 | Toda tela nova precisa de rota. |
-| `lib/main.dart` | Parte 1 | Na hora de trocar um mock pelo repositório HTTP. |
+| `lib/main.dart` | Parte 1 | Na hora de ligar um repositório novo ou trocar um mock pelo repositório HTTPS. |
 | `lib/widgets/` compartilhados | Parte 1 | Para criar uma variação de botão, card etc. |
+| `android/app/src/main/AndroidManifest.xml` | Parte 1 | Para declarar uma permissão ou uma intenção nova (ex.: abrir o calendário). |
+| `pubspec.yaml` e `pubspec.lock` | Todos | Só depois que o grupo aprovar o pacote. Em conflito, mantenha as duas dependências e rode `flutter pub get`. |
 | `lib/models/enums.dart` | Parte 3 | Para criar um status novo. |
 | `lib/utils/regras_negocio.dart` | Parte 3 | Para criar uma regra nova. Ela vem acompanhada de teste. |
 | `mock_agendamento_repository.dart` | Parte 3 | A Parte 2 cria agendamento por ele e a Parte 4 marca realizado ou falta. |
 | `lib/data/` | Parte 4 | Para acrescentar dados de exemplo. |
 
+## Pacotes aprovados pelo grupo
+
+| Pacote | Versão | Para que serve | Parte |
+|---|---|---|---|
+| `add_2_calendar` | 3.1.1 | Abrir o calendário do celular com a consulta preenchida | 2 |
+| `shared_preferences` | 2.5.6 | Guardar a cópia local do catálogo (offline) | 2 |
+| `flutter_secure_storage` | 11.2.0 | Guardar a sessão criptografada (Keystore do Android) | 1 |
+| `local_auth` | 3.0.2 | Desbloquear o app com a digital | 1 |
+| `image_picker` | 1.2.4 | Tirar foto ou escolher da galeria o encaminhamento | 2 |
+
+## Opções para demonstração
+
+| Comando | O que faz |
+|---|---|
+| `flutter run --dart-define=SIMULAR_OFFLINE=true` | Simula a falta de internet para mostrar o modo offline. |
+| `flutter run --dart-define=INATIVIDADE_MINUTOS=1` | Encerra a sessão após 1 minuto sem uso, em vez de 15. |
+
 ## Como trabalhar sem atrapalhar os outros
 
-1. **Usem Git e GitHub.** Cada pessoa trabalha numa *branch* com o nome da sua parte, por exemplo `parte2-calendario`, e junta na `main` por *pull request*.
-2. Antes de juntar, rodem `flutter analyze` e `flutter test`. Os dois têm que passar. Hoje estão: **0 problemas e 11 testes passando**.
+1. **Usem Git e GitHub.** Cada pessoa trabalha numa *branch* com o nome da sua parte, por exemplo `parte2-calendario`, e junta na `main` por *pull request*. Para trazer o que entrou na `main`, use `git pull --no-rebase origin main`.
+2. Antes de juntar, rodem `flutter analyze` e `flutter test`. Os dois têm que passar. Hoje estão: **0 problemas e 63 testes passando**.
 3. As telas **nunca** usam o mock direto. Elas usam a interface do repositório. É isso que permite trocar mock por API sem mexer em tela.
 4. Use as cores e os estilos de `lib/theme/`. Nada de cor solta no código.
-5. Antes de instalar qualquer pacote, avise o grupo: diga o que é e para que serve.
-6. O `CLAUDE.md` na raiz explica o projeto para o Claude de cada um. Quando mudar algo importante, atualize esse arquivo.
+5. Antes de instalar qualquer pacote, avise o grupo: diga o que é e para que serve. Depois de aprovado, acrescente na tabela de pacotes acima.
+6. A comunicação com a API é **sempre por HTTPS**. Nunca deixe senha, token ou endereço com `http://` no código.
+7. O `CLAUDE.md` na raiz explica o projeto para o Claude de cada um. Quando mudar algo importante, atualize esse arquivo.
