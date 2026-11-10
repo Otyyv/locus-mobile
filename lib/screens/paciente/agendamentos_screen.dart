@@ -50,9 +50,18 @@ class _AgendamentosScreenState extends State<AgendamentosScreen> {
   ) async {
     setState(() => _processando = chave);
     final mensageiro = ScaffoldMessenger.of(context);
+    final agenda = context.read<AgendamentosPacienteProvider>();
     try {
       await acao();
-      mensageiro.showSnackBar(SnackBar(content: Text(sucesso)));
+      mensageiro.showSnackBar(
+        SnackBar(
+          content: Text(
+            agenda.ultimaAcaoNaFila
+                ? AgendamentosPacienteProvider.mensagemNaFila
+                : sucesso,
+          ),
+        ),
+      );
       if (mounted) {
         context.read<AvisosProvider>().carregar();
         context.read<ServicosProvider>().carregar();

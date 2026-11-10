@@ -160,12 +160,17 @@ class _ProximoAgendamentoState extends State<_ProximoAgendamento> {
   Future<void> _confirmar(AgendamentoDetalhado agendamento) async {
     setState(() => _confirmando = true);
     final mensageiro = ScaffoldMessenger.of(context);
+    final agenda = context.read<AgendamentosPacienteProvider>();
     try {
-      await context.read<AgendamentosPacienteProvider>().confirmarPresenca(
-        agendamento.id,
-      );
+      await agenda.confirmarPresenca(agendamento.id);
       mensageiro.showSnackBar(
-        const SnackBar(content: Text('Presença confirmada. Até lá!')),
+        SnackBar(
+          content: Text(
+            agenda.ultimaAcaoNaFila
+                ? AgendamentosPacienteProvider.mensagemNaFila
+                : 'Presença confirmada. Até lá!',
+          ),
+        ),
       );
     } on RepositoryException catch (e) {
       mensageiro.showSnackBar(SnackBar(content: Text(e.mensagem)));
