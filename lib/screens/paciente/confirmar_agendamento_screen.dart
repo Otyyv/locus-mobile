@@ -3,17 +3,20 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/visoes/escolha_horario.dart';
+import '../../models/visoes/foto_anexada.dart';
 import '../../providers/agendamentos_paciente_provider.dart';
 import '../../providers/avisos_provider.dart';
 import '../../providers/servicos_provider.dart';
 import '../../providers/sessao_provider.dart';
 import '../../repositories/agendamento_repository.dart';
+import '../../repositories/documento_repository.dart';
 import '../../repositories/repository_exception.dart';
 import '../../routes/rotas.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
 import '../../utils/formatadores.dart';
+import '../../widgets/anexo_encaminhamento.dart';
 import '../../widgets/locus_button.dart';
 import '../../widgets/locus_card.dart';
 import '../../widgets/lista_verificacao.dart';
@@ -39,6 +42,9 @@ class _ConfirmarAgendamentoScreenState
   bool _enviando = false;
   String? _erro;
 
+  /// Parte 2: foto do encaminhamento (opcional).
+  FotoAnexada? _encaminhamento;
+
   @override
   void dispose() {
     _observacoes.dispose();
@@ -47,16 +53,43 @@ class _ConfirmarAgendamentoScreenState
 
   Future<void> _confirmar() async {
     FocusScope.of(context).unfocus();
+    final mensageiro = ScaffoldMessenger.of(context);
+    final documentos = context.read<DocumentoRepository>();
     setState(() {
       _enviando = true;
       _erro = null;
     });
     try {
-      await context.read<AgendamentoRepository>().agendar(
+      final agendamento = await context.read<AgendamentoRepository>().agendar(
         idUsuario: context.read<SessaoProvider>().usuario!.id,
         idServicoHorario: widget.escolha.horario.id,
         observacoes: _observacoes.text,
       );
+
+      // O horário já está reservado; agora envia a foto, se houver.
+      // Se o envio falhar, o agendamento continua valendo.
+      final foto = _encaminhamento;
+      if (foto != null) {
+        try {
+          await documentos.enviarEncaminhamento(
+            idAgendamento: agendamento.id,
+            nomeArquivo: foto.nome,
+            bytes: foto.bytes,
+          );
+          mensageiro.showSnackBar(
+            const SnackBar(content: Text('Encaminhamento enviado.')),
+          );
+        } on RepositoryException catch (e) {
+          mensageiro.showSnackBar(
+            SnackBar(
+              content: Text(
+                'Agendamento confirmado, mas o encaminhamento não foi '
+                'enviado. ${e.mensagem} Leve o documento no dia.',
+              ),
+            ),
+          );
+        }
+      }
       if (!mounted) return;
 
       // Atualiza as telas que mostram agendamentos, avisos e vagas.
@@ -71,7 +104,7 @@ class _ConfirmarAgendamentoScreenState
         extra: widget.escolha,
       );
     } on RepositoryException catch (e) {
-      setState(() => _erro = e.mensagem);
+      if (mounted) setState(() => _erro = e.mensagem);
     } finally {
       if (mounted) setState(() => _enviando = false);
     }
@@ -123,6 +156,13 @@ class _ConfirmarAgendamentoScreenState
 
           const SecaoTitulo('Orientações'),
           LocusCard(child: ListaVerificacao(servico.servico.orientacoes)),
+
+          // Parte 2: foto do encaminhamento pela câmera ou galeria.
+          const SecaoTitulo('Documentos'),
+          AnexoEncaminhamento(
+            anexo: _encaminhamento,
+            onAlterado: (foto) => setState(() => _encaminhamento = foto),
+          ),
 
           const SizedBox(height: AppSpacing.lg),
           LocusTextField(
