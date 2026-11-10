@@ -16,6 +16,8 @@ import 'repositories/mock/mock_aviso_repository.dart';
 import 'repositories/mock/mock_lista_espera_repository.dart';
 import 'repositories/mock/mock_servico_repository.dart';
 import 'repositories/servico_repository.dart';
+import 'repositories/sessao/armazenamento_sessao.dart';
+import 'widgets/monitor_inatividade.dart';
 
 /// Ponto de entrada do app.
 Future<void> main() async {
@@ -42,6 +44,21 @@ Future<void> main() async {
     banco,
   );
   final AvisoRepository avisoRepository = MockAvisoRepository(banco);
+  
+  // Parte 1 (login seguro): sessão guardada com criptografia e saída
+  // automática por inatividade. Para testar rápido:
+  //   flutter run --dart-define=INATIVIDADE_MINUTOS=1
+  const minutosInatividade = int.fromEnvironment(
+    'INATIVIDADE_MINUTOS',
+    defaultValue: 15,
+  );
+  final sessao = SessaoProvider(
+    authRepository: authRepository,
+    servicoRepository: servicoRepository,
+    armazenamento: ArmazenamentoSessaoSeguro(),
+    tempoMaximoInativo: const Duration(minutes: minutosInatividade),
+  );
+  await sessao.restaurar();
 
   runApp(
     // MultiProvider deixa os repositórios e a sessão acessíveis em
@@ -53,14 +70,9 @@ Future<void> main() async {
         Provider<AgendamentoRepository>.value(value: agendamentoRepository),
         Provider<ListaEsperaRepository>.value(value: listaEsperaRepository),
         Provider<AvisoRepository>.value(value: avisoRepository),
-        ChangeNotifierProvider(
-          create: (_) => SessaoProvider(
-            authRepository: authRepository,
-            servicoRepository: servicoRepository,
-          ),
-        ),
+        ChangeNotifierProvider.value(value: sessao),
       ],
-      child: const LocusApp(),
+      child: const MonitorInatividade(child: LocusApp()),
     ),
   );
 }

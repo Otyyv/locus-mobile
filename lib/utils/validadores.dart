@@ -1,5 +1,5 @@
-/// Validações simples dos formulários. Cada função devolve a mensagem de
-/// erro, ou `null` quando o valor é válido (padrão do Flutter).
+/// Validações dos formulários. Cada função devolve a mensagem de erro, ou
+/// `null` quando o valor é válido (padrão do Flutter).
 class Validadores {
   Validadores._();
 
@@ -37,10 +37,28 @@ class Validadores {
     return null;
   }
 
+  /// Senha forte (login seguro): pelo menos 8 caracteres, com letra
+  /// maiúscula, letra minúscula e número. A mensagem diz o que falta.
   static String? senha(String? valor) {
     final erro = obrigatorio(valor, 'A senha');
     if (erro != null) return erro;
-    if (valor!.length < 6) return 'A senha deve ter pelo menos 6 caracteres.';
-    return null;
+    final faltando = requisitosSenhaFaltando(valor!);
+    if (faltando.isEmpty) return null;
+    return 'A senha precisa ter ${_juntar(faltando)}.';
+  }
+
+  /// Requisitos de senha forte que ainda não foram atendidos.
+  static List<String> requisitosSenhaFaltando(String senha) => [
+    if (senha.length < 8) 'pelo menos 8 caracteres',
+    if (!RegExp('[A-Z]').hasMatch(senha)) 'uma letra maiúscula',
+    if (!RegExp('[a-z]').hasMatch(senha)) 'uma letra minúscula',
+    if (!RegExp(r'\d').hasMatch(senha)) 'um número',
+  ];
+
+  /// ["a", "b", "c"] -> "a, b e c"
+  static String _juntar(List<String> itens) {
+    if (itens.length == 1) return itens.first;
+    final inicio = itens.sublist(0, itens.length - 1).join(', ');
+    return '$inicio e ${itens.last}';
   }
 }
