@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/enums.dart';
@@ -9,6 +10,7 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/estado_tela.dart';
 import '../../widgets/locus_button.dart';
+import '../../widgets/locus_card.dart';
 import '../../widgets/locus_filter_chip.dart';
 import '../../widgets/locus_search_field.dart';
 import '../../widgets/servico_card.dart';
@@ -99,6 +101,31 @@ class _ServicosScreenState extends State<ServicosScreen> {
                 ),
             ],
           ),
+          // Parte 2 (modo offline): avisa quando a lista é a cópia salva.
+          if (provider.copiaLocalDesde != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.xs,
+                AppSpacing.md,
+                0,
+              ),
+              child: LocusCard(
+                child: Row(
+                  children: [
+                    const Icon(Icons.cloud_off_outlined, size: 20),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        'Sem conexão. Mostrando os serviços salvos em '
+                        '${DateFormat("dd/MM 'às' HH:mm").format(provider.copiaLocalDesde!)}.',
+                        style: AppTextStyles.legenda,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           if (provider.todos.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(
