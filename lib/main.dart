@@ -9,6 +9,9 @@ import 'providers/sessao_provider.dart';
 import 'repositories/agendamento_repository.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/aviso_repository.dart';
+import 'repositories/cache/armazenamento_local.dart';
+import 'repositories/cache/cache_servico_repository.dart';
+import 'repositories/cache/sem_conexao_servico_repository.dart';
 import 'repositories/lista_espera_repository.dart';
 import 'repositories/mock/mock_agendamento_repository.dart';
 import 'repositories/mock/mock_auth_repository.dart';
@@ -34,7 +37,16 @@ Future<void> main() async {
   // ===================================================================
   final banco = criarDadosDeExemplo();
   final AuthRepository authRepository = MockAuthRepository(banco);
-  final ServicoRepository servicoRepository = MockServicoRepository(banco);
+  // Parte 2: cópia local do catálogo para funcionar sem internet.
+  // Para demonstrar o modo offline:
+  //   flutter run --dart-define=SIMULAR_OFFLINE=true
+  const simularOffline = bool.fromEnvironment('SIMULAR_OFFLINE');
+  final ServicoRepository servicoRepository = CacheServicoRepository(
+    simularOffline
+        ? const SemConexaoServicoRepository()
+        : MockServicoRepository(banco),
+    ArmazenamentoPreferencias(),
+  );
   final AgendamentoRepository agendamentoRepository = MockAgendamentoRepository(
     banco,
   );
