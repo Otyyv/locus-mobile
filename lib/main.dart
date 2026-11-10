@@ -16,6 +16,8 @@ import 'repositories/lista_espera_repository.dart';
 import 'repositories/mock/mock_agendamento_repository.dart';
 import 'repositories/mock/mock_auth_repository.dart';
 import 'repositories/mock/mock_aviso_repository.dart';
+import 'repositories/documento_repository.dart';
+import 'repositories/mock/mock_documento_repository.dart';
 import 'repositories/mock/mock_lista_espera_repository.dart';
 import 'repositories/mock/mock_servico_repository.dart';
 import 'repositories/servico_repository.dart';
@@ -57,7 +59,8 @@ Future<void> main() async {
     banco,
   );
   final AvisoRepository avisoRepository = MockAvisoRepository(banco);
-  
+  final DocumentoRepository documentoRepository = MockDocumentoRepository();
+
   // Parte 1 (login seguro): sessão guardada com criptografia e saída
   // automática por inatividade. Para testar rápido:
   //   flutter run --dart-define=INATIVIDADE_MINUTOS=1
@@ -79,6 +82,7 @@ Future<void> main() async {
     // qualquer tela com context.read<...>() / context.watch<...>().
     MultiProvider(
       providers: [
+        Provider<DocumentoRepository>.value(value: documentoRepository),
         Provider<AuthRepository>.value(value: authRepository),
         Provider<ServicoRepository>.value(value: servicoRepository),
         Provider<AgendamentoRepository>.value(value: agendamentoRepository),
