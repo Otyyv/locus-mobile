@@ -1,0 +1,199 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
+import 'package:locus_mobile/data/dados_exemplo.dart';
+import 'package:locus_mobile/models/agendamento.dart';
+import 'package:locus_mobile/models/enums.dart';
+import 'package:locus_mobile/models/visoes/agendamento_detalhado.dart';
+import 'package:locus_mobile/providers/agendamentos_paciente_provider.dart';
+import 'package:locus_mobile/repositories/agendamento_repository.dart';
+import 'package:locus_mobile/repositories/cache/armazenamento_local.dart';
+import 'package:locus_mobile/repositories/cache/cache_agendamento_repository.dart';
+import 'package:locus_mobile/repositories/cache/sem_conexao_agendamento_repository.dart';
+import 'package:locus_mobile/repositories/mock/mock_agendamento_repository.dart';
+import 'package:locus_mobile/repositories/mock/mock_lista_espera_repository.dart';
+import 'package:locus_mobile/repositories/repository_exception.dart';
+
+/// Origem que usa o mock do projeto, mas pode "perder a conexão".
+class _OrigemAlternavel implements AgendamentoRepository {
+  _OrigemAlternavel(this._mock);
+
+  final AgendamentoRepository _mock;
+  bool online = true;
+
+  AgendamentoRepository get _atual =>
+      online ? _mock : const SemConexaoAgendamentoRepository();
+
+  @override
+  Future<Agendamento> agendar({
+    required int idUsuario,
+    required int idServicoHorario,
+    String? observacoes,
+  }) => _atual.agendar(
+    idUsuario: idUsuario,
+    idServicoHorario: idServicoHorario,
+    observacoes: observacoes,
+  );
+
+  @override
+  Future<List<AgendamentoDetalhado>> listarDoPaciente(int idUsuario) =>
+      _atual.listarDoPaciente(idUsuario);
+
+  @override
+  Future<List<AgendamentoDetalhado>> listarDoServicoNoDia(
+    int idInstituicaoServico,
+    DateTime dia,
+  ) => _atual.listarDoServicoNoDia(idInstituicaoServico, dia);
+
+  @override
+  Future<AgendamentoDetalhado> buscar(int idAgendamento) =>
+      _atual.buscar(idAgendamento);
+
+  @override
+  Future<void> confirmarPresenca(int idAgendamento) =>
+      _atual.confirmarPresenca(idAgendamento);
+
+  @override
+  Future<void> cancelar(int idAgendamento) => _atual.cancelar(idAgendamento);
+
+  @override
+  Future<void> marcarRealizado(int idAgendamento) =>
+      _atual.marcarRealizado(idAgendamento);
+
+  @override
+  Future<void> marcarFalta(int idAgendamento) =>
+      _atual.marcarFalta(idAgendamento);
+}
+
+void main() {
+  // Os dados de exemplo usam datas em português, como o app (main.dart).
+  setUpAll(() async {
+    await initializeDateFormatting('pt_BR');
+    Intl.defaultLocale = 'pt_BR';
+  });
+
+  late MockAgendamentoRepository mock;
+  late int idMaria;
+  late _OrigemAlternavel origem;
+  late CacheAgendamentoRepository repositorio;
+
+  setUp(() {
+    final banco = criarDadosDeExemplo();
+    idMaria = banco.usuarios
+        .firstWhere((u) => u.email == 'maria@exemplo.com')
+        .id;
+    mock = MockAgendamentoRepository(banco);
+    origem = _OrigemAlternavel(mock);
+    repositorio = CacheAgendamentoRepository(origem, ArmazenamentoEmMemoria());
+  });
+
+  /// Carrega com conexão (salva a cópia) e devolve a lista.
+  Future<List<AgendamentoDetalhado>> carregarOnline() =>
+      repositorio.listarDoPaciente(idMaria);
+
+  test('cancelar sem conexão vai para a fila e a cópia já mostra', () async {
+    final alvo = (await carregarOnline()).firstWhere((a) => a.podeCancelar);
+    origem.online = false;
+
+    await repositorio.cancelar(alvo.id);
+    expect(repositorio.ultimaAcaoFoiParaFila, isTrue);
+    expect(repositorio.operacoesPendentes, 1);
+
+    final copia = await repositorio.listarDoPaciente(idMaria);
+    expect(
+      copia.firstWhere((a) => a.id == alvo.id).status,
+      StatusAgendamento.cancelado,
+    );
+  });
+
+  test('ao voltar a conexão, a fila é enviada ao servidor', () async {
+    final alvo = (await carregarOnline()).firstWhere((a) => a.podeCancelar);
+    origem.online = false;
+    await repositorio.cancelar(alvo.id);
+
+    origem.online = true;
+    final atual = await repositorio.listarDoPaciente(idMaria);
+    expect(repositorio.operacoesPendentes, 0);
+    expect(repositorio.retirarFalhasSincronizacao(), isEmpty);
+    expect(
+      atual.firstWhere((a) => a.id == alvo.id).status,
+      StatusAgendamento.cancelado,
+    );
+  });
+
+  test('confirmar presença sem conexão também vai para a fila', () async {
+    final alvo = (await carregarOnline()).firstWhere(
+      (a) => a.podeConfirmarPresenca,
+    );
+    origem.online = false;
+    await repositorio.confirmarPresenca(alvo.id);
+    expect(repositorio.operacoesPendentes, 1);
+
+    origem.online = true;
+    final atual = await repositorio.listarDoPaciente(idMaria);
+    expect(
+      atual.firstWhere((a) => a.id == alvo.id).status,
+      StatusAgendamento.confirmado,
+    );
+  });
+
+  test('regras são conferidas antes de aceitar a ação na fila', () async {
+    final alvo = (await carregarOnline()).firstWhere(
+      (a) => !a.podeConfirmarPresenca,
+    );
+    origem.online = false;
+    await expectLater(
+      repositorio.confirmarPresenca(alvo.id),
+      throwsA(isA<RepositoryException>()),
+    );
+    expect(repositorio.operacoesPendentes, 0);
+  });
+
+  test('com conexão, erro de regra não vai para a fila', () async {
+    final alvo = (await carregarOnline()).firstWhere(
+      (a) => !a.podeConfirmarPresenca,
+    );
+    await expectLater(
+      repositorio.confirmarPresenca(alvo.id),
+      throwsA(isA<RepositoryException>()),
+    );
+    expect(repositorio.ultimaAcaoFoiParaFila, isFalse);
+    expect(repositorio.operacoesPendentes, 0);
+  });
+
+  test('ação recusada pelo servidor ao sincronizar vira aviso', () async {
+    final alvo = (await carregarOnline()).firstWhere((a) => a.podeCancelar);
+    origem.online = false;
+    await repositorio.cancelar(alvo.id);
+
+    // Enquanto o celular estava sem conexão, o agendamento foi cancelado
+    // por outro caminho: o servidor vai recusar o cancelamento da fila.
+    await mock.cancelar(alvo.id);
+
+    origem.online = true;
+    await repositorio.listarDoPaciente(idMaria);
+    final falhas = repositorio.retirarFalhasSincronizacao();
+    expect(falhas, hasLength(1));
+    expect(falhas.first, contains(alvo.servico.nome));
+    expect(repositorio.operacoesPendentes, 0);
+  });
+
+  test('tela informa ações na fila e pendências', () async {
+    final provider = AgendamentosPacienteProvider(
+      repositorio,
+      MockListaEsperaRepository(criarDadosDeExemplo()),
+      idMaria,
+    );
+    await provider.carregar();
+    final alvo = provider.proximos.firstWhere((a) => a.podeCancelar);
+
+    origem.online = false;
+    await provider.cancelar(alvo.id);
+    expect(provider.ultimaAcaoNaFila, isTrue);
+    expect(provider.pendentes, 1);
+
+    origem.online = true;
+    await provider.carregar();
+    expect(provider.pendentes, 0);
+  });
+}

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../models/visoes/agendamento_detalhado.dart';
 import '../models/visoes/item_lista_espera.dart';
 import '../repositories/agendamento_repository.dart';
+import '../repositories/cache/cache_agendamento_repository.dart';
 import '../repositories/cache/cache_servico_repository.dart';
 import '../repositories/lista_espera_repository.dart';
 import '../repositories/repository_exception.dart';
@@ -25,6 +26,14 @@ class AgendamentosPacienteProvider extends ChangeNotifier {
   bool _carregando = false;
   String? _erro;
   DateTime? _copiaLocalDesde;
+  int _pendentes = 0;
+  List<String> _falhasSincronizacao = [];
+  bool _ultimaAcaoNaFila = false;
+
+  /// Mensagem mostrada quando uma ação é guardada para depois.
+  static const mensagemNaFila =
+      'Sem conexão. A ação foi guardada e será enviada quando a internet '
+      'voltar.';
 
   bool get carregando => _carregando;
   String? get erro => _erro;
@@ -33,6 +42,15 @@ class AgendamentosPacienteProvider extends ChangeNotifier {
   /// Modo offline: data da cópia local em uso. `null` quando os
   /// agendamentos exibidos são atuais.
   DateTime? get copiaLocalDesde => _copiaLocalDesde;
+
+  /// Ações (confirmar ou cancelar) feitas sem conexão, esperando envio.
+  int get pendentes => _pendentes;
+
+  /// Ações da fila que o servidor recusou na última sincronização.
+  List<String> get falhasSincronizacao => _falhasSincronizacao;
+
+  /// A última ação foi guardada na fila, por falta de conexão?
+  bool get ultimaAcaoNaFila => _ultimaAcaoNaFila;
 
   /// Ainda vão acontecer, do mais próximo para o mais distante.
   List<AgendamentoDetalhado> get proximos =>
@@ -69,6 +87,10 @@ class AgendamentosPacienteProvider extends ChangeNotifier {
     } on RepositoryException catch (e) {
       _erro = e.mensagem;
     }
+    if (_agendamentoRepository case final FonteComFilaOffline fila) {
+      _pendentes = fila.operacoesPendentes;
+      _falhasSincronizacao = fila.retirarFalhasSincronizacao();
+    }
   }
 
   Future<void> _carregarFilas() async {
@@ -80,20 +102,30 @@ class AgendamentosPacienteProvider extends ChangeNotifier {
   }
 
   // As ações lançam RepositoryException; a tela mostra a mensagem.
-  // Sem conexão, elas falham com a mensagem de falta de internet.
+  // Sem conexão, confirmar e cancelar vão para a fila (ultimaAcaoNaFila).
 
   Future<void> confirmarPresenca(int idAgendamento) async {
+    _ultimaAcaoNaFila = false;
     await _agendamentoRepository.confirmarPresenca(idAgendamento);
+    _ultimaAcaoNaFila = _foiParaFila();
     await carregar();
   }
 
   Future<void> cancelar(int idAgendamento) async {
+    _ultimaAcaoNaFila = false;
     await _agendamentoRepository.cancelar(idAgendamento);
+    _ultimaAcaoNaFila = _foiParaFila();
     await carregar();
   }
 
   Future<void> sairDaFila(int idListaEspera) async {
+    _ultimaAcaoNaFila = false;
     await _listaEsperaRepository.sair(idListaEspera);
     await carregar();
   }
+
+  bool _foiParaFila() => switch (_agendamentoRepository) {
+    final FonteComFilaOffline fila => fila.ultimaAcaoFoiParaFila,
+    _ => false,
+  };
 }

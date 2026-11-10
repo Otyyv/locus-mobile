@@ -1,7 +1,7 @@
 import '../../models/agendamento.dart';
 import '../../models/visoes/agendamento_detalhado.dart';
 import '../agendamento_repository.dart';
-import '../repository_exception.dart';
+import 'sem_conexao_exception.dart';
 
 /// Simula a falta de internet nos agendamentos, para demonstrar o modo
 /// offline enquanto a API não existe. Usado só quando o app roda com:
@@ -9,9 +9,7 @@ import '../repository_exception.dart';
 class SemConexaoAgendamentoRepository implements AgendamentoRepository {
   const SemConexaoAgendamentoRepository();
 
-  static const _erro = RepositoryException(
-    'Sem conexão com a internet. Tente novamente mais tarde.',
-  );
+  static const _erro = SemConexaoException();
 
   @override
   Future<Agendamento> agendar({

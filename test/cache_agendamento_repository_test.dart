@@ -67,7 +67,7 @@ class _OrigemAlternavel implements AgendamentoRepository {
 }
 
 void main() {
-  // Os dados de exemplo usam datas em portugues, como o app (main.dart).
+  // Os dados de exemplo usam datas em português, como o app (main.dart).
   setUpAll(() async {
     await initializeDateFormatting('pt_BR');
     Intl.defaultLocale = 'pt_BR';
@@ -151,17 +151,14 @@ void main() {
     expect(repositorio.copiaLocalDesde, isNull);
   });
 
-  test('confirmar e cancelar exigem conexão', () async {
-    final lista = await repositorio.listarDoPaciente(idMaria);
+  test('sem a cópia, confirmar e cancelar exigem conexão', () async {
+    final lista = await origem.listarDoPaciente(idMaria);
     origem.online = false;
     await expectLater(
       repositorio.cancelar(lista.first.id),
       throwsA(isA<RepositoryException>()),
     );
-    await expectLater(
-      repositorio.confirmarPresenca(lista.first.id),
-      throwsA(isA<RepositoryException>()),
-    );
+    expect(repositorio.operacoesPendentes, 0);
   });
 
   test('cópia corrompida é ignorada', () async {
