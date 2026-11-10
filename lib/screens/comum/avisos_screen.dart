@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../providers/avisos_provider.dart';
 import '../../theme/app_spacing.dart';
+import '../../widgets/aviso_avisos_salvos.dart';
 import '../../widgets/aviso_tile.dart';
 import '../../widgets/estado_tela.dart';
 
@@ -41,7 +42,19 @@ class _AvisosScreenState extends State<AvisosScreen> {
             ),
         ],
       ),
-      body: _corpo(provider),
+      body: Column(
+        children: [
+          const AvisoAvisosSalvos(
+            margem: EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.md,
+              0,
+            ),
+          ),
+          Expanded(child: _corpo(provider)),
+        ],
+      ),
     );
   }
 

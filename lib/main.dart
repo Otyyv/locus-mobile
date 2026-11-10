@@ -12,6 +12,8 @@ import 'repositories/aviso_repository.dart';
 import 'repositories/cache/armazenamento_local.dart';
 import 'repositories/cache/cache_servico_repository.dart';
 import 'repositories/cache/cache_agendamento_repository.dart';
+import 'repositories/cache/cache_aviso_repository.dart';
+import 'repositories/cache/sem_conexao_aviso_repository.dart';
 import 'repositories/cache/sem_conexao_agendamento_repository.dart';
 import 'repositories/cache/sem_conexao_servico_repository.dart';
 import 'repositories/lista_espera_repository.dart';
@@ -65,7 +67,13 @@ Future<void> main() async {
   final ListaEsperaRepository listaEsperaRepository = MockListaEsperaRepository(
     banco,
   );
-  final AvisoRepository avisoRepository = MockAvisoRepository(banco);
+  // Parte 3: copia local (criptografada) dos avisos.
+  final AvisoRepository avisoRepository = CacheAvisoRepository(
+    simularOffline
+        ? const SemConexaoAvisoRepository()
+        : MockAvisoRepository(banco),
+    ArmazenamentoLocalSeguro(),
+  );
   final DocumentoRepository documentoRepository = MockDocumentoRepository();
 
   // Parte 1 (login seguro): sessão guardada com criptografia e saída
