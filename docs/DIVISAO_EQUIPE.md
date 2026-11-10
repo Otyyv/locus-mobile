@@ -17,7 +17,7 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 |---|---|---|
 | 1. Base, acesso e design system | ~2.560 linhas | Login, Cadastro, Desbloqueio com digital, Perfil, Editar perfil, Demo do design system |
 | 2. Catálogo e agendamento | ~2.090 linhas | Serviços, Ficha do serviço, Horários, Confirmação (com envio do encaminhamento), Sucesso |
-| 3. Acompanhamento do paciente | ~2.160 linhas + testes | Início, Meus agendamentos, Avisos |
+| 3. Acompanhamento do paciente | ~2.160 linhas + testes | Início, Meus agendamentos, Avisos (com funcionamento offline e lembretes) |
 | 4. Prestador e lista de espera | ~2.720 linhas (1.060 são dados de exemplo) | Agenda, Atendimento, Horários do prestador, Lista de espera |
 
 ---
@@ -40,7 +40,7 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 - `lib/models/usuario.dart`
 - `lib/utils/validadores.dart`: inclui a regra de senha forte.
 - **Widgets compartilhados** em `lib/widgets/`: `locus_button`, `locus_text_field`, `locus_card`, `locus_logo`, `locus_filter_chip`, `locus_search_field`, `status_chip`, `estado_tela`, `mensagem_erro`, `abas_scaffold`, `fundo_brilho`, `secao_titulo` e `monitor_inatividade`.
-- **Android:** `android/app/src/main/AndroidManifest.xml`, `MainActivity.kt` (precisa ser `FlutterFragmentActivity` por causa da biometria) e os ícones em `android/app/src/main/res/mipmap-*`.
+- **Android:** `android/app/build.gradle.kts` (com o *core library desugaring*, exigido pelas notificações), `android/app/src/main/AndroidManifest.xml`, `MainActivity.kt` (precisa ser `FlutterFragmentActivity` por causa da biometria), os ícones em `android/app/src/main/res/mipmap-*`, o ícone de notificação em `res/drawable-*/ic_notificacao.png` e o `res/raw/keep.xml`, que impede o Android de descartar esse ícone.
 - **Testes:** `test/login_seguro_test.dart`, `test/biometria_test.dart` e `test/editar_perfil_test.dart`.
 
 **Feito:**
@@ -97,16 +97,21 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 - `lib/models/visoes/agendamento_detalhado.dart`
 - `lib/utils/regras_negocio.dart`: 24h para cancelar, 48h para confirmar etc.
 - `lib/utils/formatadores.dart`
-- **Widgets:** `agendamento_card` e `aviso_tile`.
-- `test/regras_e_repositorios_test.dart`
+- `lib/utils/lembretes_agendamento.dart` e `lib/services/lembretes.dart`: lembretes de consulta (notificações no celular).
+- `lib/repositories/cache/` (offline do paciente): `cache_agendamento_repository.dart`, `agendamento_detalhado_codec.dart`, `operacao_pendente.dart` (fila), `sem_conexao_exception.dart`, `sem_conexao_agendamento_repository.dart`, `cache_aviso_repository.dart` e `sem_conexao_aviso_repository.dart`.
+- **Widgets:** `agendamento_card`, `aviso_tile`, `aviso_agendamentos_salvos` e `aviso_avisos_salvos`.
+- **Testes:** `test/regras_e_repositorios_test.dart`, `test/cache_agendamento_repository_test.dart`, `test/fila_offline_test.dart`, `test/cache_aviso_repository_test.dart` e `test/lembretes_test.dart`.
 
 **Feito:**
 - ✅ Rótulo da aba "Agenda" sem quebrar linha em telas menores (PR #2, feito pela Parte 2 com revisão desta parte).
+- ✅ Agendamentos disponíveis sem conexão, com cópia criptografada por paciente (PR #11).
+- ✅ Confirmar presença e cancelar sem conexão: fila de operações enviada quando a conexão volta (PR #12).
+- ✅ Avisos disponíveis sem conexão, inclusive "marcar como lido" (PR #13).
+- ✅ Lembretes de consulta por notificação no celular: quando a confirmação abre (48h antes) e na véspera (24h antes) (PR #14).
 
 **Próximas tarefas:**
-- `HttpAgendamentoRepository` e `HttpAvisoRepository`, ligados à API por HTTPS.
-- **Notificações push reais**: vaga liberada com "Aceitar/Recusar" e lembrete de confirmação. É o principal argumento do "por que app". Precisa de um pacote novo, então a equipe tem que aprovar.
-- Cópia local dos agendamentos do paciente e fila de operações feitas sem conexão (confirmar e cancelar), seguindo o mesmo modelo de `lib/repositories/cache/`.
+- `HttpAgendamentoRepository` e `HttpAvisoRepository`, ligados à API por HTTPS, incluindo o envio da fila offline ao servidor.
+- **Notificações enviadas pelo servidor** (push), como a vaga liberada com "Aceitar/Recusar". Precisam da API e de um serviço de push, então a equipe tem que aprovar.
 - Manter os testes passando e criar testes para cada regra nova.
 
 ---
@@ -138,12 +143,13 @@ Cada um tem **um dono**. Quem precisar mudar algo nele combina com o dono antes,
 | `lib/routes/app_router.dart` e `rotas.dart` | Parte 1 | Toda tela nova precisa de rota. |
 | `lib/main.dart` | Parte 1 | Na hora de ligar um repositório novo ou trocar um mock pelo repositório HTTPS. |
 | `lib/widgets/` compartilhados | Parte 1 | Para criar uma variação de botão, card etc. |
-| `android/app/src/main/AndroidManifest.xml` | Parte 1 | Para declarar uma permissão ou uma intenção nova (ex.: abrir o calendário). |
+| `android/app/src/main/AndroidManifest.xml` e `android/app/build.gradle.kts` | Parte 1 | Para declarar uma permissão, uma intenção ou um ajuste de compilação que um pacote exija (ex.: calendário, notificações). |
 | `pubspec.yaml` e `pubspec.lock` | Todos | Só depois que o grupo aprovar o pacote. Em conflito, mantenha as duas dependências e rode `flutter pub get`. |
 | `lib/models/enums.dart` | Parte 3 | Para criar um status novo. |
 | `lib/utils/regras_negocio.dart` | Parte 3 | Para criar uma regra nova. Ela vem acompanhada de teste. |
 | `mock_agendamento_repository.dart` | Parte 3 | A Parte 2 cria agendamento por ele e a Parte 4 marca realizado ou falta. |
 | `lib/data/` | Parte 4 | Para acrescentar dados de exemplo. |
+| `lib/repositories/cache/` | Partes 2 e 3 | Catálogo (Parte 2); agendamentos, fila e avisos (Parte 3). Mudanças no `armazenamento_local.dart` afetam as duas. |
 
 ## Pacotes aprovados pelo grupo
 
@@ -151,21 +157,24 @@ Cada um tem **um dono**. Quem precisar mudar algo nele combina com o dono antes,
 |---|---|---|---|
 | `add_2_calendar` | 3.1.1 | Abrir o calendário do celular com a consulta preenchida | 2 |
 | `shared_preferences` | 2.5.6 | Guardar a cópia local do catálogo (offline) | 2 |
-| `flutter_secure_storage` | 11.2.0 | Guardar a sessão criptografada (Keystore do Android) | 1 |
+| `flutter_secure_storage` | 11.2.0 | Guardar criptografados a sessão e as cópias de agendamentos e avisos (Keystore do Android) | 1 e 3 |
 | `local_auth` | 3.0.2 | Desbloquear o app com a digital | 1 |
 | `image_picker` | 1.2.4 | Tirar foto ou escolher da galeria o encaminhamento | 2 |
+| `flutter_local_notifications` | 21.0.0 (fixa) | Lembretes de consulta no celular. A 23 exigiria Android SDK 37; o projeto usa o 36 | 3 |
+| `timezone` | 0.11.2 | Agendar os lembretes no fuso de Recife | 3 |
 
 ## Opções para demonstração
 
 | Comando | O que faz |
 |---|---|
-| `flutter run --dart-define=SIMULAR_OFFLINE=true` | Simula a falta de internet para mostrar o modo offline. |
+| `flutter run --dart-define=SIMULAR_OFFLINE=true` | Simula a falta de internet no catálogo, nos agendamentos e nos avisos. Rode antes uma vez com conexão, para salvar as cópias. |
 | `flutter run --dart-define=INATIVIDADE_MINUTOS=1` | Encerra a sessão após 1 minuto sem uso, em vez de 15. |
+| `flutter run --dart-define=LEMBRETE_TESTE=true` | Agenda um lembrete de teste para 1 minuto depois de abrir a agenda. |
 
 ## Como trabalhar sem atrapalhar os outros
 
 1. **Usem Git e GitHub.** Cada pessoa trabalha numa *branch* com o nome da sua parte, por exemplo `parte2-calendario`, e junta na `main` por *pull request*. Para trazer o que entrou na `main`, use `git pull --no-rebase origin main`.
-2. Antes de juntar, rodem `flutter analyze` e `flutter test`. Os dois têm que passar. Hoje estão: **0 problemas e 63 testes passando**.
+2. Antes de juntar, rodem `flutter analyze` e `flutter test`. Os dois têm que passar. Hoje estão: **0 problemas e 92 testes passando**.
 3. As telas **nunca** usam o mock direto. Elas usam a interface do repositório. É isso que permite trocar mock por API sem mexer em tela.
 4. Use as cores e os estilos de `lib/theme/`. Nada de cor solta no código.
 5. Antes de instalar qualquer pacote, avise o grupo: diga o que é e para que serve. Depois de aprovado, acrescente na tabela de pacotes acima.
