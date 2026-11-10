@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../models/visoes/escolha_horario.dart';
 import '../providers/sessao_provider.dart';
 import '../screens/auth/cadastro_screen.dart';
+import '../screens/auth/desbloqueio_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/comum/avisos_screen.dart';
 import '../screens/comum/perfil_screen.dart';
@@ -39,12 +40,16 @@ GoRouter criarRouter(SessaoProvider sessao) {
       final rota = state.matchedLocation;
       final telaPublica = rota == Rotas.login || rota == Rotas.cadastro;
 
+      // Login seguro: sessao guardada esperando a digital.
+      if (sessao.aguardandoDesbloqueio) {
+        return rota == Rotas.desbloquear ? null : Rotas.desbloquear;
+      }
       if (!sessao.logado) return telaPublica ? null : Rotas.login;
 
       final inicio = sessao.isPrestador
           ? Rotas.prestadorAgenda
           : Rotas.pacienteInicio;
-      if (telaPublica) return inicio;
+      if (telaPublica || rota == Rotas.desbloquear) return inicio;
       if (sessao.isPrestador && rota.startsWith('/paciente')) return inicio;
       if (!sessao.isPrestador && rota.startsWith('/prestador')) return inicio;
       return null; // pode seguir
@@ -53,6 +58,10 @@ GoRouter criarRouter(SessaoProvider sessao) {
       GoRoute(
         path: Rotas.login,
         builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: Rotas.desbloquear,
+        builder: (context, state) => const DesbloqueioScreen(),
       ),
       GoRoute(
         path: Rotas.cadastro,

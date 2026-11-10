@@ -20,6 +20,7 @@ import 'repositories/mock/mock_lista_espera_repository.dart';
 import 'repositories/mock/mock_servico_repository.dart';
 import 'repositories/servico_repository.dart';
 import 'repositories/sessao/armazenamento_sessao.dart';
+import 'repositories/sessao/biometria.dart';
 import 'widgets/monitor_inatividade.dart';
 
 /// Ponto de entrada do app.
@@ -68,6 +69,7 @@ Future<void> main() async {
     authRepository: authRepository,
     servicoRepository: servicoRepository,
     armazenamento: ArmazenamentoSessaoSeguro(),
+    biometria: BiometriaDoAparelho(),
     tempoMaximoInativo: const Duration(minutes: minutosInatividade),
   );
   await sessao.restaurar();

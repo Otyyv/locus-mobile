@@ -10,6 +10,7 @@ import '../models/visoes/servico_oferta.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/servico_repository.dart';
 import '../repositories/sessao/armazenamento_sessao.dart';
+import '../repositories/sessao/biometria.dart';
 
 /// Guarda quem está logado e avisa o app quando isso muda.
 ///
@@ -20,13 +21,16 @@ import '../repositories/sessao/armazenamento_sessao.dart';
 /// Login seguro:
 /// - a sessão fica guardada com criptografia no aparelho
 ///   (ArmazenamentoSessao), para o app lembrar quem entrou;
-/// - depois de [tempoMaximoInativo] sem uso, a pessoa sai sozinha.
+/// - depois de [tempoMaximoInativo] sem uso, a pessoa sai sozinha;
+/// - com a biometria ativada, a sessão guardada só é retomada depois da
+///   digital (tela de desbloqueio); sem ela, a pessoa entra com a senha.
 /// Quando a API existir, o token de acesso também será guardado aqui.
 class SessaoProvider extends ChangeNotifier {
   SessaoProvider({
     required AuthRepository authRepository,
     required ServicoRepository servicoRepository,
     ArmazenamentoSessao? armazenamento,
+    this._biometria,
     this.tempoMaximoInativo = const Duration(minutes: 15),
     DateTime Function()? relogio,
   }) : _auth = authRepository,
@@ -37,6 +41,7 @@ class SessaoProvider extends ChangeNotifier {
   final AuthRepository _auth;
   final ServicoRepository _servicos;
   final ArmazenamentoSessao _armazenamento;
+  final Biometria? _biometria;
   final DateTime Function() _agora;
 
   /// Tempo sem uso depois do qual a sessão é encerrada.
@@ -48,6 +53,8 @@ class SessaoProvider extends ChangeNotifier {
   DateTime? _ultimaAtividade;
   DateTime? _ultimaGravacao;
   bool _saiuPorInatividade = false;
+  bool _biometriaAtiva = false;
+  Usuario? _pendente;
 
   Usuario? get usuario => _usuario;
   bool get logado => _usuario != null;
@@ -55,6 +62,13 @@ class SessaoProvider extends ChangeNotifier {
 
   /// `true` quando a última saída foi automática, por inatividade.
   bool get saiuPorInatividade => _saiuPorInatividade;
+
+  /// A pessoa escolheu entrar com a digital neste aparelho.
+  bool get biometriaAtiva => _biometriaAtiva;
+
+  /// Há uma sessão guardada esperando a digital para ser retomada.
+  bool get aguardandoDesbloqueio => _pendente != null;
+  Usuario? get usuarioPendente => _pendente;
 
   /// Só para prestadores: o registro de profissional e o serviço em que atua.
   Profissional? get profissional => _profissional;
@@ -100,6 +114,13 @@ class SessaoProvider extends ChangeNotifier {
       await _apagarSalva();
       return;
     }
+    _biometriaAtiva = salva.biometria;
+    if (_biometriaAtiva && _biometria != null) {
+      // Só entra depois da digital (tela de desbloqueio).
+      _pendente = salva.usuario;
+      notifyListeners();
+      return;
+    }
     try {
       await _iniciarSessao(salva.usuario);
       await _gravar();
@@ -108,6 +129,58 @@ class SessaoProvider extends ChangeNotifier {
       _limpar();
       await _apagarSalva();
     }
+  }
+
+  /// O aparelho tem digital/rosto cadastrado?
+  Future<bool> biometriaDisponivel() async =>
+      await _biometria?.disponivel() ?? false;
+
+  /// Liga ou desliga o acesso com a digital. Para ligar, pede a digital
+  /// uma vez. Devolve `false` se não foi possível.
+  Future<bool> definirBiometria(bool ativar) async {
+    if (!logado) return false;
+    if (ativar) {
+      final biometria = _biometria;
+      if (biometria == null || !await biometria.disponivel()) return false;
+      final ok = await biometria.autenticar(
+        'Confirme sua digital para ativar o acesso rápido ao Locus',
+      );
+      if (!ok) return false;
+    }
+    _biometriaAtiva = ativar;
+    await _gravar();
+    notifyListeners();
+    return true;
+  }
+
+  /// Tela de desbloqueio: pede a digital e, se der certo, retoma a sessão.
+  Future<bool> desbloquear() async {
+    final pendente = _pendente;
+    final biometria = _biometria;
+    if (pendente == null || biometria == null) return false;
+    final ok = await biometria.autenticar(
+      'Use sua digital para entrar no Locus',
+    );
+    if (!ok) return false;
+    try {
+      _pendente = null;
+      await _iniciarSessao(pendente);
+      await _gravar();
+      return true;
+    } on Exception {
+      _limpar();
+      await _apagarSalva();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Na tela de desbloqueio, a pessoa preferiu entrar com e-mail e senha.
+  Future<void> entrarComSenha() async {
+    _pendente = null;
+    _biometriaAtiva = false;
+    await _apagarSalva();
+    notifyListeners();
   }
 
   /// Chamado a cada toque na tela: conta como uso do app.
@@ -156,6 +229,8 @@ class SessaoProvider extends ChangeNotifier {
   }
 
   void _limpar() {
+    _pendente = null;
+    _biometriaAtiva = false;
     _usuario = null;
     _profissional = null;
     _servicoDoPrestador = null;
@@ -172,6 +247,7 @@ class SessaoProvider extends ChangeNotifier {
         jsonEncode({
           'usuario': usuario.toJson(),
           'ultimo_uso': ultimoUso.toIso8601String(),
+          'biometria': _biometriaAtiva,
           // Quando a API existir: 'token': tokenDeAcesso,
         }),
       );
@@ -180,7 +256,8 @@ class SessaoProvider extends ChangeNotifier {
     }
   }
 
-  Future<({Usuario usuario, DateTime ultimoUso})?> _lerSalva() async {
+  Future<({Usuario usuario, DateTime ultimoUso, bool biometria})?>
+  _lerSalva() async {
     try {
       final texto = await _armazenamento.ler();
       if (texto == null) return null;
@@ -188,6 +265,7 @@ class SessaoProvider extends ChangeNotifier {
       return (
         usuario: Usuario.fromJson(json['usuario'] as Map<String, dynamic>),
         ultimoUso: DateTime.parse(json['ultimo_uso'] as String),
+        biometria: json['biometria'] as bool? ?? false,
       );
     } on Object {
       // Sessão corrompida ou de formato antigo: tratamos como inexistente.

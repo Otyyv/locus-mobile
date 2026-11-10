@@ -71,6 +71,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Login seguro: avisa quando a saída foi automática, por inatividade.
+    final expirou = context.watch<SessaoProvider>().saiuPorInatividade;
+
     return Scaffold(
       // Brilho verde suave no topo (como no Figma).
       body: FundoBrilho(
@@ -90,6 +93,28 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 Text('Entrar', style: AppTextStyles.tituloGrande),
+                if (expirou) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  LocusCard(
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.timer_off_outlined,
+                          color: AppColors.textoSecundario,
+                          size: 20,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            'Sua sessão expirou por inatividade. '
+                            'Entre novamente.',
+                            style: AppTextStyles.legenda,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.lg),
                 Form(
                   key: _formKey,

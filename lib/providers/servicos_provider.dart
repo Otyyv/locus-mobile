@@ -51,7 +51,8 @@ class ServicosProvider extends ChangeNotifier {
       .length;
 
   bool _passa(ServicoOferta s, {bool ignorarCategoria = false}) {
-    final okCategoria = ignorarCategoria ||
+    final okCategoria =
+        ignorarCategoria ||
         _categoria == null ||
         s.servico.categoria == _categoria;
     final okCusto = _custo == null || s.oferta.tipoCusto == _custo;
