@@ -16,6 +16,7 @@ import '../../theme/app_text_styles.dart';
 import '../../utils/formatadores.dart';
 import '../../utils/regras_negocio.dart';
 import '../../widgets/agendamento_card.dart';
+import '../../widgets/aviso_agendamentos_salvos.dart';
 import '../../widgets/estado_tela.dart';
 import '../../widgets/locus_button.dart';
 import '../../widgets/locus_card.dart';
@@ -142,7 +143,19 @@ class _AgendamentosScreenState extends State<AgendamentosScreen> {
             ],
           ),
         ),
-        body: _corpo(provider),
+        body: Column(
+          children: [
+            const AvisoAgendamentosSalvos(
+              margem: EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.sm,
+                AppSpacing.md,
+                0,
+              ),
+            ),
+            Expanded(child: _corpo(provider)),
+          ],
+        ),
       ),
     );
   }
