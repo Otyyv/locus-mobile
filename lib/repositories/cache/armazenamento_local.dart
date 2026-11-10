@@ -1,6 +1,7 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Onde a cópia local é guardada (Parte 2: modo offline).
+/// Onde a cópia local é guardada (modo offline: catálogo e agendamentos).
 ///
 /// É uma interface para que os testes usem a versão em memória, sem
 /// depender do armazenamento real do celular.
@@ -21,6 +22,22 @@ class ArmazenamentoPreferencias implements ArmazenamentoLocal {
   @override
   Future<void> gravar(String chave, String valor) =>
       _prefs.setString(chave, valor);
+}
+
+/// Implementação criptografada (Keystore no Android), para cópias com
+/// dados pessoais, como os agendamentos do paciente: eles revelam quais
+/// serviços de saúde a pessoa usa (dado sensível pela LGPD).
+class ArmazenamentoLocalSeguro implements ArmazenamentoLocal {
+  ArmazenamentoLocalSeguro() : _storage = const FlutterSecureStorage();
+
+  final FlutterSecureStorage _storage;
+
+  @override
+  Future<String?> ler(String chave) => _storage.read(key: chave);
+
+  @override
+  Future<void> gravar(String chave, String valor) =>
+      _storage.write(key: chave, value: valor);
 }
 
 /// Implementação em memória, usada nos testes.

@@ -15,6 +15,7 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
 import '../../utils/formatadores.dart';
 import '../../widgets/aviso_tile.dart';
+import '../../widgets/aviso_agendamentos_salvos.dart';
 import '../../widgets/categoria_icone.dart';
 import '../../widgets/locus_button.dart';
 import '../../widgets/locus_card.dart';
@@ -95,6 +96,9 @@ class _InicioScreenState extends State<InicioScreen> {
               style: AppTextStyles.legenda,
             ),
 
+            const AvisoAgendamentosSalvos(
+              margem: EdgeInsets.only(top: AppSpacing.md),
+            ),
             const SecaoTitulo('Próximo agendamento'),
             const _ProximoAgendamento(),
 

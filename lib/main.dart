@@ -11,6 +11,8 @@ import 'repositories/auth_repository.dart';
 import 'repositories/aviso_repository.dart';
 import 'repositories/cache/armazenamento_local.dart';
 import 'repositories/cache/cache_servico_repository.dart';
+import 'repositories/cache/cache_agendamento_repository.dart';
+import 'repositories/cache/sem_conexao_agendamento_repository.dart';
 import 'repositories/cache/sem_conexao_servico_repository.dart';
 import 'repositories/lista_espera_repository.dart';
 import 'repositories/mock/mock_agendamento_repository.dart';
@@ -52,9 +54,14 @@ Future<void> main() async {
         : MockServicoRepository(banco),
     ArmazenamentoPreferencias(),
   );
-  final AgendamentoRepository agendamentoRepository = MockAgendamentoRepository(
-    banco,
-  );
+  // Parte 3: copia local (criptografada) dos agendamentos do paciente.
+  final AgendamentoRepository agendamentoRepository =
+      CacheAgendamentoRepository(
+        simularOffline
+            ? const SemConexaoAgendamentoRepository()
+            : MockAgendamentoRepository(banco),
+        ArmazenamentoLocalSeguro(),
+      );
   final ListaEsperaRepository listaEsperaRepository = MockListaEsperaRepository(
     banco,
   );
