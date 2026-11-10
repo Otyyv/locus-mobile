@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../models/visoes/agendamento_detalhado.dart';
@@ -7,6 +9,8 @@ import '../repositories/cache/cache_agendamento_repository.dart';
 import '../repositories/cache/cache_servico_repository.dart';
 import '../repositories/lista_espera_repository.dart';
 import '../repositories/repository_exception.dart';
+import '../services/lembretes.dart';
+import '../utils/lembretes_agendamento.dart';
 
 /// Agendamentos e listas de espera do paciente logado
 /// (usado no Início e na aba "Agendamentos").
@@ -14,12 +18,16 @@ class AgendamentosPacienteProvider extends ChangeNotifier {
   AgendamentosPacienteProvider(
     this._agendamentoRepository,
     this._listaEsperaRepository,
-    this._idUsuario,
-  );
+    this._idUsuario, {
+    this._lembretes,
+  });
 
   final AgendamentoRepository _agendamentoRepository;
   final ListaEsperaRepository _listaEsperaRepository;
   final int _idUsuario;
+
+  /// Parte 3: notificações de lembrete no celular (opcional nos testes).
+  final Lembretes? _lembretes;
 
   List<AgendamentoDetalhado> _todos = [];
   List<ItemListaEspera> _filas = [];
@@ -84,6 +92,10 @@ class AgendamentosPacienteProvider extends ChangeNotifier {
         final FonteComCopiaLocal fonte => fonte.copiaLocalDesde,
         _ => null,
       };
+      // Lembretes sempre de acordo com a lista atual (inclusive a cópia).
+      unawaited(
+        _lembretes?.reagendar(calcularLembretes(_todos, DateTime.now())),
+      );
     } on RepositoryException catch (e) {
       _erro = e.mensagem;
     }
@@ -128,4 +140,12 @@ class AgendamentosPacienteProvider extends ChangeNotifier {
     final FonteComFilaOffline fila => fila.ultimaAcaoFoiParaFila,
     _ => false,
   };
+
+  /// O provider é destruído ao sair da conta: os lembretes desta pessoa
+  /// não podem aparecer para quem entrar depois no mesmo celular.
+  @override
+  void dispose() {
+    unawaited(_lembretes?.cancelarTodos());
+    super.dispose();
+  }
 }
