@@ -60,8 +60,6 @@ O app tem 81 arquivos Dart, com uns 9.500 linhas. A divisão é por **funcionali
 - `lib/models/visoes/`: `servico_oferta`, `horario_vaga` e `escolha_horario`.
 - **Widgets:** `servico_card`, `categoria_icone`, `faixa_datas`, `horario_item` e `lista_verificacao`.
 - `lib/utils/busca_texto.dart` e `test/busca_texto_test.dart`: busca de texto (sem acento, várias palavras) e seus testes.
-- `lib/utils/calendario_agendamento.dart` e `test/calendario_agendamento_test.dart`: evento de "Adicionar ao calendário" (pacote `add_2_calendar`, aprovado pelo grupo) e seus testes.
-- `lib/repositories/cache/` e `test/cache_servico_repository_test.dart`: modo offline do catálogo e da ficha do serviço (cópia local com `shared_preferences`, aprovado pelo grupo) e seus testes. Para demonstrar: `flutter run --dart-define=SIMULAR_OFFLINE=true`.
 
 **Próximas tarefas:**
 - `HttpServicoRepository`, ligado à API.
