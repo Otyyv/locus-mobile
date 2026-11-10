@@ -5,6 +5,7 @@ import '../models/visoes/escolha_horario.dart';
 import '../providers/sessao_provider.dart';
 import '../screens/auth/cadastro_screen.dart';
 import '../screens/auth/desbloqueio_screen.dart';
+import '../screens/comum/editar_perfil_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/comum/avisos_screen.dart';
 import '../screens/comum/perfil_screen.dart';
@@ -58,6 +59,10 @@ GoRouter criarRouter(SessaoProvider sessao) {
       GoRoute(
         path: Rotas.login,
         builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: Rotas.editarPerfil,
+        builder: (context, state) => const EditarPerfilScreen(),
       ),
       GoRoute(
         path: Rotas.desbloquear,

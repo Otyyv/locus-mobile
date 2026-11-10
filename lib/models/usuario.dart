@@ -20,6 +20,16 @@ class Usuario {
   /// Primeiro nome, para saudações ("Olá, Maria").
   String get primeiroNome => nome.split(' ').first;
 
+  /// Cópia com nome e/ou telefone alterados (editar perfil).
+  /// O id, o e-mail (login) e o tipo de usuário não mudam por aqui.
+  Usuario copyWith({String? nome, String? telefone}) => Usuario(
+    id: id,
+    nome: nome ?? this.nome,
+    email: email,
+    telefone: telefone ?? this.telefone,
+    tipoUsuario: tipoUsuario,
+  );
+
   factory Usuario.fromJson(Map<String, dynamic> json) => Usuario(
     id: json['id_usuario'] as int,
     nome: json['nome'] as String,

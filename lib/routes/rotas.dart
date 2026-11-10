@@ -1,5 +1,6 @@
 /// Caminhos (URLs internas) de todas as telas, em um só lugar.
 class Rotas {
+  static const editarPerfil = '/editar-perfil';
   static const desbloquear = '/desbloquear';
   Rotas._();
 
