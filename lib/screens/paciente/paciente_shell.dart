@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../services/lembretes.dart';
+
 import '../../providers/agendamentos_paciente_provider.dart';
 import '../../providers/avisos_provider.dart';
 import '../../providers/servicos_provider.dart';
@@ -37,6 +39,7 @@ class PacienteShell extends StatelessWidget {
             c.read<AgendamentoRepository>(),
             c.read<ListaEsperaRepository>(),
             idUsuario(c),
+            lembretes: c.read<Lembretes>(),
           ),
         ),
         ChangeNotifierProvider(
