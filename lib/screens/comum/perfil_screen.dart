@@ -95,6 +95,27 @@ class PerfilScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: AppSpacing.md),
+          // Editar perfil: nome, telefone e senha.
+          LocusCard(
+            onTap: () => context.push(Rotas.editarPerfil),
+            child: Row(
+              children: [
+                const Icon(Icons.edit_outlined, color: AppColors.verde),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    'Editar dados e senha',
+                    style: AppTextStyles.corpo,
+                  ),
+                ),
+                const Icon(
+                  Icons.chevron_right,
+                  color: AppColors.textoSecundario,
+                ),
+              ],
+            ),
+          ),
           if (profissional != null && servico != null) ...[
             const SizedBox(height: AppSpacing.md),
             LocusCard(
@@ -190,7 +211,9 @@ class _CartaoBiometriaState extends State<_CartaoBiometria> {
     setState(() => _alterando = false);
     if (!ok) {
       mensageiro.showSnackBar(
-        const SnackBar(content: Text('Não foi possível confirmar sua digital.')),
+        const SnackBar(
+          content: Text('Não foi possível confirmar sua digital.'),
+        ),
       );
     }
   }
@@ -219,10 +242,7 @@ class _CartaoBiometriaState extends State<_CartaoBiometria> {
                   ],
                 ),
               ),
-              Switch(
-                value: ativa,
-                onChanged: _alterando ? null : _alterar,
-              ),
+              Switch(value: ativa, onChanged: _alterando ? null : _alterar),
             ],
           ),
         );

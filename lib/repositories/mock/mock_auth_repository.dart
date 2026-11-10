@@ -59,6 +59,45 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<Usuario> atualizarPerfil({
+    required int idUsuario,
+    required String nome,
+    required String telefone,
+  }) async {
+    await _db.simularRede();
+
+    final indice = _db.usuarios.indexWhere((u) => u.id == idUsuario);
+    if (indice < 0) {
+      throw const RepositoryException('Usuário não encontrado.');
+    }
+    final atualizado = _db.usuarios[indice].copyWith(
+      nome: nome.trim(),
+      telefone: telefone.trim(),
+    );
+    _db.usuarios[indice] = atualizado;
+    return atualizado;
+  }
+
+  @override
+  Future<void> alterarSenha({
+    required int idUsuario,
+    required String senhaAtual,
+    required String novaSenha,
+  }) async {
+    await _db.simularRede();
+
+    if (_db.senhas[idUsuario] != senhaAtual) {
+      throw const RepositoryException('A senha atual está incorreta.');
+    }
+    if (novaSenha == senhaAtual) {
+      throw const RepositoryException(
+        'A nova senha precisa ser diferente da atual.',
+      );
+    }
+    _db.senhas[idUsuario] = novaSenha;
+  }
+
+  @override
   Future<void> logout() async {
     // No mock não há sessão no "servidor"; só simulamos a chamada.
     await Future.delayed(const Duration(milliseconds: 200));

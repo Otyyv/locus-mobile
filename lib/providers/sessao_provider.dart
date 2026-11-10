@@ -8,6 +8,7 @@ import '../models/profissional.dart';
 import '../models/usuario.dart';
 import '../models/visoes/servico_oferta.dart';
 import '../repositories/auth_repository.dart';
+import '../repositories/repository_exception.dart';
 import '../repositories/servico_repository.dart';
 import '../repositories/sessao/armazenamento_sessao.dart';
 import '../repositories/sessao/biometria.dart';
@@ -97,6 +98,45 @@ class SessaoProvider extends ChangeNotifier {
     );
     await _iniciarSessao(usuario);
     await _gravar();
+  }
+
+  /// Editar perfil: grava o novo nome e telefone e atualiza a sessão
+  /// guardada, para o app reabrir com os dados certos.
+  /// Lança `RepositoryException` se não der certo (a tela mostra o erro).
+  Future<void> atualizarPerfil({
+    required String nome,
+    required String telefone,
+  }) async {
+    final atual = _usuarioObrigatorio();
+    _usuario = await _auth.atualizarPerfil(
+      idUsuario: atual.id,
+      nome: nome,
+      telefone: telefone,
+    );
+    await _gravar();
+    notifyListeners();
+  }
+
+  /// Troca a senha de quem está logado.
+  /// Lança `RepositoryException` se a senha atual estiver errada.
+  Future<void> alterarSenha({
+    required String senhaAtual,
+    required String novaSenha,
+  }) async {
+    final atual = _usuarioObrigatorio();
+    await _auth.alterarSenha(
+      idUsuario: atual.id,
+      senhaAtual: senhaAtual,
+      novaSenha: novaSenha,
+    );
+  }
+
+  Usuario _usuarioObrigatorio() {
+    final atual = _usuario;
+    if (atual == null) {
+      throw const RepositoryException('Sessão encerrada. Entre novamente.');
+    }
+    return atual;
   }
 
   Future<void> sair() async {

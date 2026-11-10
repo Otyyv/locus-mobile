@@ -40,6 +40,20 @@ class _AuthFalso implements AuthRepository {
 
   @override
   Future<void> logout() async {}
+
+  @override
+  Future<Usuario> atualizarPerfil({
+    required int idUsuario,
+    required String nome,
+    required String telefone,
+  }) async => _maria;
+
+  @override
+  Future<void> alterarSenha({
+    required int idUsuario,
+    required String senhaAtual,
+    required String novaSenha,
+  }) async {}
 }
 
 /// Paciente não usa o repositório de serviços no login.
@@ -63,8 +77,7 @@ class _ServicosNaoUsados implements ServicoRepository {
       throw UnimplementedError();
 
   @override
-  Future<void> abrirHorario(int idServicoHorario) =>
-      throw UnimplementedError();
+  Future<void> abrirHorario(int idServicoHorario) => throw UnimplementedError();
 
   @override
   Future<void> fecharHorario(int idServicoHorario) =>
