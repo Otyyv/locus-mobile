@@ -55,7 +55,7 @@ class PrestadorShell extends StatelessWidget {
           NavigationDestination(
             icon: Icon(Icons.hourglass_empty),
             selectedIcon: Icon(Icons.hourglass_full),
-            label: 'Lista de espera',
+            label: 'Fila',
           ),
           NavigationDestination(
             icon: Icon(Icons.notifications_outlined),
