@@ -19,4 +19,8 @@ abstract class ListaEsperaRepository {
 
   /// Prestador oferece a vaga ao primeiro da fila (ele recebe um aviso).
   Future<void> oferecerVagaAoPrimeiro(int idInstituicaoServico);
+
+  /// Prestador tira um paciente da fila (ex.: desistiu pelo telefone ou não
+  /// respondeu à vaga). O status vira "desistiu" e o paciente recebe um aviso.
+  Future<void> removerDaFila(int idListaEspera);
 }

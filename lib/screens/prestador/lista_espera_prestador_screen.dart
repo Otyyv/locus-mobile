@@ -31,6 +31,7 @@ class ListaEsperaPrestadorScreen extends StatefulWidget {
 class _ListaEsperaPrestadorScreenState
     extends State<ListaEsperaPrestadorScreen> {
   bool _oferecendo = false;
+  int? _removendo; // id da entrada da fila sendo removida
 
   @override
   void initState() {
@@ -81,6 +82,47 @@ class _ListaEsperaPrestadorScreenState
       mensageiro.showSnackBar(SnackBar(content: Text(e.mensagem)));
     } finally {
       if (mounted) setState(() => _oferecendo = false);
+    }
+  }
+
+  Future<void> _removerDaFila(
+    ListaEsperaPrestadorProvider provider,
+    ItemListaEspera item,
+  ) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Tirar da fila?'),
+        content: Text(
+          '${item.paciente.nome} (${item.posicao}º da fila) sairá da lista de '
+          'espera e receberá um aviso no app. Quem está atrás sobe uma posição.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Voltar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.erro),
+            child: const Text('Tirar da fila'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+
+    setState(() => _removendo = item.id);
+    final mensageiro = ScaffoldMessenger.of(context);
+    try {
+      await provider.removerDaFila(item);
+      mensageiro.showSnackBar(
+        SnackBar(content: Text('${item.paciente.primeiroNome} saiu da fila.')),
+      );
+    } on RepositoryException catch (e) {
+      mensageiro.showSnackBar(SnackBar(content: Text(e.mensagem)));
+    } finally {
+      if (mounted) setState(() => _removendo = null);
     }
   }
 
@@ -146,7 +188,7 @@ class _ListaEsperaPrestadorScreenState
                     label: 'Oferecer vaga ao 1º da fila',
                     icone: Icons.campaign_outlined,
                     carregando: _oferecendo,
-                    onPressed: primeiro == null
+                    onPressed: primeiro == null || _removendo != null
                         ? null
                         : () => _oferecerVaga(provider, primeiro),
                   ),
@@ -167,7 +209,14 @@ class _ListaEsperaPrestadorScreenState
             for (final item in provider.fila)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: _ItemFila(item),
+                child: _ItemFila(
+                  item,
+                  removendo: _removendo == item.id,
+                  // Uma ação de cada vez: some o botão enquanto outra roda.
+                  onRemover: _oferecendo || _removendo != null
+                      ? null
+                      : () => _removerDaFila(provider, item),
+                ),
               ),
         ],
       ),
@@ -196,9 +245,15 @@ class _Numero extends StatelessWidget {
 }
 
 class _ItemFila extends StatelessWidget {
-  const _ItemFila(this.item);
+  const _ItemFila(this.item, {required this.removendo, this.onRemover});
 
   final ItemListaEspera item;
+
+  /// Mostra o "carregando" no lugar do botão de remover.
+  final bool removendo;
+
+  /// `null` deixa o botão desabilitado.
+  final VoidCallback? onRemover;
 
   @override
   Widget build(BuildContext context) {
@@ -248,6 +303,25 @@ class _ItemFila extends StatelessWidget {
               ],
             ),
           ),
+          if (removendo)
+            const SizedBox(
+              width: 48,
+              height: 48,
+              child: Center(
+                child: SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            )
+          else
+            IconButton(
+              tooltip: 'Tirar da fila',
+              icon: const Icon(Icons.person_remove_outlined),
+              color: AppColors.erro,
+              onPressed: onRemover,
+            ),
         ],
       ),
     );
