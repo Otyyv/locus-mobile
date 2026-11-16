@@ -125,4 +125,27 @@ class MockListaEsperaRepository implements ListaEsperaRepository {
       );
     }
   }
+
+  @override
+  Future<void> removerDaFila(int idListaEspera) async {
+    await _db.simularRede();
+    final entrada = _db.entradaFila(idListaEspera);
+    if (!entrada.status.isNaFila) {
+      throw const RepositoryException('Este paciente não está mais na fila.');
+    }
+
+    _db.atualizarEntradaFila(
+      entrada.copyWith(status: StatusListaEspera.desistiu),
+    );
+
+    final nomeServico = _db
+        .servico(_db.oferta(entrada.idInstituicaoServico).idServico)
+        .nome;
+    _db.criarAviso(
+      entrada.idUsuario,
+      TipoAviso.listaEspera,
+      'Você saiu da lista de espera de $nomeServico. Se ainda tiver '
+      'interesse, entre na fila de novo pelo app.',
+    );
+  }
 }

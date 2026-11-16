@@ -132,6 +132,56 @@ void main() {
         throwsA(isA<RepositoryException>()),
       );
     });
+
+    test(
+      'prestador tira paciente da fila: ele é avisado e os outros sobem',
+      () async {
+        final antes = await filas.listarDoServico(psicoIndividual);
+        final removido = antes[1];
+        final terceiro = antes[2].paciente.id;
+        final avisosAntes = db.avisos.length;
+
+        await filas.removerDaFila(removido.id);
+
+        expect(db.entradaFila(removido.id).status, StatusListaEspera.desistiu);
+        final depois = await filas.listarDoServico(psicoIndividual);
+        expect(depois, hasLength(2));
+        expect(depois[1].paciente.id, terceiro);
+        expect(depois[1].posicao, 2);
+
+        final novos = db.avisos.skip(avisosAntes);
+        expect(
+          novos.where(
+            (a) =>
+                a.idUsuario == removido.paciente.id &&
+                a.tipo == TipoAviso.listaEspera,
+          ),
+          hasLength(1),
+        );
+      },
+    );
+
+    test('tirar quem recebeu a vaga deixa oferecer ao próximo', () async {
+      await filas.oferecerVagaAoPrimeiro(psicoIndividual);
+      final comVaga = (await filas.listarDoServico(psicoIndividual)).first;
+
+      await filas.removerDaFila(comVaga.id);
+      await filas.oferecerVagaAoPrimeiro(psicoIndividual);
+
+      final fila = await filas.listarDoServico(psicoIndividual);
+      expect(fila.first.entrada.status, StatusListaEspera.vagaOfertada);
+      expect(fila.first.id, isNot(comVaga.id));
+    });
+
+    test('não tira da fila quem já saiu', () async {
+      final primeiro = (await filas.listarDoServico(psicoIndividual)).first;
+      await filas.removerDaFila(primeiro.id);
+
+      await expectLater(
+        filas.removerDaFila(primeiro.id),
+        throwsA(isA<RepositoryException>()),
+      );
+    });
   });
 
   group('ListaEsperaPrestadorProvider', () {
@@ -183,6 +233,17 @@ void main() {
       );
       expect(provider.fila.first.id, primeiro.id);
       expect(provider.proximoAReceberVaga?.posicao, 2);
+    });
+
+    test('tirar da fila atualiza a lista da tela', () async {
+      await provider.carregar();
+      final primeiro = provider.fila.first;
+
+      await provider.removerDaFila(primeiro);
+
+      expect(provider.fila, hasLength(2));
+      expect(provider.fila.any((i) => i.id == primeiro.id), isFalse);
+      expect(provider.fila.first.posicao, 1);
     });
 
     test('sem ninguém aguardando, não há próximo a receber vaga', () async {
