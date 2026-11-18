@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -131,13 +132,16 @@ class AgendamentoSucessoScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
           // Parte 2: abre o calendário do celular; a pessoa confirma lá.
-          LocusButton.secundario(
-            label: 'Adicionar ao calendário',
-            icone: Icons.event_available,
-            onPressed: () => _adicionarAoCalendario(context),
-          ),
+          // Na versão web não existe calendário do aparelho.
+          if (!kIsWeb) ...[
+            const SizedBox(height: AppSpacing.md),
+            LocusButton.secundario(
+              label: 'Adicionar ao calendário',
+              icone: Icons.event_available,
+              onPressed: () => _adicionarAoCalendario(context),
+            ),
+          ],
           const SizedBox(height: AppSpacing.xl),
           LocusButton(
             label: 'Ver meus agendamentos',
