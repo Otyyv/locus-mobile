@@ -114,6 +114,13 @@ create policy leitura on horario_disponivel  for select using (true);
 create policy leitura on servico_horario     for select using (true);
 create policy leitura on agendamento         for select using (true);
 
+-- Projetos novos do Supabase não liberam as tabelas para a API sozinhos.
+-- O app (chave pública) recebe só permissão de LEITURA.
+grant usage on schema public to anon, authenticated;
+grant select on instituicao, servico, instituicao_servico, profissional,
+                horario_disponivel, servico_horario, agendamento, vagas_ocupadas
+  to anon, authenticated;
+
 -- ---------------------------------------------------------------------
 -- Funções auxiliares
 -- ---------------------------------------------------------------------
