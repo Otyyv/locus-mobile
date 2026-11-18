@@ -1,4 +1,4 @@
-﻿# Locus — divisão do app entre 4 pessoas
+# Locus — divisão do app entre 4 pessoas
 
 Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divisão é por **funcionalidade**: cada pessoa fica dona de um pedaço que vai da tela até os dados. Assim cada uma consegue mexer no seu pedaço sem pisar no código das outras.
 
