@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'data/dados_exemplo.dart';
@@ -28,6 +29,8 @@ import 'repositories/mock/mock_servico_repository.dart';
 import 'repositories/servico_repository.dart';
 import 'repositories/sessao/armazenamento_sessao.dart';
 import 'repositories/sessao/biometria.dart';
+import 'repositories/supabase/supabase_agendamento_repository.dart';
+import 'repositories/supabase/supabase_servico_repository.dart';
 import 'widgets/monitor_inatividade.dart';
 
 /// Ponto de entrada do app.
@@ -47,6 +50,18 @@ Future<void> main() async {
   // ===================================================================
   final banco = criarDadosDeExemplo();
   final AuthRepository authRepository = MockAuthRepository(banco);
+
+  // Demonstração com banco real (Supabase): catálogo e agendamentos.
+  // Só liga quando o endereço é informado; sem ele, tudo segue no mock.
+  //   flutter run --dart-define-from-file=supabase.json
+  // (veja supabase/LEIA-ME.md)
+  const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  const supabaseChave = String.fromEnvironment('SUPABASE_KEY');
+  const usarSupabase = supabaseUrl != '' && supabaseChave != '';
+  if (usarSupabase) {
+    await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseChave);
+  }
+
   // Parte 2: cópia local do catálogo para funcionar sem internet.
   // Para demonstrar o modo offline:
   //   flutter run --dart-define=SIMULAR_OFFLINE=true
@@ -54,6 +69,8 @@ Future<void> main() async {
   final ServicoRepository servicoRepository = CacheServicoRepository(
     simularOffline
         ? const SemConexaoServicoRepository()
+        : usarSupabase
+        ? SupabaseServicoRepository(Supabase.instance.client, banco)
         : MockServicoRepository(banco),
     ArmazenamentoPreferencias(),
   );
@@ -62,6 +79,8 @@ Future<void> main() async {
       CacheAgendamentoRepository(
         simularOffline
             ? const SemConexaoAgendamentoRepository()
+            : usarSupabase
+            ? SupabaseAgendamentoRepository(Supabase.instance.client, banco)
             : MockAgendamentoRepository(banco),
         ArmazenamentoLocalSeguro(),
       );

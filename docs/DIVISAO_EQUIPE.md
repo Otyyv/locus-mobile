@@ -167,6 +167,7 @@ Cada um tem **um dono**. Quem precisar mudar algo nele combina com o dono antes,
 | `image_picker` | 1.2.4 | Tirar foto ou escolher da galeria o encaminhamento | 2 |
 | `flutter_local_notifications` | 21.0.0 (fixa) | Lembretes de consulta no celular. A 23 exigiria Android SDK 37; o projeto usa o 36 | 3 |
 | `timezone` | 0.11.2 | Agendar os lembretes no fuso de Recife | 3 |
+| `supabase_flutter` | 2.18.3 | Banco real da apresentação no app (catálogo e agendamentos), ver `supabase/LEIA-ME.md` | demonstração |
 
 ## Opções para demonstração
 
