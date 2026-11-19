@@ -16,7 +16,7 @@ A história completa do projeto (etapas, decisões, Figma, apresentações) est�
 
 ## Arquitetura
 
-- **Dados mock em memória** (`lib/data/mock_database.dart`, gerados a partir de "agora"). Cada repositório tem uma interface em `lib/repositories/` e a implementação mock em `lib/repositories/mock/`, pronta para trocar por uma API REST em Spring Boot (backend do time). Os modelos já têm `fromJson`/`toJson`.
+- **Dados mock em memória** (`lib/data/mock_database.dart`, gerados a partir de "agora"). Cada repositório tem uma interface em `lib/repositories/` e a implementação mock em `lib/repositories/mock/`. Há também a implementação com banco real em `lib/repositories/supabase/` (veja `supabase/LEIA-ME.md`). Não haverá integração com a API Spring Boot do time de web. Os modelos já têm `fromJson`/`toJson`.
 - **Estado:** `ChangeNotifier` com provider, em `lib/providers/`.
 - **Navegação:** go_router com `StatefulShellRoute.indexedStack` (abas) e proteção por login/perfil, em `lib/routes/`.
 - **Regras de negócio** ficam todas em `lib/utils/regras_negocio.dart`.
@@ -68,5 +68,4 @@ O app está dividido em 4 partes, cada uma com um dono: base, catálogo e agenda
 
 ## Pendências conhecidas
 
-- Integrar com a API Spring Boot quando ela existir.
 - Tela de lista de espera do prestador ficou fora do protótipo do Figma.

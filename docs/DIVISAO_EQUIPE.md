@@ -50,7 +50,6 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 - ✅ Editar perfil: nome, telefone e troca de senha (PR #8).
 
 **Próximas tarefas:**
-- Criar a base da integração com a API Spring Boot **por HTTPS**, em `lib/repositories/http/`: cliente HTTPS, endereço da API e token de login (JWT), guardado no mesmo armazenamento criptografado da sessão. Fazer o `HttpAuthRepository`.
 - Manter o design system atualizado com o Figma.
 
 ---

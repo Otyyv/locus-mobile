@@ -17,7 +17,7 @@ import '../repositories/repository_exception.dart';
 
 /// "Banco de dados" em memória usado pelos repositórios MOCK.
 ///
-/// Simula o que o backend Spring fará: guarda as tabelas em listas e
+/// Simula um banco de dados: guarda as tabelas em listas e
 /// oferece buscas e "joins". Tudo some quando o app é fechado.
 /// Os dados iniciais vêm de `dados_exemplo.dart`.
 class MockDatabase {

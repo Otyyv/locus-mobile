@@ -60,7 +60,7 @@ Escopo do MVP: **uma instituição (UNIT-PE)**, sem mapa e sem geolocalização.
 | [google_fonts](https://pub.dev/packages/google_fonts) | Fontes Sora e Inter do design system |
 | [intl](https://pub.dev/packages/intl) | Datas e valores em português |
 
-Nesta fase o app usa **dados de exemplo (mock)**, sem backend. O backend do time será em **Java com Spring Boot** (API REST + Swagger).
+O app usa **dados de exemplo (mock)** e, opcionalmente, um **banco real no Supabase** (veja [Banco de dados](#banco-de-dados-supabase)).
 
 ---
 
@@ -178,11 +178,11 @@ test/                      # testes automáticos
 Tela (screens)  ──usa──▶  Provider (estado)  ──usa──▶  Repositório (interface)
                                                             │
                                          ┌──────────────────┴──────────────────┐
-                                  Mock*Repository                     Http*Repository
-                               (hoje: dados de exemplo)          (futuro: API Spring Boot)
+                                  Mock*Repository                 Supabase*Repository
+                               (dados de exemplo)            (banco real, opcional)
 ```
 
-As telas **só conhecem as interfaces**. Por isso, trocar o mock pela API não exige mudar nenhuma tela.
+As telas **só conhecem as interfaces**. Por isso, trocar o mock pelo Supabase não exige mudar nenhuma tela.
 
 ---
 
@@ -203,54 +203,14 @@ Os prazos ficam em constantes em `lib/utils/regras_negocio.dart`. Para mudar a r
 
 ---
 
-## Como conectar à API Spring Boot
+## Banco de dados (Supabase)
 
-Quando a API estiver pronta:
+O app pode ler e gravar num banco real no **Supabase**: serviços, profissionais, horários e agendamentos. As regras de negócio também ficam no banco, em funções. Login, lista de espera e avisos continuam com os dados de exemplo do app.
 
-**1.** Adicione o pacote [`http`](https://pub.dev/packages/http):
+- **Sem o arquivo `supabase.json`:** o app roda só com os dados de exemplo (mock).
+- **Com o arquivo:** `flutter run --dart-define-from-file=supabase.json`.
 
-```bash
-flutter pub add http
-```
-
-**2.** Crie a pasta `lib/repositories/http/` com uma classe para cada interface. Exemplo:
-
-```dart
-// lib/repositories/http/http_servico_repository.dart
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-
-class HttpServicoRepository implements ServicoRepository {
-  HttpServicoRepository(this.baseUrl);
-  final String baseUrl; // ex.: 'http://192.168.0.10:8080/api'
-
-  @override
-  Future<Instituicao> buscarInstituicao() async {
-    final resposta = await http.get(Uri.parse('$baseUrl/instituicoes/1'));
-    if (resposta.statusCode != 200) {
-      throw const RepositoryException('Não foi possível carregar a instituição.');
-    }
-    return Instituicao.fromJson(jsonDecode(resposta.body));
-  }
-
-  // ... demais métodos da interface ServicoRepository
-}
-```
-
-Os modelos já têm `fromJson`/`toJson`, com os nomes de campo do banco (`id_servico`, `tipo_custo`...).
-
-**3.** Em `lib/main.dart`, troque as implementações:
-
-```dart
-// final ServicoRepository servicoRepository = MockServicoRepository(banco);
-final ServicoRepository servicoRepository = HttpServicoRepository(urlDaApi);
-```
-
-As telas e os providers **não mudam**.
-
-> As regras de negócio que hoje estão nos repositórios mock (vagas, prazos, lista de espera) devem ser implementadas **no backend**. O mock serve de referência do comportamento esperado.
->
-> 📱 No celular, `localhost` é o próprio celular. Use o **IP do computador** na rede Wi-Fi (ex.: `http://192.168.0.10:8080`). Para usar HTTP sem "s", o Android exige `android:usesCleartextTraffic="true"` no `AndroidManifest.xml` (apenas em desenvolvimento).
+O passo a passo completo (criar o banco, configurar a chave e resetar os dados antes de apresentar) está em [`supabase/LEIA-ME.md`](supabase/LEIA-ME.md).
 
 ### Propostas para o banco de dados
 
