@@ -1,8 +1,8 @@
 // =====================================================================
 //  DADOS DE EXEMPLO (FICTÍCIOS)
 //
-//  Tudo aqui é inventado, apenas para demonstrar o app enquanto a API
-//  Spring não fica pronta. Nomes, telefones, e-mails e registros
+//  Tudo aqui é inventado, apenas para demonstrar o app. Também é a base
+//  do seed do Supabase. Nomes, telefones, e-mails e registros
 //  profissionais NÃO são reais.
 //
 //  As datas são geradas em relação ao dia de HOJE, para que sempre

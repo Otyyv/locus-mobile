@@ -2,8 +2,8 @@ import '../models/enums.dart';
 
 /// Regras de negócio com prazos, centralizadas para ficarem fáceis de
 /// alterar. São usadas pelas telas (mostrar/esconder botões) e pelos
-/// repositórios mock (validar a ação). Quando a API Spring existir,
-/// ela deve aplicar as mesmas regras no servidor.
+/// repositórios mock (validar a ação). As funções do Supabase
+/// (supabase/schema.sql) aplicam as mesmas regras no banco.
 class RegrasNegocio {
   RegrasNegocio._();
 

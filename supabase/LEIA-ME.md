@@ -1,6 +1,6 @@
 # Locus com banco real (Supabase)
 
-Montagem para a **apresentação**: o app Android passa a ler e gravar num banco de verdade. O backend oficial continua com o time de web (Spring Boot).
+O app Android lê e grava num banco de verdade, no Supabase. É o banco do projeto: não haverá integração com a API Spring Boot do time de web.
 
 ## O que vai para o Supabase
 

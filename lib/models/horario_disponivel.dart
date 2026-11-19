@@ -36,7 +36,7 @@ class HorarioDisponivel {
       HorarioDisponivel(
         id: json['id_horario'] as int,
         data: DateTime.parse(json['data'] as String), // "2026-10-12"
-        // A API Spring pode mandar "14:00:00"; guardamos só "14:00".
+        // O banco manda "14:00:00"; guardamos só "14:00".
         horaInicio: (json['hora_inicio'] as String).substring(0, 5),
         horaFim: (json['hora_fim'] as String).substring(0, 5),
       );

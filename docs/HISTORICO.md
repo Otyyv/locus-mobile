@@ -13,7 +13,7 @@ Repositório: https://github.com/Otyyv/locus-mobile
   - **paciente:** comunidade externa, aluno ou funcionário;
   - **prestador:** estudante ou docente que atende.
 - **Restrições definidas no começo:**
-  - Dados de exemplo (mock) atrás de interfaces de repositório, prontos para trocar por uma API Spring Boot (backend do time).
+  - Dados de exemplo (mock) atrás de interfaces de repositório, prontos para trocar por outra fonte de dados (hoje, o Supabase).
   - Modelos com `fromJson`/`toJson`, usando os nomes de campo do banco do time.
   - Só os pacotes necessários, cada um aprovado antes de instalar: `provider`, `go_router`, `google_fonts` e `intl`.
   - Campos que ainda não existem no banco marcados com `// proposta: ainda não está no banco`.
@@ -123,7 +123,7 @@ O app foi dividido em 4 partes, cada uma com um dono. Os detalhes estão em `doc
 
 ## 8. Pendências
 
-- **Integração com a API Spring Boot:** criar os `Http*Repository` em `lib/repositories/http/` e trocar em `lib/main.dart`. O README explica o passo a passo.
+- **Sem integração com a API Spring Boot:** a equipe decidiu não integrar o app com o backend do time de web. O banco real é o Supabase (`supabase/LEIA-ME.md`).
 - **Notificações push reais:** hoje os avisos só aparecem dentro do app. Precisa de um pacote novo, aprovado pela equipe.
 - **Recursos das "próximas versões":** check-in por QR, digital, calendário etc.
 - **Protótipo:** falta o print da lista de espera do prestador, no Figma e no Pitch.

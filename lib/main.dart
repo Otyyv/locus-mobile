@@ -43,9 +43,9 @@ Future<void> main() async {
 
   // ===================================================================
   // ÚNICO LUGAR QUE DECIDE DE ONDE VÊM OS DADOS.
-  // Hoje: implementações MOCK (dados de exemplo em memória).
-  // Quando a API Spring estiver pronta, crie as classes Http*Repository
-  // em lib/repositories/http/ e troque-as aqui. As telas não mudam,
+  // Padrão: implementações MOCK (dados de exemplo em memória).
+  // Com supabase.json, catálogo e agendamentos vêm do Supabase
+  // (lib/repositories/supabase/). As telas não mudam,
   // porque dependem só das interfaces (AuthRepository, ...).
   // ===================================================================
   final banco = criarDadosDeExemplo();
