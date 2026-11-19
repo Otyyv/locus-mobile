@@ -65,4 +65,11 @@ class ListaEsperaPrestadorProvider extends ChangeNotifier {
     await _listaEsperaRepository.oferecerVagaAoPrimeiro(_idOferta);
     await carregar();
   }
+
+  /// Tira o paciente da fila (ele recebe um aviso). Lança
+  /// RepositoryException se ele já não estiver mais na fila.
+  Future<void> removerDaFila(ItemListaEspera item) async {
+    await _listaEsperaRepository.removerDaFila(item.id);
+    await carregar();
+  }
 }
