@@ -49,7 +49,8 @@ class AgendaPrestadorProvider extends ChangeNotifier {
       if (diaPedido != _dia) return;
       _atendimentos = lista;
     } on RepositoryException catch (e) {
-      _erro = e.mensagem;
+      // Erro de um dia que o usuário já trocou também é ignorado.
+      if (diaPedido == _dia) _erro = e.mensagem;
     } finally {
       // Só encerra o "carregando" se esta ainda for a busca do dia atual.
       if (diaPedido == _dia) {
