@@ -60,6 +60,8 @@ class _HorariosPrestadorScreenState extends State<HorariosPrestadorScreen> {
       final lista = await context.read<ServicoRepository>().listarHorarios(
         _idOferta,
       );
+      // O prestador pode ter saído da tela enquanto carregava.
+      if (!mounted) return;
       setState(() {
         _horarios = lista;
         if (escolherPrimeiroDia) {
@@ -70,6 +72,7 @@ class _HorariosPrestadorScreenState extends State<HorariosPrestadorScreen> {
         }
       });
     } on RepositoryException catch (e) {
+      if (!mounted) return;
       setState(() => _erro = e.mensagem);
     } finally {
       if (mounted) setState(() => _carregando = false);
