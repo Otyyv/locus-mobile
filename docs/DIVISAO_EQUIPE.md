@@ -78,7 +78,7 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 - ✅ Enviar a foto do encaminhamento pela câmera ou galeria antes da consulta (PR #9).
 
 **Próximas tarefas:**
-- `HttpServicoRepository` e `HttpDocumentoRepository`, ligados à API por HTTPS.
+- A definir pela dona da parte. (A integração com a API Spring Boot saiu dos planos; o catálogo já tem o `SupabaseServicoRepository`.)
 
 ---
 
@@ -109,7 +109,6 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 - ✅ Lembretes de consulta por notificação no celular: quando a confirmação abre (48h antes) e na véspera (24h antes) (PR #14).
 
 **Próximas tarefas:**
-- `HttpAgendamentoRepository` e `HttpAvisoRepository`, ligados à API por HTTPS, incluindo o envio da fila offline ao servidor.
 - **Notificações enviadas pelo servidor** (push), como a vaga liberada com "Aceitar/Recusar". Precisam da API e de um serviço de push, então a equipe tem que aprovar.
 - Manter os testes passando e criar testes para cada regra nova.
 
@@ -125,16 +124,17 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 - `lib/repositories/lista_espera_repository.dart` e `lib/repositories/mock/mock_lista_espera_repository.dart`
 - `lib/models/lista_espera.dart` e `lib/models/visoes/item_lista_espera.dart`
 - `lib/data/mock_database.dart` e `lib/data/dados_exemplo.dart`: o "banco" em memória e os dados de exemplo.
-- **Testes:** `test/lista_espera_prestador_test.dart` (fila do serviço, oferta de vaga e `ListaEsperaPrestadorProvider`).
+- **Testes:** `test/lista_espera_prestador_test.dart` (fila do serviço, oferta de vaga, `ListaEsperaPrestadorProvider` e espelho dos horários) e `test/telas_prestador_test.dart` (testes de tela).
 
 **Feito:**
 - ✅ Testes da lista de espera do prestador.
 - ✅ Tirar paciente da fila: o prestador remove quem desistiu ou não respondeu, e o paciente recebe um aviso.
 - ✅ Com o Supabase ligado, abrir e fechar horário também é copiado para o mock (`espelharStatusHorario`), para a lista de espera enxergar os horários livres certos.
+- ✅ Atendimento e Horários não tentam se atualizar depois de fechados (`mounted`), e os primeiros testes de tela do projeto.
 
 **Próximas tarefas:**
-- `HttpListaEsperaRepository`, ligado à API por HTTPS.
-- **Check-in por QR Code**: o paciente mostra o QR e o prestador lê, ou o contrário. A presença é registrada sozinha. Precisa de um pacote novo, então a equipe tem que aprovar.
+- **Lista de espera no Supabase** (`SupabaseListaEsperaRepository`): tabela `lista_espera` e funções no `supabase/schema.sql`. Hoje a fila fica no mock, copiada pelo espelho. Precisa combinar com o grupo.
+- **Check-in por QR Code**: o paciente mostra o QR e o prestador lê, ou o contrário. A presença é registrada sozinha. Precisa de um pacote novo, então a equipe tem que aprovar. **Proposta para aprovar:** `docs/propostas/checkin-qrcode.md`.
 - Manter os dados de exemplo coerentes com o banco do time. Os campos que ainda não existem levam `// proposta: ainda não está no banco`.
 
 ---
@@ -146,7 +146,7 @@ Cada um tem **um dono**. Quem precisar mudar algo nele combina com o dono antes,
 | Arquivo | Dono | Quando os outros precisam mexer |
 |---|---|---|
 | `lib/routes/app_router.dart` e `rotas.dart` | Parte 1 | Toda tela nova precisa de rota. |
-| `lib/main.dart` | Parte 1 | Na hora de ligar um repositório novo ou trocar um mock pelo repositório HTTPS. |
+| `lib/main.dart` | Parte 1 | Na hora de ligar um repositório novo ou trocar um mock pelo repositório do Supabase. |
 | `lib/widgets/` compartilhados | Parte 1 | Para criar uma variação de botão, card etc. |
 | `android/app/src/main/AndroidManifest.xml` e `android/app/build.gradle.kts` | Parte 1 | Para declarar uma permissão, uma intenção ou um ajuste de compilação que um pacote exija (ex.: calendário, notificações). |
 | `pubspec.yaml` e `pubspec.lock` | Todos | Só depois que o grupo aprovar o pacote. Em conflito, mantenha as duas dependências e rode `flutter pub get`. |
@@ -180,9 +180,9 @@ Cada um tem **um dono**. Quem precisar mudar algo nele combina com o dono antes,
 ## Como trabalhar sem atrapalhar os outros
 
 1. **Usem Git e GitHub.** Cada pessoa trabalha numa *branch* com o nome da sua parte, por exemplo `parte2-calendario`, e junta na `main` por *pull request*. Para trazer o que entrou na `main`, use `git pull --no-rebase origin main`.
-2. Antes de juntar, rodem `flutter analyze` e `flutter test`. Os dois têm que passar. Hoje estão: **0 problemas e 113 testes passando**.
-3. As telas **nunca** usam o mock direto. Elas usam a interface do repositório. É isso que permite trocar mock por API sem mexer em tela.
+2. Antes de juntar, rodem `flutter analyze` e `flutter test`. Os dois têm que passar. Hoje estão: **0 problemas e 118 testes passando**.
+3. As telas **nunca** usam o mock direto. Elas usam a interface do repositório. É isso que permite trocar o mock pelo Supabase sem mexer em tela.
 4. Use as cores e os estilos de `lib/theme/`. Nada de cor solta no código.
 5. Antes de instalar qualquer pacote, avise o grupo: diga o que é e para que serve. Depois de aprovado, acrescente na tabela de pacotes acima.
-6. A comunicação com a API é **sempre por HTTPS**. Nunca deixe senha, token ou endereço com `http://` no código.
+6. A comunicação com o Supabase é **sempre por HTTPS**. Nunca deixe senha, chave ou endereço do banco no código: eles ficam no `supabase.json`, que não vai para o GitHub.
 7. O `CLAUDE.md` na raiz explica o projeto para o Claude de cada um. Quando mudar algo importante, atualize esse arquivo.
