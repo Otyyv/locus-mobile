@@ -122,6 +122,19 @@ class MockDatabase {
   void atualizarAviso(Aviso novo) =>
       _substituir(avisos, (x) => x.id == novo.id, novo);
 
+  /// Copia para cá o novo status de um horário que mudou no Supabase.
+  /// A lista de espera continua aqui no mock e confere os horários livres
+  /// por esta lista. Se o horário não existir aqui, não faz nada.
+  void espelharStatusHorario(
+    int idServicoHorario,
+    StatusServicoHorario status,
+  ) {
+    final i = servicoHorarios.indexWhere((x) => x.id == idServicoHorario);
+    if (i >= 0) {
+      servicoHorarios[i] = servicoHorarios[i].copyWith(status: status);
+    }
+  }
+
   // ---------------------------------------------------------------------
   // Consultas usadas pelas regras de negócio
   // ---------------------------------------------------------------------

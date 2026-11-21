@@ -267,4 +267,56 @@ void main() {
       expect(provider.servico, isNull);
     });
   });
+
+  // Com o Supabase ligado, abrir e fechar horário acontece no banco real e
+  // é copiado para o mock pelo `espelharStatusHorario`. A lista de espera
+  // (que continua no mock) precisa enxergar essa mudança.
+  group('Espelho dos horários (Supabase)', () {
+    /// Ids dos horários livres do serviço, segundo o mock.
+    Future<List<int>> idsLivres(int idOferta) async => [
+      for (final h in await servicos.listarHorarios(idOferta))
+        if (h.livre) h.id,
+    ];
+
+    test('copia o novo status do horário para o mock', () async {
+      final id = (await idsLivres(psicoIndividual)).first;
+
+      db.espelharStatusHorario(id, StatusServicoHorario.cancelado);
+      expect(db.servicoHorario(id).status, StatusServicoHorario.cancelado);
+
+      db.espelharStatusHorario(id, StatusServicoHorario.disponivel);
+      expect(db.servicoHorario(id).status, StatusServicoHorario.disponivel);
+    });
+
+    test('horário que não existe no mock é ignorado, sem erro', () {
+      expect(
+        () => db.espelharStatusHorario(-1, StatusServicoHorario.cancelado),
+        returnsNormally,
+      );
+    });
+
+    test('fechado no banco real: a fila não oferece vaga', () async {
+      for (final id in await idsLivres(psicoIndividual)) {
+        db.espelharStatusHorario(id, StatusServicoHorario.cancelado);
+      }
+
+      await expectLater(
+        filas.oferecerVagaAoPrimeiro(psicoIndividual),
+        throwsA(isA<RepositoryException>()),
+      );
+    });
+
+    test('reaberto no banco real: a fila volta a oferecer vaga', () async {
+      final livres = await idsLivres(psicoIndividual);
+      for (final id in livres) {
+        db.espelharStatusHorario(id, StatusServicoHorario.cancelado);
+      }
+
+      db.espelharStatusHorario(livres.first, StatusServicoHorario.disponivel);
+      await filas.oferecerVagaAoPrimeiro(psicoIndividual);
+
+      final fila = await filas.listarDoServico(psicoIndividual);
+      expect(fila.first.entrada.status, StatusListaEspera.vagaOfertada);
+    });
+  });
 }
