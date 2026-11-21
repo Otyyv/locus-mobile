@@ -5,6 +5,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:locus_mobile/data/dados_exemplo.dart';
 import 'package:locus_mobile/data/mock_database.dart';
+import 'package:locus_mobile/models/enums.dart';
+import 'package:locus_mobile/models/visoes/agendamento_detalhado.dart';
 import 'package:locus_mobile/providers/agenda_prestador_provider.dart';
 import 'package:locus_mobile/providers/lista_espera_prestador_provider.dart';
 import 'package:locus_mobile/providers/sessao_provider.dart';
@@ -88,6 +90,40 @@ void main() {
     await tester.pump(MockDatabase.atraso * 2);
   }
 
+  /// Sessão com a Carla (prestadora da Psicoterapia individual) logada.
+  Future<SessaoProvider> sessaoDaCarla(WidgetTester tester) async {
+    final sessao = SessaoProvider(
+      authRepository: MockAuthRepository(db),
+      servicoRepository: servicos,
+      armazenamento: ArmazenamentoSessaoEmMemoria(),
+    );
+    // runAsync: o login roda com o relógio de verdade (fora do relógio
+    // de mentirinha do teste de tela), senão ele esperaria para sempre.
+    await tester.runAsync(
+      () => sessao.entrar(email: 'carla@exemplo.com', senha: '123456'),
+    );
+    expect(sessao.servicoDoPrestador?.id, psicoIndividual);
+    return sessao;
+  }
+
+  /// Um atendimento ativo da Carla que já começou (pode marcar
+  /// realizado ou falta) ou que ainda vai acontecer.
+  AgendamentoDetalhado atendimentoDaCarla({required bool jaComecou}) {
+    final agora = DateTime.now();
+    return db.agendamentos
+        .map(db.montarAgendamento)
+        .firstWhere(
+          (a) =>
+              a.oferta.id == psicoIndividual &&
+              a.status.isAtivo &&
+              a.inicio.isBefore(agora) == jaComecou,
+        );
+  }
+
+  /// Espera a mensagem de baixo (SnackBar) sumir antes de o teste terminar.
+  Future<void> esperarMensagemSumir(WidgetTester tester) =>
+      tester.pump(const Duration(seconds: 5));
+
   group('AtendimentoDetalheScreen', () {
     testWidgets('mostra o paciente depois de carregar', (tester) async {
       tamanhoDeCelular(tester);
@@ -117,29 +153,123 @@ void main() {
       // lançaria "setState() called after dispose()" e o teste falharia.
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('marcar falta pede confirmação e registra a falta', (
+      tester,
+    ) async {
+      tamanhoDeCelular(tester);
+      final alvo = atendimentoDaCarla(jaComecou: true);
+      await abrir(tester, AtendimentoDetalheScreen(idAgendamento: alvo.id));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('MARCAR FALTA'));
+      await tester.pumpAndSettle();
+      expect(find.text('Registrar falta?'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(TextButton, 'Registrar falta'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Falta registrada.'), findsOneWidget);
+      expect(find.text('FALTA'), findsOneWidget); // etiqueta de status
+      expect(find.text('MARCAR FALTA'), findsNothing); // botões somem
+      expect(db.agendamento(alvo.id).status, StatusAgendamento.falta);
+      await esperarMensagemSumir(tester);
+    });
+
+    testWidgets('"Voltar" na pergunta de falta não registra nada', (
+      tester,
+    ) async {
+      tamanhoDeCelular(tester);
+      final alvo = atendimentoDaCarla(jaComecou: true);
+      await abrir(tester, AtendimentoDetalheScreen(idAgendamento: alvo.id));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('MARCAR FALTA'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Voltar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('MARCAR FALTA'), findsOneWidget);
+      expect(db.agendamento(alvo.id).status, alvo.status);
+    });
+
+    testWidgets('marcar como realizado registra na hora', (tester) async {
+      tamanhoDeCelular(tester);
+      final alvo = atendimentoDaCarla(jaComecou: true);
+      await abrir(tester, AtendimentoDetalheScreen(idAgendamento: alvo.id));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('MARCAR COMO REALIZADO'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Atendimento realizado.'), findsOneWidget);
+      expect(find.text('REALIZADO'), findsOneWidget);
+      expect(db.agendamento(alvo.id).status, StatusAgendamento.realizado);
+      await esperarMensagemSumir(tester);
+    });
+
+    testWidgets('atendimento que ainda não começou não tem os botões', (
+      tester,
+    ) async {
+      tamanhoDeCelular(tester);
+      final alvo = atendimentoDaCarla(jaComecou: false);
+      await abrir(tester, AtendimentoDetalheScreen(idAgendamento: alvo.id));
+      await tester.pumpAndSettle();
+
+      expect(find.text('MARCAR FALTA'), findsNothing);
+      expect(find.text('MARCAR COMO REALIZADO'), findsNothing);
+      expect(
+        find.textContaining('Você poderá registrar presença ou falta'),
+        findsOneWidget,
+      );
+    });
   });
 
   group('HorariosPrestadorScreen', () {
     testWidgets('sair antes de terminar de carregar não dá erro', (
       tester,
     ) async {
-      final sessao = SessaoProvider(
-        authRepository: MockAuthRepository(db),
-        servicoRepository: servicos,
-        armazenamento: ArmazenamentoSessaoEmMemoria(),
-      );
-      // runAsync: o login roda com o relógio de verdade (fora do relógio
-      // de mentirinha do teste de tela), senão ele esperaria para sempre.
-      await tester.runAsync(
-        () => sessao.entrar(email: 'carla@exemplo.com', senha: '123456'),
-      );
-      expect(sessao.servicoDoPrestador?.id, psicoIndividual);
+      final sessao = await sessaoDaCarla(tester);
       MockDatabase.atraso = const Duration(milliseconds: 600);
 
       await abrir(tester, const HorariosPrestadorScreen(), sessao: sessao);
       await sairAntesDeCarregar(tester);
 
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('fechar e reabrir um horário livre pelo interruptor', (
+      tester,
+    ) async {
+      tamanhoDeCelular(tester);
+      final sessao = await sessaoDaCarla(tester);
+      await abrir(tester, const HorariosPrestadorScreen(), sessao: sessao);
+      await tester.pumpAndSettle();
+
+      // O primeiro interruptor ligado e que pode ser mexido = horário livre.
+      final interruptores = tester
+          .widgetList<Switch>(find.byType(Switch))
+          .toList();
+      final i = interruptores.indexWhere((s) => s.value && s.onChanged != null);
+      expect(i, isNot(-1), reason: 'o dia aberto deveria ter horário livre');
+      final livresAntes = find.text('LIVRE').evaluate().length;
+      final fechadosAntes = find.text('FECHADO').evaluate().length;
+
+      // Fecha.
+      await tester.tap(find.byType(Switch).at(i));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('horário fechado'), findsOneWidget);
+      expect(find.text('LIVRE'), findsNWidgets(livresAntes - 1));
+      expect(find.text('FECHADO'), findsNWidgets(fechadosAntes + 1));
+      await esperarMensagemSumir(tester);
+
+      // Reabre.
+      await tester.tap(find.byType(Switch).at(i));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('horário aberto'), findsOneWidget);
+      expect(find.text('LIVRE'), findsNWidgets(livresAntes));
+      expect(find.text('FECHADO'), findsNWidgets(fechadosAntes));
+      await esperarMensagemSumir(tester);
     });
   });
 
@@ -171,8 +301,7 @@ void main() {
         findsOneWidget,
       );
 
-      // Deixa a mensagem de baixo (SnackBar) sumir antes de terminar.
-      await tester.pump(const Duration(seconds: 5));
+      await esperarMensagemSumir(tester);
     });
 
     testWidgets('"Voltar" na pergunta não tira ninguém', (tester) async {
