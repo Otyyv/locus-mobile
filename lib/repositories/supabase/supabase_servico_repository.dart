@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../data/mock_database.dart';
+import '../../models/enums.dart';
 import '../../models/horario_disponivel.dart';
 import '../../models/instituicao.dart';
 import '../../models/instituicao_servico.dart';
@@ -16,7 +17,9 @@ import 'supabase_erros.dart';
 /// Catálogo lido do Supabase (tabelas criadas pelo supabase/schema.sql).
 ///
 /// Demonstração: a lista de espera continua no mock do app, então o
-/// tamanho da fila vem do [espelho] (o banco em memória).
+/// tamanho da fila vem do [espelho] (o banco em memória). Abrir e fechar
+/// horário também é copiado para o espelho, porque a lista de espera
+/// confere por ele se há horário livre antes de oferecer a vaga.
 class SupabaseServicoRepository implements ServicoRepository {
   SupabaseServicoRepository(this._cliente, this._espelho);
 
@@ -85,11 +88,13 @@ class SupabaseServicoRepository implements ServicoRepository {
   @override
   Future<void> abrirHorario(int idServicoHorario) => chamarSupabase(() async {
     await _cliente.rpc('abrir_horario', params: {'p_id_servico_horario': idServicoHorario});
+    _espelho.espelharStatusHorario(idServicoHorario, StatusServicoHorario.disponivel);
   });
 
   @override
   Future<void> fecharHorario(int idServicoHorario) => chamarSupabase(() async {
     await _cliente.rpc('fechar_horario', params: {'p_id_servico_horario': idServicoHorario});
+    _espelho.espelharStatusHorario(idServicoHorario, StatusServicoHorario.cancelado);
   });
 
   // ---------------------------------------------------------------------
