@@ -48,8 +48,11 @@ class _AtendimentoDetalheScreenState extends State<AtendimentoDetalheScreen> {
       final a = await context.read<AgendamentoRepository>().buscar(
         widget.idAgendamento,
       );
+      // O prestador pode ter saído da tela enquanto carregava.
+      if (!mounted) return;
       setState(() => _atendimento = a);
     } on RepositoryException catch (e) {
+      if (!mounted) return;
       setState(() => _erro = e.mensagem);
     } finally {
       if (mounted) setState(() => _carregando = false);
