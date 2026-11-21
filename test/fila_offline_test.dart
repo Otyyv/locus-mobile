@@ -2,8 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:locus_mobile/data/dados_exemplo.dart';
+import 'package:locus_mobile/data/mock_database.dart';
 import 'package:locus_mobile/models/agendamento.dart';
 import 'package:locus_mobile/models/enums.dart';
+import 'package:locus_mobile/models/horario_disponivel.dart';
+import 'package:locus_mobile/models/servico_horario.dart';
 import 'package:locus_mobile/models/visoes/agendamento_detalhado.dart';
 import 'package:locus_mobile/providers/agendamentos_paciente_provider.dart';
 import 'package:locus_mobile/repositories/agendamento_repository.dart';
@@ -72,13 +75,14 @@ void main() {
     Intl.defaultLocale = 'pt_BR';
   });
 
+  late MockDatabase banco;
   late MockAgendamentoRepository mock;
   late int idMaria;
   late _OrigemAlternavel origem;
   late CacheAgendamentoRepository repositorio;
 
   setUp(() {
-    final banco = criarDadosDeExemplo();
+    banco = criarDadosDeExemplo();
     idMaria = banco.usuarios
         .firstWhere((u) => u.email == 'maria@exemplo.com')
         .id;
@@ -90,6 +94,49 @@ void main() {
   /// Carrega com conexão (salva a cópia) e devolve a lista.
   Future<List<AgendamentoDetalhado>> carregarOnline() =>
       repositorio.listarDoPaciente(idMaria);
+
+  /// Muda o próximo atendimento da Maria para daqui a 3 horas, dentro da
+  /// janela de confirmação (48h), e devolve o id dele.
+  ///
+  /// Sem isso o teste dependeria do dia da semana: de sexta à noite até
+  /// domingo, o próximo horário cai na segunda, a mais de 48h.
+  int proximoAtendimentoDaquiA3Horas() {
+    final agora = DateTime.now();
+    final proximo = banco.agendamentos
+        .where(
+          (a) =>
+              a.idUsuario == idMaria && a.status == StatusAgendamento.agendado,
+        )
+        .map(banco.montarAgendamento)
+        .where((d) => d.inicio.isAfter(agora))
+        .reduce((a, b) => a.inicio.isBefore(b.inicio) ? a : b);
+
+    // Horário novo só para este atendimento (os outros serviços que
+    // usam o horário antigo não mudam).
+    final inicio = agora.add(const Duration(hours: 3));
+    String hora(DateTime d) =>
+        '${d.hour.toString().padLeft(2, '0')}:'
+        '${d.minute.toString().padLeft(2, '0')}';
+    final novoHorario = HorarioDisponivel(
+      id: banco.novoId(),
+      data: DateTime(inicio.year, inicio.month, inicio.day),
+      horaInicio: hora(inicio),
+      horaFim: hora(inicio.add(const Duration(hours: 1))),
+    );
+    banco.horarios.add(novoHorario);
+
+    final antigo = banco.servicoHorario(proximo.agendamento.idServicoHorario);
+    banco.atualizarServicoHorario(
+      ServicoHorario(
+        id: antigo.id,
+        idInstituicaoServico: antigo.idInstituicaoServico,
+        idHorario: novoHorario.id,
+        idProfissional: antigo.idProfissional,
+        status: antigo.status,
+      ),
+    );
+    return proximo.id;
+  }
 
   test('cancelar sem conexão vai para a fila e a cópia já mostra', () async {
     final alvo = (await carregarOnline()).firstWhere((a) => a.podeCancelar);
@@ -122,9 +169,9 @@ void main() {
   });
 
   test('confirmar presença sem conexão também vai para a fila', () async {
-    final alvo = (await carregarOnline()).firstWhere(
-      (a) => a.podeConfirmarPresenca,
-    );
+    final idAlvo = proximoAtendimentoDaquiA3Horas();
+    final alvo = (await carregarOnline()).firstWhere((a) => a.id == idAlvo);
+    expect(alvo.podeConfirmarPresenca, isTrue);
     origem.online = false;
     await repositorio.confirmarPresenca(alvo.id);
     expect(repositorio.operacoesPendentes, 1);
