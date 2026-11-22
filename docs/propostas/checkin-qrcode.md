@@ -1,6 +1,6 @@
 # Proposta: check-in por QR Code
 
-> **Situação:** proposta para o grupo aprovar. Nada foi instalado nem implementado ainda.
+> **Situação:** aprovada pelo grupo (PR #24). **Passo 1 feito** (regras, campos e mock, com testes em `test/checkin_test.dart`). Nenhum pacote instalado ainda.
 > **Parte responsável:** Parte 4 (prestador), com pedaços nas Partes 1 e 3 (veja "Quem mexe em quê").
 
 ## 1. O problema

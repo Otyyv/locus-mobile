@@ -124,17 +124,21 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 - `lib/repositories/lista_espera_repository.dart` e `lib/repositories/mock/mock_lista_espera_repository.dart`
 - `lib/models/lista_espera.dart` e `lib/models/visoes/item_lista_espera.dart`
 - `lib/data/mock_database.dart` e `lib/data/dados_exemplo.dart`: o "banco" em memória e os dados de exemplo.
-- **Testes:** `test/lista_espera_prestador_test.dart` (fila do serviço, oferta de vaga, `ListaEsperaPrestadorProvider` e espelho dos horários) e `test/telas_prestador_test.dart` (testes de tela).
+- **Check-in por QR Code:** `lib/repositories/checkin_repository.dart`, `lib/repositories/mock/mock_checkin_repository.dart` e `lib/utils/checkin_qr.dart` (monta e lê o texto do QR).
+- **Testes:** `test/lista_espera_prestador_test.dart` (fila do serviço, oferta de vaga, `ListaEsperaPrestadorProvider` e espelho dos horários), `test/agenda_prestador_test.dart` (`AgendaPrestadorProvider`), `test/telas_prestador_test.dart` (testes de tela) e `test/checkin_test.dart` (check-in).
 
 **Feito:**
 - ✅ Testes da lista de espera do prestador.
 - ✅ Tirar paciente da fila: o prestador remove quem desistiu ou não respondeu, e o paciente recebe um aviso.
 - ✅ Com o Supabase ligado, abrir e fechar horário também é copiado para o mock (`espelharStatusHorario`), para a lista de espera enxergar os horários livres certos.
 - ✅ Atendimento e Horários não tentam se atualizar depois de fechados (`mounted`), e os primeiros testes de tela do projeto.
+- ✅ Agenda: o erro de um dia que o prestador já trocou não aparece mais na tela, e testes do `AgendaPrestadorProvider` (PR #25).
+- ✅ Testes de tela para marcar falta, realizado e abrir/fechar horário (PR #26).
+- ✅ Check-in por QR Code, passo 1: regra da janela (1h antes até 30 min depois), campos `codigo_checkin` e `data_checkin` (proposta), `CheckinRepository` com o mock e testes. Ainda sem tela e sem pacote novo.
 
 **Próximas tarefas:**
 - **Lista de espera no Supabase** (`SupabaseListaEsperaRepository`): tabela `lista_espera` e funções no `supabase/schema.sql`. Hoje a fila fica no mock, copiada pelo espelho. Precisa combinar com o grupo.
-- **Check-in por QR Code**: o paciente mostra o QR e o prestador lê, ou o contrário. A presença é registrada sozinha. Precisa de um pacote novo, então a equipe tem que aprovar. **Proposta para aprovar:** `docs/propostas/checkin-qrcode.md`.
+- **Check-in por QR Code**: o paciente mostra o QR e o prestador lê, ou o contrário. A presença é registrada sozinha. **Proposta aprovada** em `docs/propostas/checkin-qrcode.md`. Passo 1 feito; próximos: QR do paciente (passo 2), leitura pelo prestador (passo 3) e Supabase (passo 4).
 - Manter os dados de exemplo coerentes com o banco do time. Os campos que ainda não existem levam `// proposta: ainda não está no banco`.
 
 ---
@@ -180,7 +184,7 @@ Cada um tem **um dono**. Quem precisar mudar algo nele combina com o dono antes,
 ## Como trabalhar sem atrapalhar os outros
 
 1. **Usem Git e GitHub.** Cada pessoa trabalha numa *branch* com o nome da sua parte, por exemplo `parte2-calendario`, e junta na `main` por *pull request*. Para trazer o que entrou na `main`, use `git pull --no-rebase origin main`.
-2. Antes de juntar, rodem `flutter analyze` e `flutter test`. Os dois têm que passar. Hoje estão: **0 problemas e 118 testes passando**.
+2. Antes de juntar, rodem `flutter analyze` e `flutter test`. Os dois têm que passar. Hoje estão: **0 problemas e 154 testes passando**.
 3. As telas **nunca** usam o mock direto. Elas usam a interface do repositório. É isso que permite trocar o mock pelo Supabase sem mexer em tela.
 4. Use as cores e os estilos de `lib/theme/`. Nada de cor solta no código.
 5. Antes de instalar qualquer pacote, avise o grupo: diga o que é e para que serve. Depois de aprovado, acrescente na tabela de pacotes acima.
