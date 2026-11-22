@@ -41,4 +41,24 @@ class RegrasNegocio {
   ) {
     return status.isAtivo && !agora.isBefore(inicio);
   }
+
+  /// O check-in por QR Code abre X tempo antes do atendimento...
+  static const checkinAbreAntes = Duration(hours: 1);
+
+  /// ...e fecha X tempo depois do início.
+  static const checkinFechaDepois = Duration(minutes: 30);
+
+  /// O paciente pode fazer check-in (o prestador lê o QR) dentro da janela,
+  /// com o atendimento ainda ativo (agendado ou confirmado).
+  static bool podeFazerCheckin(
+    StatusAgendamento status,
+    DateTime inicio,
+    DateTime agora,
+  ) {
+    final abertura = inicio.subtract(checkinAbreAntes);
+    final fechamento = inicio.add(checkinFechaDepois);
+    return status.isAtivo &&
+        !agora.isBefore(abertura) &&
+        !agora.isAfter(fechamento);
+  }
 }

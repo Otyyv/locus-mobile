@@ -22,6 +22,7 @@ import '../models/profissional.dart';
 import '../models/servico.dart';
 import '../models/servico_horario.dart';
 import '../models/usuario.dart';
+import '../utils/checkin_qr.dart';
 import '../utils/formatadores.dart';
 import 'mock_database.dart';
 
@@ -1041,6 +1042,10 @@ class _GeradorDadosExemplo {
       status: status,
       dataSolicitacao: solicitacao,
       observacoes: observacoes,
+      // Sorteio à parte (não usa o `_aleatorio`), para não mudar o resto
+      // dos dados de exemplo.
+      codigoCheckin:
+          CheckinQr.novoCodigo(), // proposta: ainda não está no banco
     );
     agendamentos.add(agendamento);
     return agendamento;
