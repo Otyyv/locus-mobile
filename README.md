@@ -1,4 +1,4 @@
-# Locus 📍
+# Vitta 📍
 
 Aplicativo mobile de **agendamento nas clínicas-escola da UNIT-PE** (Recife – Imbiribeira).
 
@@ -18,7 +18,7 @@ A responsável pelos agendamentos relatou três dores principais:
 
 ## A solução
 
-| Dor | Como o Locus resolve |
+| Dor | Como o Vitta resolve |
 |---|---|
 | Demora nas respostas | **Agendamento instantâneo**: havendo vaga, o paciente escolhe data e horário e o agendamento é confirmado na hora. |
 | Vagas limitadas | **Lista de espera automática**: sem vagas, o paciente entra na fila. Quando uma vaga abre (cancelamento ou oferta do prestador), o 1º da fila recebe um aviso. |

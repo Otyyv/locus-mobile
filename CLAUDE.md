@@ -1,4 +1,4 @@
-# Locus — contexto para o Claude
+# Vitta — contexto para o Claude
 
 App Flutter (Android) de agendamento nas clínicas-escola da UNIT-PE: psicologia, fisioterapia, estética e odontologia. Projeto acadêmico de ADS (5º período). O `README.md` descreve funcionalidades, tecnologias e como rodar. Este arquivo guarda o que não está lá.
 
@@ -64,7 +64,7 @@ O app está dividido em 4 partes, cada uma com um dono: base, catálogo e agenda
 
 - `docs/prints/`: 14 prints das telas do app, usados no protótipo do Figma e na apresentação.
 - `docs/apresentacao/Locus_Apresentacao_V5.html`: apresentação atual (20 slides). Abre direto no navegador. É um pacote gerado: os slides ficam num template JSON dentro do próprio HTML, junto com imagens e fontes em base64.
-- **Protótipo navegável no Figma:** arquivo "Locus – App Mobile (protótipo)", página App, com 14 telas e conexões a partir de "01 - Login".
+- **Protótipo navegável no Figma:** arquivo "Vitta – App Mobile (protótipo)", página App, com 14 telas e conexões a partir de "01 - Login".
 
 ## Pendências conhecidas
 

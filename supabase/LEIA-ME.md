@@ -1,4 +1,4 @@
-# Locus com banco real (Supabase)
+# Vitta com banco real (Supabase)
 
 O app Android lê e grava num banco de verdade, no Supabase. É o banco do projeto: não haverá integração com a API Spring Boot do time de web.
 

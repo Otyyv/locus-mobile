@@ -87,7 +87,7 @@ class LembretesNotificacoes implements Lembretes {
               id: 1,
               quando: _horaTeste!,
               titulo: tituloLembrete,
-              texto: 'Teste: os lembretes do Locus estão funcionando.',
+              texto: 'Teste: os lembretes do Vitta estão funcionando.',
             ),
           );
         }

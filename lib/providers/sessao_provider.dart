@@ -183,7 +183,7 @@ class SessaoProvider extends ChangeNotifier {
       final biometria = _biometria;
       if (biometria == null || !await biometria.disponivel()) return false;
       final ok = await biometria.autenticar(
-        'Confirme sua digital para ativar o acesso rápido ao Locus',
+        'Confirme sua digital para ativar o acesso rápido ao Vitta',
       );
       if (!ok) return false;
     }
@@ -199,7 +199,7 @@ class SessaoProvider extends ChangeNotifier {
     final biometria = _biometria;
     if (pendente == null || biometria == null) return false;
     final ok = await biometria.autenticar(
-      'Use sua digital para entrar no Locus',
+      'Use sua digital para entrar no Vitta',
     );
     if (!ok) return false;
     try {
