@@ -2,6 +2,7 @@ import '../../data/mock_database.dart';
 import '../../models/agendamento.dart';
 import '../../models/enums.dart';
 import '../../models/visoes/agendamento_detalhado.dart';
+import '../../utils/checkin_qr.dart';
 import '../../utils/formatadores.dart';
 import '../../utils/regras_negocio.dart';
 import '../agendamento_repository.dart';
@@ -71,6 +72,8 @@ class MockAgendamentoRepository implements AgendamentoRepository {
       status: StatusAgendamento.agendado,
       dataSolicitacao: DateTime.now(),
       observacoes: (texto == null || texto.isEmpty) ? null : texto,
+      codigoCheckin:
+          CheckinQr.novoCodigo(), // proposta: ainda não está no banco
     );
     _db.agendamentos.add(agendamento);
 
