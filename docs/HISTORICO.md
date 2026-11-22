@@ -1,4 +1,4 @@
-# Histórico do projeto Locus
+# Histórico do projeto Vitta
 
 Este arquivo resume tudo o que já foi feito no app mobile: o que foi construído, as decisões tomadas e por quê, e os materiais que existem fora do código. É para qualquer pessoa da equipe, ou o Claude Code dela, entender o projeto sem precisar da conversa original. O `CLAUDE.md` traz as regras do dia a dia; este arquivo traz a história.
 
@@ -68,7 +68,7 @@ Colegas fizeram telas mobile no Figma (aba "Mobile"). O app **manteve a estrutur
 
 ## 4. Protótipo navegável no Figma
 
-- **Arquivo:** "Locus – App Mobile (protótipo)": https://www.figma.com/design/iWeg9radXdn95kIrHenUxD
+- **Arquivo:** "Vitta – App Mobile (protótipo)": https://www.figma.com/design/iWeg9radXdn95kIrHenUxD
 - **Página App:** 14 telas montadas a partir dos prints reais do app (`docs/prints/`), com áreas clicáveis ligando as telas. O fluxo começa em "01 - Login":
   - Login → Início → Serviços → Ficha → Horários → Confirmação → Sucesso → Agendamentos.
   - Na tela de Login, o atalho da Carla leva ao fluxo do prestador: Agenda → Atendimento / Horários.

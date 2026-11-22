@@ -21,7 +21,7 @@ class _LocusAppState extends State<LocusApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'Locus',
+      title: 'Vitta',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.escuro,
       routerConfig: _router,

@@ -101,7 +101,7 @@ void main() {
       expect(CheckinQr.ler('  locus:checkin:123:ABCD2345\n'), isNotNull);
     });
 
-    test('recusa QR que não é de check-in do Locus', () {
+    test('recusa QR que não é de check-in do Vitta', () {
       for (final texto in [
         '',
         'https://www.unit.br',
@@ -306,7 +306,7 @@ void main() {
       expect(depois.dataCheckin, agora);
     });
 
-    test('QR que não é do Locus é recusado', () async {
+    test('QR que não é do Vitta é recusado', () async {
       await deveRecusar(registrar('https://www.unit.br'), 'QR Code inválido');
     });
 

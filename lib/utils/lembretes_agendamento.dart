@@ -53,7 +53,7 @@ List<LembreteAgendado> calcularLembretes(
           titulo: tituloLembrete,
           texto:
               'A confirmação de presença do seu atendimento de $quando já '
-              'está aberta. Confirme pelo app Locus.',
+              'está aberta. Confirme pelo app Vitta.',
         ),
       );
     }
