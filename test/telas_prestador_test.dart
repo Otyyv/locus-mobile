@@ -433,7 +433,7 @@ void main() {
       );
     });
 
-    testWidgets('QR que não é do Locus: mostra o erro', (tester) async {
+    testWidgets('QR que não é do Vitta: mostra o erro', (tester) async {
       tamanhoDeCelular(tester);
       final sessao = await sessaoDaCarla(tester);
 
@@ -467,8 +467,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byTooltip('Ler QR Code (check-in)'), findsOneWidget);
-      expect(find.text('CHEGOU ÀS 09:52'), findsOneWidget);
       expect(find.textContaining('1 chegou'), findsOneWidget);
+
+      // Em dia útil a lista do dia é longa e o cartão pode estar fora da
+      // tela (o Flutter só desenha o que aparece). Rola até ele, como uma
+      // pessoa faria.
+      final etiqueta = find.text('CHEGOU ÀS 09:52');
+      await tester.scrollUntilVisible(
+        etiqueta,
+        300,
+        scrollable: find.byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        ),
+      );
+      expect(etiqueta, findsOneWidget);
     });
 
     testWidgets('Atendimento: mostra a hora do check-in', (tester) async {

@@ -242,7 +242,7 @@ class _ErroCamera extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             Text(
               semPermissao
-                  ? 'O Locus precisa da câmera para ler o QR Code. '
+                  ? 'O Vitta precisa da câmera para ler o QR Code. '
                         'Permita o acesso nas configurações do celular.'
                   : 'Não foi possível abrir a câmera.',
               style: AppTextStyles.corpo,
