@@ -119,7 +119,7 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 **É o lado de quem atende**, mais a fila de espera e os dados de exemplo.
 
 **Arquivos:**
-- `lib/screens/prestador/`: `prestador_shell.dart`, `agenda_screen.dart`, `atendimento_detalhe_screen.dart`, `horarios_prestador_screen.dart` e `lista_espera_prestador_screen.dart`.
+- `lib/screens/prestador/`: `prestador_shell.dart`, `agenda_screen.dart`, `atendimento_detalhe_screen.dart`, `horarios_prestador_screen.dart`, `lista_espera_prestador_screen.dart` e `ler_checkin_screen.dart` (leitura do QR com a câmera).
 - `lib/providers/agenda_prestador_provider.dart` e `lib/providers/lista_espera_prestador_provider.dart`
 - `lib/repositories/lista_espera_repository.dart` e `lib/repositories/mock/mock_lista_espera_repository.dart`
 - `lib/models/lista_espera.dart` e `lib/models/visoes/item_lista_espera.dart`
@@ -135,10 +135,11 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 - ✅ Agenda: o erro de um dia que o prestador já trocou não aparece mais na tela, e testes do `AgendaPrestadorProvider` (PR #25).
 - ✅ Testes de tela para marcar falta, realizado e abrir/fechar horário (PR #26).
 - ✅ Check-in por QR Code, passo 1: regra da janela (1h antes até 30 min depois), campos `codigo_checkin` e `data_checkin` (proposta), `CheckinRepository` com o mock e testes. Ainda sem tela e sem pacote novo.
+- ✅ Check-in por QR Code, passo 3: tela que lê o QR com a câmera (`mobile_scanner`), botão na Agenda, etiqueta "Chegou às..." no cartão e linha "Check-in" no detalhe do atendimento. A permissão de câmera já vem no pacote (não mexe no `AndroidManifest.xml`).
 
 **Próximas tarefas:**
 - **Lista de espera no Supabase** (`SupabaseListaEsperaRepository`): tabela `lista_espera` e funções no `supabase/schema.sql`. Hoje a fila fica no mock, copiada pelo espelho. Precisa combinar com o grupo.
-- **Check-in por QR Code**: o paciente mostra o QR e o prestador lê, ou o contrário. A presença é registrada sozinha. **Proposta aprovada** em `docs/propostas/checkin-qrcode.md`. Passo 1 feito; próximos: QR do paciente (passo 2), leitura pelo prestador (passo 3) e Supabase (passo 4).
+- **Check-in por QR Code**: o paciente mostra o QR e o prestador lê, ou o contrário. A presença é registrada sozinha. **Proposta aprovada** em `docs/propostas/checkin-qrcode.md`. Passos 1 e 3 feitos; faltam o QR do paciente (passo 2, tela da Parte 3) e o Supabase (passo 4).
 - Manter os dados de exemplo coerentes com o banco do time. Os campos que ainda não existem levam `// proposta: ainda não está no banco`.
 
 ---
@@ -172,6 +173,7 @@ Cada um tem **um dono**. Quem precisar mudar algo nele combina com o dono antes,
 | `flutter_local_notifications` | 21.0.0 (fixa) | Lembretes de consulta no celular. A 23 exigiria Android SDK 37; o projeto usa o 36 | 3 |
 | `timezone` | 0.11.2 | Agendar os lembretes no fuso de Recife | 3 |
 | `supabase_flutter` | 2.18.3 | Banco real da apresentação no app (catálogo e agendamentos), ver `supabase/LEIA-ME.md` | demonstração |
+| `mobile_scanner` | 7.5.0 | Ler o QR Code do check-in com a câmera (usa o ML Kit do Google; já traz a permissão de câmera) | 4 |
 
 ## Opções para demonstração
 
@@ -184,7 +186,7 @@ Cada um tem **um dono**. Quem precisar mudar algo nele combina com o dono antes,
 ## Como trabalhar sem atrapalhar os outros
 
 1. **Usem Git e GitHub.** Cada pessoa trabalha numa *branch* com o nome da sua parte, por exemplo `parte2-calendario`, e junta na `main` por *pull request*. Para trazer o que entrou na `main`, use `git pull --no-rebase origin main`.
-2. Antes de juntar, rodem `flutter analyze` e `flutter test`. Os dois têm que passar. Hoje estão: **0 problemas e 154 testes passando**.
+2. Antes de juntar, rodem `flutter analyze` e `flutter test`. Os dois têm que passar. Hoje estão: **0 problemas e 161 testes passando**.
 3. As telas **nunca** usam o mock direto. Elas usam a interface do repositório. É isso que permite trocar o mock pelo Supabase sem mexer em tela.
 4. Use as cores e os estilos de `lib/theme/`. Nada de cor solta no código.
 5. Antes de instalar qualquer pacote, avise o grupo: diga o que é e para que serve. Depois de aprovado, acrescente na tabela de pacotes acima.

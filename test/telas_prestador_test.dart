@@ -11,16 +11,24 @@ import 'package:locus_mobile/providers/agenda_prestador_provider.dart';
 import 'package:locus_mobile/providers/lista_espera_prestador_provider.dart';
 import 'package:locus_mobile/providers/sessao_provider.dart';
 import 'package:locus_mobile/repositories/agendamento_repository.dart';
+import 'package:locus_mobile/repositories/checkin_repository.dart';
 import 'package:locus_mobile/repositories/mock/mock_agendamento_repository.dart';
 import 'package:locus_mobile/repositories/mock/mock_auth_repository.dart';
+import 'package:locus_mobile/repositories/mock/mock_checkin_repository.dart';
 import 'package:locus_mobile/repositories/mock/mock_lista_espera_repository.dart';
 import 'package:locus_mobile/repositories/mock/mock_servico_repository.dart';
 import 'package:locus_mobile/repositories/servico_repository.dart';
 import 'package:locus_mobile/repositories/sessao/armazenamento_sessao.dart';
+import 'package:locus_mobile/screens/prestador/agenda_screen.dart';
 import 'package:locus_mobile/screens/prestador/atendimento_detalhe_screen.dart';
 import 'package:locus_mobile/screens/prestador/horarios_prestador_screen.dart';
+import 'package:locus_mobile/screens/prestador/ler_checkin_screen.dart';
 import 'package:locus_mobile/screens/prestador/lista_espera_prestador_screen.dart';
+import 'package:locus_mobile/utils/checkin_qr.dart';
+import 'package:locus_mobile/utils/formatadores.dart';
 import 'package:provider/provider.dart';
+
+import 'ajudantes_teste.dart';
 
 // Testes de TELA da Parte 4: montam a tela de verdade e "tocam" nela,
 // como um usuário faria. Rode com:
@@ -67,6 +75,7 @@ void main() {
         providers: [
           Provider<AgendamentoRepository>.value(value: agendamentos),
           Provider<ServicoRepository>.value(value: servicos),
+          Provider<CheckinRepository>.value(value: MockCheckinRepository(db)),
           if (sessao != null) ChangeNotifierProvider.value(value: sessao),
           ChangeNotifierProvider(
             create: (_) =>
@@ -316,6 +325,186 @@ void main() {
 
       expect(find.text('Tirar da fila?'), findsNothing);
       expect(botaoTirar, findsNWidgets(3));
+    });
+  });
+
+  // ------------------------- Check-in por QR Code -------------------------
+
+  /// Põe um atendimento ativo da Carla dentro da janela do check-in,
+  /// hoje, e devolve o id dele.
+  int atendimentoNaJanela() {
+    final agora = agoraSemSegundos();
+    final alvo = atendimentoDaCarla(jaComecou: false);
+    // Perto da meia-noite, "daqui a 20 min" já seria amanhã.
+    final inicio = agora.hour >= 23
+        ? agora.subtract(const Duration(minutes: 10))
+        : agora.add(const Duration(minutes: 20));
+    moverAtendimento(db, alvo.id, inicio);
+    return alvo.id;
+  }
+
+  /// No lugar da câmera: um botão para cada QR que o teste quer "ler".
+  ConstrutorLeitor leitorFalso(Map<String, String> qrPorBotao) =>
+      (context, aoLer) => Column(
+        children: [
+          for (final e in qrPorBotao.entries)
+            TextButton(onPressed: () => aoLer(e.value), child: Text(e.key)),
+        ],
+      );
+
+  /// Avisos de check-in que o paciente do agendamento recebeu.
+  int avisosDeCheckin(int idAgendamento) {
+    final paciente = db.agendamento(idAgendamento).idUsuario;
+    return db.avisos
+        .where(
+          (a) =>
+              a.idUsuario == paciente &&
+              a.tipo == TipoAviso.atendimento &&
+              a.mensagem.startsWith('Check-in feito'),
+        )
+        .length;
+  }
+
+  group('LerCheckinScreen', () {
+    testWidgets('QR válido: mostra que o paciente chegou', (tester) async {
+      tamanhoDeCelular(tester);
+      final sessao = await sessaoDaCarla(tester);
+      final id = atendimentoNaJanela();
+      final qr = CheckinQr.conteudo(db.agendamento(id));
+      final paciente = db.montarAgendamento(db.agendamento(id)).paciente;
+
+      await abrir(
+        tester,
+        LerCheckinScreen(leitor: leitorFalso({'Ler': qr})),
+        sessao: sessao,
+      );
+      await tester.tap(find.text('Ler'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('${paciente.nome} chegou às'), findsOneWidget);
+      expect(db.agendamento(id).fezCheckin, isTrue);
+    });
+
+    testWidgets('o mesmo QR visto de novo logo em seguida é ignorado', (
+      tester,
+    ) async {
+      tamanhoDeCelular(tester);
+      final sessao = await sessaoDaCarla(tester);
+      final id = atendimentoNaJanela();
+      final qr = CheckinQr.conteudo(db.agendamento(id));
+
+      await abrir(
+        tester,
+        LerCheckinScreen(leitor: leitorFalso({'Ler': qr})),
+        sessao: sessao,
+      );
+      await tester.tap(find.text('Ler'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ler')); // a câmera "viu" de novo
+      await tester.pumpAndSettle();
+
+      // Continua mostrando "chegou" (não "já tinha feito") e só 1 aviso.
+      expect(find.textContaining('chegou às'), findsOneWidget);
+      expect(find.textContaining('já tinha feito'), findsNothing);
+      expect(avisosDeCheckin(id), 1);
+    });
+
+    testWidgets('QR já usado antes: avisa a hora da primeira leitura', (
+      tester,
+    ) async {
+      tamanhoDeCelular(tester);
+      final sessao = await sessaoDaCarla(tester);
+      final id = atendimentoNaJanela();
+      final chegou = DateTime.now().copyWith(hour: 9, minute: 52);
+      db.atualizarAgendamento(db.agendamento(id).copyWith(dataCheckin: chegou));
+      final qr = CheckinQr.conteudo(db.agendamento(id));
+
+      await abrir(
+        tester,
+        LerCheckinScreen(leitor: leitorFalso({'Ler': qr})),
+        sessao: sessao,
+      );
+      await tester.tap(find.text('Ler'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('já tinha feito check-in às 09:52'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('QR que não é do Vitta: mostra o erro', (tester) async {
+      tamanhoDeCelular(tester);
+      final sessao = await sessaoDaCarla(tester);
+
+      await abrir(
+        tester,
+        LerCheckinScreen(leitor: leitorFalso({'Ler': 'https://www.unit.br'})),
+        sessao: sessao,
+      );
+      await tester.tap(find.text('Ler'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('QR Code inválido'), findsOneWidget);
+    });
+  });
+
+  group('"Chegou" para o prestador', () {
+    /// Atendimento de hoje com check-in às 09:52.
+    int atendimentoQueChegou() {
+      final id = atendimentoNaJanela();
+      final chegou = DateTime.now().copyWith(hour: 9, minute: 52);
+      db.atualizarAgendamento(db.agendamento(id).copyWith(dataCheckin: chegou));
+      return id;
+    }
+
+    testWidgets('Agenda: botão de ler QR e etiqueta no cartão', (tester) async {
+      tamanhoDeCelular(tester);
+      final sessao = await sessaoDaCarla(tester);
+      atendimentoQueChegou();
+
+      await abrir(tester, const AgendaScreen(), sessao: sessao);
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('Ler QR Code (check-in)'), findsOneWidget);
+      expect(find.textContaining('1 chegou'), findsOneWidget);
+
+      // Em dia útil a lista do dia é longa e o cartão pode estar fora da
+      // tela (o Flutter só desenha o que aparece). Rola até ele, como uma
+      // pessoa faria.
+      final etiqueta = find.text('CHEGOU ÀS 09:52');
+      await tester.scrollUntilVisible(
+        etiqueta,
+        300,
+        scrollable: find.byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        ),
+      );
+      expect(etiqueta, findsOneWidget);
+    });
+
+    testWidgets('Atendimento: mostra a hora do check-in', (tester) async {
+      tamanhoDeCelular(tester);
+      final id = atendimentoQueChegou();
+
+      await abrir(tester, AtendimentoDetalheScreen(idAgendamento: id));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Chegou às 09:52'), findsOneWidget);
+    });
+
+    testWidgets('Atendimento sem check-in não mostra a linha', (tester) async {
+      tamanhoDeCelular(tester);
+      final id = atendimentoNaJanela();
+
+      await abrir(tester, AtendimentoDetalheScreen(idAgendamento: id));
+      await tester.pumpAndSettle();
+
+      expect(find.text('CHECK-IN'), findsNothing);
+      expect(
+        find.textContaining(Formatadores.dataPorExtenso(DateTime.now())),
+        findsOneWidget,
+      );
     });
   });
 }

@@ -7,14 +7,14 @@ import 'package:locus_mobile/data/dados_exemplo.dart';
 import 'package:locus_mobile/data/mock_database.dart';
 import 'package:locus_mobile/models/agendamento.dart';
 import 'package:locus_mobile/models/enums.dart';
-import 'package:locus_mobile/models/horario_disponivel.dart';
-import 'package:locus_mobile/models/servico_horario.dart';
 import 'package:locus_mobile/repositories/mock/mock_agendamento_repository.dart';
 import 'package:locus_mobile/repositories/mock/mock_checkin_repository.dart';
 import 'package:locus_mobile/repositories/mock/mock_servico_repository.dart';
 import 'package:locus_mobile/repositories/repository_exception.dart';
 import 'package:locus_mobile/utils/checkin_qr.dart';
 import 'package:locus_mobile/utils/regras_negocio.dart';
+
+import 'ajudantes_teste.dart';
 
 // Testes do check-in por QR Code (passo 1 da proposta em
 // docs/propostas/checkin-qrcode.md): regras, QR, campos novos e o mock.
@@ -207,9 +207,7 @@ void main() {
 
     setUp(() {
       db = criarDadosDeExemplo();
-      // Relógio fixo, sem segundos (os horários só têm hora e minuto).
-      final n = DateTime.now();
-      agora = DateTime(n.year, n.month, n.day, n.hour, n.minute);
+      agora = agoraSemSegundos(); // relógio fixo para o check-in
       checkin = MockCheckinRepository(db, relogio: () => agora);
       alvo = db.agendamentos.firstWhere(
         (a) => a.status.isAtivo && db.ofertaDoAgendamento(a) == psicoIndividual,
@@ -217,29 +215,8 @@ void main() {
     });
 
     /// Muda o horário do [alvo] para começar em `agora + diferenca`.
-    void comecarDaquiA(Duration diferenca) {
-      final inicio = agora.add(diferenca);
-      String hora(DateTime d) =>
-          '${d.hour.toString().padLeft(2, '0')}:'
-          '${d.minute.toString().padLeft(2, '0')}';
-      final novoHorario = HorarioDisponivel(
-        id: db.novoId(),
-        data: DateTime(inicio.year, inicio.month, inicio.day),
-        horaInicio: hora(inicio),
-        horaFim: hora(inicio.add(const Duration(hours: 1))),
-      );
-      db.horarios.add(novoHorario);
-      final sh = db.servicoHorario(alvo.idServicoHorario);
-      db.atualizarServicoHorario(
-        ServicoHorario(
-          id: sh.id,
-          idInstituicaoServico: sh.idInstituicaoServico,
-          idHorario: novoHorario.id,
-          idProfissional: sh.idProfissional,
-          status: sh.status,
-        ),
-      );
-    }
+    void comecarDaquiA(Duration diferenca) =>
+        moverAtendimento(db, alvo.id, agora.add(diferenca));
 
     String qrDoAlvo() => CheckinQr.conteudo(alvo);
 

@@ -32,6 +32,7 @@ class Rotas {
 
   // Telas internas do prestador
   static const prestadorHorarios = '/prestador/agenda/horarios';
+  static const prestadorCheckin = '/prestador/agenda/checkin';
   static String prestadorAtendimento(int idAgendamento) =>
       '/prestador/agenda/atendimento/$idAgendamento';
 }

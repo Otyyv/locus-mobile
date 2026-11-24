@@ -195,6 +195,12 @@ class _AtendimentoDetalheScreenState extends State<AtendimentoDetalheScreen> {
                   'Agendado em',
                   Formatadores.data(a.agendamento.dataSolicitacao),
                 ),
+                if (a.agendamento.dataCheckin != null)
+                  _Linha(
+                    Icons.how_to_reg,
+                    'Check-in',
+                    'Chegou às ${Formatadores.hora(a.agendamento.dataCheckin!)}',
+                  ),
               ],
             ),
           ),

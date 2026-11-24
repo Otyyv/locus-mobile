@@ -1,6 +1,6 @@
 # Proposta: check-in por QR Code
 
-> **Situação:** aprovada pelo grupo (PR #24). **Passo 1 feito** (regras, campos e mock, com testes em `test/checkin_test.dart`). Nenhum pacote instalado ainda.
+> **Situação:** aprovada pelo grupo (PR #24). **Passos 1 e 3 feitos**: regras, campos e mock (`test/checkin_test.dart`) e a tela de leitura do prestador, com o `mobile_scanner` (`test/telas_prestador_test.dart`). Faltam o passo 2 (QR do paciente) e o passo 4 (Supabase).
 > **Parte responsável:** Parte 4 (prestador), com pedaços nas Partes 1 e 3 (veja "Quem mexe em quê").
 
 ## 1. O problema
@@ -81,7 +81,7 @@ O `image_picker`, que já foi aprovado, usa a câmera para **tirar fotos**, mas 
 |---|---|
 | **Parte 4** (dona da proposta) | Tela de leitura do QR (prestador), botão "Ler QR Code" na Agenda, etiqueta "Chegou", método no repositório e no mock, dados de exemplo e testes. |
 | **Parte 3** | Botão "Fazer check-in" e tela com o QR em **Meus agendamentos**; regra `podeFazerCheckin` em `regras_negocio.dart`; campos novos em `agendamento`. |
-| **Parte 1** | Permissão de câmera no `AndroidManifest.xml` (se o pacote não trouxer sozinho) e a rota nova da tela de leitura. |
+| **Parte 1** | A rota nova da tela de leitura e o `CheckinRepository` no `main.dart`. A permissão de câmera **não** precisou: o `mobile_scanner` já traz no manifesto dele. |
 | **Supabase** | Colunas novas e a função `fazer_checkin` no `schema.sql`, com as mesmas regras; regenerar o seed. |
 
 ## 7. Plano em passos pequenos
