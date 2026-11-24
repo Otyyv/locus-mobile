@@ -1,4 +1,4 @@
-# Locus — divisão do app entre 4 pessoas
+# Vitta — divisão do app entre 4 pessoas
 
 Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divisão é por **funcionalidade**: cada pessoa fica dona de um pedaço que vai da tela até os dados. Assim cada uma consegue mexer no seu pedaço sem pisar no código das outras.
 
@@ -44,7 +44,7 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 - **Testes:** `test/login_seguro_test.dart`, `test/biometria_test.dart` e `test/editar_perfil_test.dart`.
 
 **Feito:**
-- ✅ Ícone do app com a identidade do Locus (PR #3).
+- ✅ Ícone do app com a identidade do Vitta (PR #3).
 - ✅ Login seguro: senha forte, sessão criptografada no aparelho e saída após 15 min sem uso (PR #6).
 - ✅ Login com a digital (PR #7).
 - ✅ Editar perfil: nome, telefone e troca de senha (PR #8).

@@ -30,7 +30,7 @@ Event montarEventoAgendamento({
   if (profissional != null && profissional.trim().isNotEmpty) {
     descricao.writeln('Profissional: ${profissional.trim()}');
   }
-  descricao.write('Confirme sua presença pelo app Locus.');
+  descricao.write('Confirme sua presença pelo app Vitta.');
 
   final temEndereco = endereco != null && endereco.trim().isNotEmpty;
   return Event(
