@@ -12,6 +12,7 @@ import '../../utils/formatadores.dart';
 import '../../widgets/agendamento_card.dart';
 import '../../widgets/estado_tela.dart';
 import '../../widgets/faixa_datas.dart';
+import '../../widgets/status_chip.dart';
 
 /// Aba "Agenda" do prestador: atendimentos do dia escolhido.
 class AgendaScreen extends StatefulWidget {
@@ -61,6 +62,12 @@ class _AgendaScreenState extends State<AgendaScreen> {
     );
   }
 
+  /// Abre a câmera e, na volta, recarrega a agenda para mostrar quem chegou.
+  Future<void> _lerCheckin(AgendaPrestadorProvider agenda) async {
+    await context.push(Rotas.prestadorCheckin);
+    if (mounted) agenda.carregar();
+  }
+
   @override
   Widget build(BuildContext context) {
     final agenda = context.watch<AgendaPrestadorProvider>();
@@ -80,6 +87,11 @@ class _AgendaScreenState extends State<AgendaScreen> {
           TextButton(
             onPressed: () => _irParaHoje(agenda),
             child: const Text('Hoje'),
+          ),
+          IconButton(
+            tooltip: 'Ler QR Code (check-in)',
+            icon: const Icon(Icons.qr_code_scanner),
+            onPressed: () => _lerCheckin(agenda),
           ),
           IconButton(
             tooltip: 'Horários de atendimento',
@@ -130,11 +142,15 @@ class _AgendaScreenState extends State<AgendaScreen> {
         .where((a) => a.status == StatusAgendamento.confirmado && a.isFuturo)
         .length;
     final pendentes = lista.where((a) => a.podeRegistrarAtendimento).length;
+    final chegaram = lista
+        .where((a) => a.agendamento.fezCheckin && a.status.isAtivo)
+        .length;
 
     final partes = [
       lista.length == 1 ? '1 atendimento' : '${lista.length} atendimentos',
       if (confirmados > 0)
         confirmados == 1 ? '1 confirmado' : '$confirmados confirmados',
+      if (chegaram > 0) chegaram == 1 ? '1 chegou' : '$chegaram chegaram',
       if (pendentes > 0) '$pendentes aguardando registro',
     ];
     return partes.join(' • ');
@@ -174,9 +190,22 @@ class _AgendaScreenState extends State<AgendaScreen> {
               separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, i) {
                 final a = agenda.atendimentos[i];
+                final chegou = a.agendamento.dataCheckin;
                 return AgendamentoCard(
                   agendamento: a,
                   mostrarPaciente: true,
+                  // Check-in por QR Code: mostra a hora em que o paciente
+                  // chegou, no espaço de "ações" do cartão.
+                  acoes: chegou == null
+                      ? null
+                      : Align(
+                          alignment: Alignment.centerLeft,
+                          child: StatusChip(
+                            label: 'Chegou às ${Formatadores.hora(chegou)}',
+                            tom: StatusTom.sucesso,
+                            icone: Icons.how_to_reg,
+                          ),
+                        ),
                   onTap: () => context.push(Rotas.prestadorAtendimento(a.id)),
                 );
               },

@@ -21,6 +21,7 @@ import '../screens/paciente/servicos_screen.dart';
 import '../screens/prestador/agenda_screen.dart';
 import '../screens/prestador/atendimento_detalhe_screen.dart';
 import '../screens/prestador/horarios_prestador_screen.dart';
+import '../screens/prestador/ler_checkin_screen.dart';
 import '../screens/prestador/lista_espera_prestador_screen.dart';
 import '../screens/prestador/prestador_shell.dart';
 import 'rotas.dart';
@@ -167,6 +168,10 @@ GoRouter criarRouter(SessaoProvider sessao) {
                     path: 'horarios', // /prestador/agenda/horarios
                     builder: (context, state) =>
                         const HorariosPrestadorScreen(),
+                  ),
+                  GoRoute(
+                    path: 'checkin', // /prestador/agenda/checkin (Parte 4)
+                    builder: (context, state) => const LerCheckinScreen(),
                   ),
                 ],
               ),

@@ -17,6 +17,7 @@ import 'repositories/cache/cache_aviso_repository.dart';
 import 'repositories/cache/sem_conexao_aviso_repository.dart';
 import 'repositories/cache/sem_conexao_agendamento_repository.dart';
 import 'repositories/cache/sem_conexao_servico_repository.dart';
+import 'repositories/checkin_repository.dart';
 import 'repositories/lista_espera_repository.dart';
 import 'repositories/mock/mock_agendamento_repository.dart';
 import 'repositories/mock/mock_auth_repository.dart';
@@ -24,6 +25,7 @@ import 'repositories/mock/mock_aviso_repository.dart';
 import 'repositories/documento_repository.dart';
 import 'repositories/mock/mock_documento_repository.dart';
 import 'services/lembretes.dart';
+import 'repositories/mock/mock_checkin_repository.dart';
 import 'repositories/mock/mock_lista_espera_repository.dart';
 import 'repositories/mock/mock_servico_repository.dart';
 import 'repositories/servico_repository.dart';
@@ -87,6 +89,10 @@ Future<void> main() async {
   final ListaEsperaRepository listaEsperaRepository = MockListaEsperaRepository(
     banco,
   );
+  // Parte 4: check-in por QR Code. Por enquanto só no mock: com o
+  // Supabase ligado, os agendamentos ainda não têm o código do QR
+  // (passo 4 de docs/propostas/checkin-qrcode.md).
+  final CheckinRepository checkinRepository = MockCheckinRepository(banco);
   // Parte 3: copia local (criptografada) dos avisos.
   final AvisoRepository avisoRepository = CacheAvisoRepository(
     simularOffline
@@ -127,6 +133,7 @@ Future<void> main() async {
         Provider<ServicoRepository>.value(value: servicoRepository),
         Provider<AgendamentoRepository>.value(value: agendamentoRepository),
         Provider<ListaEsperaRepository>.value(value: listaEsperaRepository),
+        Provider<CheckinRepository>.value(value: checkinRepository),
         Provider<AvisoRepository>.value(value: avisoRepository),
         ChangeNotifierProvider.value(value: sessao),
       ],
