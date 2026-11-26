@@ -6,9 +6,9 @@ O app Android lê e grava num banco de verdade, no Supabase. É o banco do proje
 
 | No Supabase | Continua no mock do app |
 |---|---|
-| Instituição, serviços, profissionais, horários e **agendamentos** | Login, lista de espera e avisos |
+| Instituição, serviços, profissionais, horários, **agendamentos** e **check-in por QR Code** | Login, lista de espera e avisos |
 
-- **Regras de negócio:** ficam em funções do banco, em `schema.sql`. São as mesmas do app: 24h para cancelar, 48h para confirmar, vagas por semestre e 1 agendamento por horário.
+- **Regras de negócio:** ficam em funções do banco, em `schema.sql`. São as mesmas do app: 24h para cancelar, 48h para confirmar, vagas por semestre, 1 agendamento por horário e a janela do check-in (de 1h antes até 30 min depois do início). O `test/supabase_checkin_test.dart` confere se as regras do check-in são iguais no banco e no app.
 - **Chave do app:** o app usa a chave **pública** do Supabase. Com ela, só dá para **ler** as tabelas; escrever, só pelas funções.
 - **Ligar ou desligar:** sem o arquivo `supabase.json`, o app roda normalmente com o mock.
 
@@ -47,6 +47,53 @@ select resetar_dados_demo();
 Isso apaga os agendamentos de teste e recria os horários a partir de hoje. Os dados ficam iguais aos que o app gera sozinho, para o login, a lista de espera e os avisos (que estão no mock) continuarem coerentes.
 
 **Para demonstrar:** faça um agendamento no celular e mostre a linha nova aparecendo na tabela `agendamento` do Supabase.
+
+## 4. Atualizar um banco que já existe
+
+Quando o `schema.sql` mudar (por exemplo, quando entrou o check-in), rode de novo no **SQL Editor**, nesta ordem:
+
+1. o `schema.sql` inteiro;
+2. o `seed.sql` inteiro.
+
+⚠️ Isso **apaga e recria** as tabelas com os dados de exemplo. Agendamentos feitos em testes somem.
+
+## 5. Testar o check-in por QR Code
+
+Todo agendamento ganha um código de QR sozinho (coluna `codigo_checkin`). Para conferir:
+
+```sql
+select id_agendamento, id_usuario, codigo_checkin, data_checkin from agendamento limit 5;
+```
+
+O modo `DEMO_CHECKIN` do app mexe só nos dados de exemplo (mock). **Com o Supabase**, use este comando para colocar o atendimento do **João** (paciente) com o **Lucas** (Fisioterapia ortopédica) para começar **daqui a 15 minutos**, dentro da janela do check-in:
+
+```sql
+-- Só para testar: cria um horário daqui a 15 min e muda o atendimento ativo
+-- do João (id_usuario 2) na Fisioterapia ortopédica (13) para ele.
+with novo as (
+  insert into horario_disponivel (id_horario, data, hora_inicio, hora_fim)
+  select (select max(id_horario) + 1 from horario_disponivel),
+         (agora_recife() + interval '15 minutes')::date,
+         date_trunc('minute', agora_recife() + interval '15 minutes')::time,
+         date_trunc('minute', agora_recife() + interval '75 minutes')::time
+  returning id_horario
+)
+update servico_horario sh
+   set id_horario = (select id_horario from novo)
+  from agendamento a
+ where a.id_servico_horario = sh.id_servico_horario
+   and a.id_usuario = 2
+   and a.status in ('agendado', 'confirmado')
+   and sh.id_instituicao_servico = 13;
+```
+
+Depois, no app com o `supabase.json`, siga o roteiro de `docs/DEMONSTRACAO.md` (João mostra o QR, Lucas lê). Para conferir no banco:
+
+```sql
+select id_agendamento, data_checkin from agendamento where id_usuario = 2 and data_checkin is not null;
+```
+
+Para voltar os dados ao normal: `select resetar_dados_demo();`.
 
 ## Para regenerar o seed
 
