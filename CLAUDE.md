@@ -12,7 +12,7 @@ A história completa do projeto (etapas, decisões, Figma, apresentações) est�
 - Commits ao final de cada etapa, com mensagem em português.
 - Antes de instalar qualquer pacote, diga o que é e para que serve, e espere aprovação. Os pacotes aprovados estão na tabela "Pacotes aprovados pelo grupo" em `docs/DIVISAO_EQUIPE.md`.
 - Campos que ainda não existem no banco do time levam o comentário `// proposta: ainda não está no banco`.
-- Rode `flutter analyze` e `flutter test` (166 testes em `test/`, inclusive testes de tela em `test/telas_prestador_test.dart`) depois de mexer em código.
+- Rode `flutter analyze` e `flutter test` (174 testes em `test/`, inclusive testes de tela em `test/telas_prestador_test.dart` e `test/checkin_paciente_test.dart`) depois de mexer em código.
 
 ## Arquitetura
 
@@ -25,13 +25,14 @@ A história completa do projeto (etapas, decisões, Figma, apresentações) est�
 ## Perfis e regras de negócio
 
 - **Paciente:** agenda, confirma, cancela e entra na lista de espera.
-- **Prestador:** vê a agenda, marca realizado ou falta, abre e fecha horários e oferece vaga ao 1º da fila.
+- **Prestador:** vê a agenda, marca realizado ou falta, abre e fecha horários, oferece vaga ao 1º da fila, tira da fila quem desistiu e lê o QR do check-in.
 - 1 agendamento por horário.
 - 1 agendamento ativo por serviço.
 - Vagas por semestre.
 - Cancelar só até 24h antes. Cancelar libera a vaga e a oferece ao 1º da lista de espera.
 - Confirmar presença só a partir de 48h antes.
 - Só o prestador marca realizado ou falta.
+- Check-in por QR Code de 1h antes até 30 min depois do início; só o prestador do serviço lê o QR (veja `docs/propostas/checkin-qrcode.md`).
 
 **Contas de exemplo:** `maria@exemplo.com` (paciente) e `carla@exemplo.com` (prestador). A tela de login tem atalhos para as duas.
 
@@ -47,14 +48,18 @@ O problema não é "não existe agendamento online". O problema é o **WhatsApp 
 
 A **web** serve para descobrir serviços e gerir as clínicas. O **app** serve para acompanhar o tratamento.
 
-**Próximas versões (ainda não implementadas):**
+**Já implementado (antes listado como "próximas versões"):**
 - check-in por QR Code na recepção;
-- aviso de chegada por localização;
-- documentos pela câmera;
+- documentos pela câmera (foto do encaminhamento);
 - consulta no calendário do celular;
-- modo offline;
+- modo offline (catálogo, agendamentos e avisos);
 - login com digital;
-- notificações push reais (hoje os avisos são só dentro do app).
+- lembretes de consulta por notificação no celular.
+
+**Próximas versões (ainda não implementadas):**
+- aviso de chegada por localização;
+- notificações push reais enviadas pelo servidor (hoje os avisos e lembretes são gerados no próprio app);
+- check-in e lista de espera no Supabase (hoje só com os dados de exemplo).
 
 ## Divisão da equipe
 
@@ -62,7 +67,9 @@ O app está dividido em 4 partes, cada uma com um dono: base, catálogo e agenda
 
 ## Materiais em `docs/`
 
-- `docs/prints/`: 14 prints das telas do app, usados no protótipo do Figma e na apresentação.
+- `docs/DEMONSTRACAO.md`: roteiro para apresentar o app ao vivo (contas, check-in com `DEMO_CHECKIN` e cuidados no dia).
+- `docs/propostas/`: propostas aprovadas pelo grupo (ex.: check-in por QR Code).
+- `docs/prints/`: 14 prints das telas do app, usados no protótipo do Figma e na apresentação. São de antes da identidade Vitta e não têm as telas do check-in.
 - `docs/apresentacao/Locus_Apresentacao_V5.html`: apresentação atual (20 slides). Abre direto no navegador. É um pacote gerado: os slides ficam num template JSON dentro do próprio HTML, junto com imagens e fontes em base64.
 - **Protótipo navegável no Figma:** arquivo "Vitta – App Mobile (protótipo)", página App, com 14 telas e conexões a partir de "01 - Login".
 
