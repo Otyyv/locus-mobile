@@ -36,6 +36,10 @@ class UsuarioDemo {
 
 const _senhaDemo = '123456';
 
+/// No modo DEMO_CHECKIN, o atendimento do João começa daqui a X minutos
+/// (dentro da janela do check-in, que abre 1 hora antes).
+const minutosDemoCheckin = 15;
+
 const usuariosDemonstracao = [
   UsuarioDemo('Paciente • comunidade externa', 'maria@exemplo.com', _senhaDemo),
   UsuarioDemo('Paciente • aluno', 'joao@exemplo.com', _senhaDemo),
@@ -53,8 +57,15 @@ const usuariosDemonstracao = [
 
 /// Cria o banco em memória com os dados de exemplo.
 /// `agora` pode ser informado nos testes para gerar dados previsíveis.
-MockDatabase criarDadosDeExemplo({DateTime? agora}) =>
-    _GeradorDadosExemplo(agora ?? DateTime.now()).gerar();
+///
+/// `demoCheckin` (opção `--dart-define=DEMO_CHECKIN=true`): o atendimento do
+/// João com o Lucas passa a começar daqui a 15 minutos, para mostrar o
+/// check-in por QR Code ao vivo a qualquer hora. Veja docs/DEMONSTRACAO.md.
+MockDatabase criarDadosDeExemplo({DateTime? agora, bool demoCheckin = false}) =>
+    _GeradorDadosExemplo(
+      agora ?? DateTime.now(),
+      demoCheckin: demoCheckin,
+    ).gerar();
 
 // Ids fixos dos serviços ofertados (instituicao_servico), para facilitar a
 // leitura do código abaixo.
@@ -75,11 +86,12 @@ class _Grade {
 }
 
 class _GeradorDadosExemplo {
-  _GeradorDadosExemplo(this.agora)
+  _GeradorDadosExemplo(this.agora, {this.demoCheckin = false})
     : hoje = DateTime(agora.year, agora.month, agora.day);
 
   final DateTime agora;
   final DateTime hoje;
+  final bool demoCheckin;
 
   // Semente fixa: o "sorteio" dá sempre o mesmo resultado.
   final _aleatorio = Random(42);
@@ -117,6 +129,7 @@ class _GeradorDadosExemplo {
     _criarAgendamentosDosServicosEsgotados();
     _criarAgendamentosAleatorios();
     _criarListasDeEspera();
+    if (demoCheckin) _prepararDemoCheckin(); // antes dos avisos (usam a hora)
     _criarAvisos();
 
     return MockDatabase(
@@ -946,6 +959,66 @@ class _GeradorDadosExemplo {
         _futuroJoao!.dataSolicitacao,
       );
     }
+  }
+
+  // -------------------------------------------------------------------
+  // Modo demonstração do check-in (DEMO_CHECKIN)
+  // -------------------------------------------------------------------
+
+  /// O atendimento do João com o Lucas (Fisioterapia ortopédica) passa a
+  /// começar daqui a [minutosDemoCheckin] minutos, dentro da janela do
+  /// check-in. Assim o João mostra o QR e o Lucas lê, a qualquer hora.
+  ///
+  /// Muda o horário do atendimento que já existe (em vez de criar outro),
+  /// para continuar valendo "1 agendamento ativo por serviço" e as vagas.
+  void _prepararDemoCheckin() {
+    final atendimento = _futuroJoao;
+    if (atendimento == null) return;
+
+    // Horário novo, só para este atendimento (sem segundos).
+    final i = agora.add(const Duration(minutes: minutosDemoCheckin));
+    final inicio = DateTime(i.year, i.month, i.day, i.hour, i.minute);
+    String hhmm(DateTime d) =>
+        '${d.hour.toString().padLeft(2, '0')}:'
+        '${d.minute.toString().padLeft(2, '0')}';
+    final horario = HorarioDisponivel(
+      id: _novoId(),
+      data: DateTime(inicio.year, inicio.month, inicio.day),
+      horaInicio: hhmm(inicio),
+      horaFim: hhmm(inicio.add(const Duration(hours: 1))),
+    );
+    horarios.add(horario);
+    _horarioPorId[horario.id] = horario;
+
+    final lucas = profissionais.firstWhere((p) => p.idUsuario == 4);
+    final vaga = ServicoHorario(
+      id: _novoId(),
+      idInstituicaoServico: _fisioOrtopedica,
+      idHorario: horario.id,
+      idProfissional: lucas.id,
+      status: StatusServicoHorario.reservado,
+    );
+    servicoHorarios.add(vaga);
+
+    // O horário antigo volta a ficar livre.
+    final iAntigo = servicoHorarios.indexWhere(
+      (sh) => sh.id == atendimento.idServicoHorario,
+    );
+    servicoHorarios[iAntigo] = servicoHorarios[iAntigo].copyWith(
+      status: StatusServicoHorario.disponivel,
+    );
+
+    final movido = Agendamento(
+      id: atendimento.id,
+      idUsuario: atendimento.idUsuario,
+      idServicoHorario: vaga.id,
+      status: atendimento.status,
+      dataSolicitacao: atendimento.dataSolicitacao,
+      observacoes: atendimento.observacoes,
+      codigoCheckin: atendimento.codigoCheckin,
+    );
+    agendamentos[agendamentos.indexOf(atendimento)] = movido;
+    _futuroJoao = movido;
   }
 
   // -------------------------------------------------------------------

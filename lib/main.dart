@@ -50,7 +50,12 @@ Future<void> main() async {
   // (lib/repositories/supabase/). As telas não mudam,
   // porque dependem só das interfaces (AuthRepository, ...).
   // ===================================================================
-  final banco = criarDadosDeExemplo();
+  // Parte 4: para mostrar o check-in por QR Code ao vivo, o atendimento do
+  // João com o Lucas começa daqui a 15 minutos:
+  //   flutter run --dart-define=DEMO_CHECKIN=true
+  // (veja docs/DEMONSTRACAO.md)
+  const demoCheckin = bool.fromEnvironment('DEMO_CHECKIN');
+  final banco = criarDadosDeExemplo(demoCheckin: demoCheckin);
   final AuthRepository authRepository = MockAuthRepository(banco);
 
   // Demonstração com banco real (Supabase): catálogo e agendamentos.
