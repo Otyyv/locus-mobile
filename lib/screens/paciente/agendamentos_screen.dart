@@ -21,6 +21,7 @@ import '../../widgets/estado_tela.dart';
 import '../../widgets/locus_button.dart';
 import '../../widgets/locus_card.dart';
 import '../../widgets/status_chip.dart';
+import 'checkin_qr_sheet.dart';
 
 /// Aba "Agendamentos": próximos (com ações), anteriores e listas de espera.
 class AgendamentosScreen extends StatefulWidget {
@@ -202,8 +203,10 @@ class _AgendamentosScreenState extends State<AgendamentosScreen> {
             mensagem: 'Seus atendimentos anteriores aparecerão aqui.',
           ),
           itens: [
+            // O check-in vale até 30 min depois do início: quem está
+            // atrasado já vê o atendimento aqui, e o botão também aparece.
             for (final a in provider.anteriores)
-              AgendamentoCard(agendamento: a),
+              AgendamentoCard(agendamento: a, acoes: _checkin(a)),
           ],
         ),
         _lista(
@@ -247,10 +250,15 @@ class _AgendamentosScreenState extends State<AgendamentosScreen> {
     );
     final horasCancelamento =
         RegrasNegocio.antecedenciaMinimaCancelamento.inHours;
+    final checkin = _checkin(a);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (checkin != null) ...[
+          checkin,
+          const SizedBox(height: AppSpacing.xs),
+        ],
         if (a.podeConfirmarPresenca) ...[
           LocusButton(
             label: 'Confirmar presença',
@@ -276,6 +284,31 @@ class _AgendamentosScreenState extends State<AgendamentosScreen> {
             'Se não puder ir, avise a clínica.',
           ),
       ],
+    );
+  }
+
+  /// Check-in por QR Code (Parte 4): o botão que mostra o QR, dentro da
+  /// janela de horário, ou a hora em que o paciente já fez o check-in.
+  /// `null` quando não há nada para mostrar.
+  Widget? _checkin(AgendamentoDetalhado a) {
+    final chegou = a.agendamento.dataCheckin;
+    if (chegou != null) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: StatusChip(
+          // Texto curto: a etiqueta não quebra linha e não pode "vazar"
+          // em celulares pequenos ou com a letra aumentada.
+          label: 'Check-in às ${Formatadores.hora(chegou)}',
+          tom: StatusTom.sucesso,
+          icone: Icons.how_to_reg,
+        ),
+      );
+    }
+    if (!CheckinQrSheet.disponivel(a, DateTime.now())) return null;
+    return LocusButton(
+      label: 'Fazer check-in',
+      icone: Icons.qr_code_2,
+      onPressed: () => CheckinQrSheet.mostrar(context, a),
     );
   }
 
