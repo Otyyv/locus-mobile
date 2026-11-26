@@ -124,8 +124,8 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 - `lib/repositories/lista_espera_repository.dart` e `lib/repositories/mock/mock_lista_espera_repository.dart`
 - `lib/models/lista_espera.dart` e `lib/models/visoes/item_lista_espera.dart`
 - `lib/data/mock_database.dart` e `lib/data/dados_exemplo.dart`: o "banco" em memória e os dados de exemplo.
-- **Check-in por QR Code:** `lib/repositories/checkin_repository.dart`, `lib/repositories/mock/mock_checkin_repository.dart` e `lib/utils/checkin_qr.dart` (monta e lê o texto do QR).
-- **Testes:** `test/lista_espera_prestador_test.dart` (fila do serviço, oferta de vaga, `ListaEsperaPrestadorProvider` e espelho dos horários), `test/agenda_prestador_test.dart` (`AgendaPrestadorProvider`), `test/telas_prestador_test.dart` (testes de tela) e `test/checkin_test.dart` (check-in).
+- **Check-in por QR Code:** `lib/repositories/checkin_repository.dart`, `lib/repositories/mock/mock_checkin_repository.dart`, `lib/utils/checkin_qr.dart` (monta e lê o texto do QR) e `lib/screens/paciente/checkin_qr_sheet.dart` (painel com o QR do paciente; fica na pasta do paciente, mas é da Parte 4).
+- **Testes:** `test/lista_espera_prestador_test.dart` (fila do serviço, oferta de vaga, `ListaEsperaPrestadorProvider` e espelho dos horários), `test/agenda_prestador_test.dart` (`AgendaPrestadorProvider`), `test/telas_prestador_test.dart` (testes de tela), `test/checkin_test.dart` (check-in) e `test/checkin_paciente_test.dart` (check-in na tela do paciente). Ajudantes compartilhados em `test/ajudantes_teste.dart`.
 
 **Feito:**
 - ✅ Testes da lista de espera do prestador.
@@ -136,10 +136,11 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 - ✅ Testes de tela para marcar falta, realizado e abrir/fechar horário (PR #26).
 - ✅ Check-in por QR Code, passo 1: regra da janela (1h antes até 30 min depois), campos `codigo_checkin` e `data_checkin` (proposta), `CheckinRepository` com o mock e testes. Ainda sem tela e sem pacote novo.
 - ✅ Check-in por QR Code, passo 3: tela que lê o QR com a câmera (`mobile_scanner`), botão na Agenda, etiqueta "Chegou às..." no cartão e linha "Check-in" no detalhe do atendimento. A permissão de câmera já vem no pacote (não mexe no `AndroidManifest.xml`).
+- ✅ Check-in por QR Code, passo 2: botão "Fazer check-in" em Meus agendamentos (só dentro da janela, também em "Anteriores" para quem está atrasado) e painel com o QR (`qr_flutter`). Funciona sem internet, com a cópia offline dos agendamentos. Depois do check-in, mostra "Check-in às...".
 
 **Próximas tarefas:**
 - **Lista de espera no Supabase** (`SupabaseListaEsperaRepository`): tabela `lista_espera` e funções no `supabase/schema.sql`. Hoje a fila fica no mock, copiada pelo espelho. Precisa combinar com o grupo.
-- **Check-in por QR Code**: o paciente mostra o QR e o prestador lê, ou o contrário. A presença é registrada sozinha. **Proposta aprovada** em `docs/propostas/checkin-qrcode.md`. Passos 1 e 3 feitos; faltam o QR do paciente (passo 2, tela da Parte 3) e o Supabase (passo 4).
+- **Check-in por QR Code**: o paciente mostra o QR e o prestador lê, ou o contrário. A presença é registrada sozinha. **Proposta aprovada** em `docs/propostas/checkin-qrcode.md`. Passos 1, 2 e 3 feitos: já funciona de ponta a ponta com o mock. Falta o Supabase (passo 4).
 - Manter os dados de exemplo coerentes com o banco do time. Os campos que ainda não existem levam `// proposta: ainda não está no banco`.
 
 ---
@@ -174,6 +175,7 @@ Cada um tem **um dono**. Quem precisar mudar algo nele combina com o dono antes,
 | `timezone` | 0.11.2 | Agendar os lembretes no fuso de Recife | 3 |
 | `supabase_flutter` | 2.18.3 | Banco real da apresentação no app (catálogo e agendamentos), ver `supabase/LEIA-ME.md` | demonstração |
 | `mobile_scanner` | 7.5.0 | Ler o QR Code do check-in com a câmera (usa o ML Kit do Google; já traz a permissão de câmera) | 4 |
+| `qr_flutter` | 4.1.0 | Desenhar o QR Code do check-in na tela do paciente (só Dart, sem câmera nem internet) | 4 |
 
 ## Opções para demonstração
 
@@ -186,7 +188,7 @@ Cada um tem **um dono**. Quem precisar mudar algo nele combina com o dono antes,
 ## Como trabalhar sem atrapalhar os outros
 
 1. **Usem Git e GitHub.** Cada pessoa trabalha numa *branch* com o nome da sua parte, por exemplo `parte2-calendario`, e junta na `main` por *pull request*. Para trazer o que entrou na `main`, use `git pull --no-rebase origin main`.
-2. Antes de juntar, rodem `flutter analyze` e `flutter test`. Os dois têm que passar. Hoje estão: **0 problemas e 161 testes passando**.
+2. Antes de juntar, rodem `flutter analyze` e `flutter test`. Os dois têm que passar. Hoje estão: **0 problemas e 166 testes passando**.
 3. As telas **nunca** usam o mock direto. Elas usam a interface do repositório. É isso que permite trocar o mock pelo Supabase sem mexer em tela.
 4. Use as cores e os estilos de `lib/theme/`. Nada de cor solta no código.
 5. Antes de instalar qualquer pacote, avise o grupo: diga o que é e para que serve. Depois de aprovado, acrescente na tabela de pacotes acima.
