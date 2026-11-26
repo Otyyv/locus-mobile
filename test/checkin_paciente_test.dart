@@ -8,6 +8,7 @@ import 'package:locus_mobile/data/mock_database.dart';
 import 'package:locus_mobile/models/agendamento.dart';
 import 'package:locus_mobile/providers/agendamentos_paciente_provider.dart';
 import 'package:locus_mobile/repositories/mock/mock_agendamento_repository.dart';
+import 'package:locus_mobile/repositories/mock/mock_checkin_repository.dart';
 import 'package:locus_mobile/repositories/mock/mock_lista_espera_repository.dart';
 import 'package:locus_mobile/screens/paciente/agendamentos_screen.dart';
 import 'package:locus_mobile/utils/checkin_qr.dart';
@@ -44,15 +45,19 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  /// Abre "Meus agendamentos" da Maria e espera carregar.
-  Future<void> abrirAgendamentos(WidgetTester tester) async {
+  /// Abre "Meus agendamentos" do [usuario] (a Maria, se não disser) e
+  /// espera carregar.
+  Future<void> abrirAgendamentos(
+    WidgetTester tester, {
+    int usuario = maria,
+  }) async {
     tamanhoDeCelular(tester);
     await tester.pumpWidget(
       ChangeNotifierProvider(
         create: (_) => AgendamentosPacienteProvider(
           MockAgendamentoRepository(db),
           MockListaEsperaRepository(db),
-          maria,
+          usuario,
         ),
         child: const MaterialApp(home: AgendamentosScreen()),
       ),
@@ -144,5 +149,38 @@ void main() {
     await abrirAgendamentos(tester);
 
     expect(botaoCheckin, findsNothing);
+  });
+
+  // O roteiro da apresentação (docs/DEMONSTRACAO.md), de ponta a ponta:
+  // com DEMO_CHECKIN, o João vê o botão, abre o QR e o Lucas aceita o QR.
+  testWidgets('modo demonstração: o João mostra o QR e o Lucas aceita', (
+    tester,
+  ) async {
+    const joao = 2;
+    const fisioOrtopedica = 13; // serviço do Lucas
+    db = criarDadosDeExemplo(demoCheckin: true);
+
+    await abrirAgendamentos(tester, usuario: joao);
+    expect(botaoCheckin, findsOneWidget);
+    await tester.tap(botaoCheckin);
+    await tester.pumpAndSettle();
+
+    final atendimento = db.agendamentos.firstWhere(
+      (a) =>
+          a.idUsuario == joao &&
+          a.status.isAtivo &&
+          db.ofertaDoAgendamento(a) == fisioOrtopedica,
+    );
+    final qr = CheckinQr.conteudo(atendimento);
+    expect(find.byKey(ValueKey(qr)), findsOneWidget);
+
+    // runAsync: o repositório roda com o relógio de verdade.
+    final resultado = await tester.runAsync(
+      () =>
+          MockCheckinRepository(db)
+              .registrar(idInstituicaoServico: fisioOrtopedica, conteudoQr: qr),
+    );
+    expect(resultado!.jaTinhaFeito, isFalse);
+    expect(resultado.atendimento.paciente.id, joao);
   });
 }

@@ -123,9 +123,9 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 - `lib/providers/agenda_prestador_provider.dart` e `lib/providers/lista_espera_prestador_provider.dart`
 - `lib/repositories/lista_espera_repository.dart` e `lib/repositories/mock/mock_lista_espera_repository.dart`
 - `lib/models/lista_espera.dart` e `lib/models/visoes/item_lista_espera.dart`
-- `lib/data/mock_database.dart` e `lib/data/dados_exemplo.dart`: o "banco" em memória e os dados de exemplo.
+- `lib/data/mock_database.dart` e `lib/data/dados_exemplo.dart`: o "banco" em memória e os dados de exemplo (inclusive o modo demonstração do check-in, `DEMO_CHECKIN`).
 - **Check-in por QR Code:** `lib/repositories/checkin_repository.dart`, `lib/repositories/mock/mock_checkin_repository.dart`, `lib/utils/checkin_qr.dart` (monta e lê o texto do QR) e `lib/screens/paciente/checkin_qr_sheet.dart` (painel com o QR do paciente; fica na pasta do paciente, mas é da Parte 4).
-- **Testes:** `test/lista_espera_prestador_test.dart` (fila do serviço, oferta de vaga, `ListaEsperaPrestadorProvider` e espelho dos horários), `test/agenda_prestador_test.dart` (`AgendaPrestadorProvider`), `test/telas_prestador_test.dart` (testes de tela), `test/checkin_test.dart` (check-in) e `test/checkin_paciente_test.dart` (check-in na tela do paciente). Ajudantes compartilhados em `test/ajudantes_teste.dart`.
+- **Testes:** `test/lista_espera_prestador_test.dart` (fila do serviço, oferta de vaga, `ListaEsperaPrestadorProvider` e espelho dos horários), `test/agenda_prestador_test.dart` (`AgendaPrestadorProvider`), `test/telas_prestador_test.dart` (testes de tela), `test/checkin_test.dart` (check-in) `test/checkin_paciente_test.dart` (check-in na tela do paciente e o roteiro da demonstração de ponta a ponta) e `test/demo_checkin_test.dart` (modo demonstração). Ajudantes compartilhados em `test/ajudantes_teste.dart`.
 
 **Feito:**
 - ✅ Testes da lista de espera do prestador.
@@ -136,7 +136,8 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 - ✅ Testes de tela para marcar falta, realizado e abrir/fechar horário (PR #26).
 - ✅ Check-in por QR Code, passo 1: regra da janela (1h antes até 30 min depois), campos `codigo_checkin` e `data_checkin` (proposta), `CheckinRepository` com o mock e testes. Ainda sem tela e sem pacote novo.
 - ✅ Check-in por QR Code, passo 3: tela que lê o QR com a câmera (`mobile_scanner`), botão na Agenda, etiqueta "Chegou às..." no cartão e linha "Check-in" no detalhe do atendimento. A permissão de câmera já vem no pacote (não mexe no `AndroidManifest.xml`).
-- ✅ Check-in por QR Code, passo 2: botão "Fazer check-in" em Meus agendamentos (só dentro da janela, também em "Anteriores" para quem está atrasado) e painel com o QR (`qr_flutter`). Funciona sem internet, com a cópia offline dos agendamentos. Depois do check-in, mostra "Check-in às...".
+- ✅ Check-in por QR Code, passo 2: botão "Fazer check-in" em Meus agendamentos (só dentro da janela, também em "Anteriores" para quem está atrasado) e painel com o QR (`qr_flutter`). Funciona sem internet, com a cópia offline dos agendamentos. Depois do check-in, mostra "Check-in às..." (PR #31).
+- ✅ Modo demonstração do check-in (`DEMO_CHECKIN`) e o roteiro da apresentação em `docs/DEMONSTRACAO.md` (PR #32).
 
 **Próximas tarefas:**
 - **Lista de espera no Supabase** (`SupabaseListaEsperaRepository`): tabela `lista_espera` e funções no `supabase/schema.sql`. Hoje a fila fica no mock, copiada pelo espelho. Precisa combinar com o grupo.
@@ -184,11 +185,12 @@ Cada um tem **um dono**. Quem precisar mudar algo nele combina com o dono antes,
 | `flutter run --dart-define=SIMULAR_OFFLINE=true` | Simula a falta de internet no catálogo, nos agendamentos e nos avisos. Rode antes uma vez com conexão, para salvar as cópias. |
 | `flutter run --dart-define=INATIVIDADE_MINUTOS=1` | Encerra a sessão após 1 minuto sem uso, em vez de 15. |
 | `flutter run --dart-define=LEMBRETE_TESTE=true` | Agenda um lembrete de teste para 1 minuto depois de abrir a agenda. |
+| `flutter run --dart-define=DEMO_CHECKIN=true` | O atendimento do João com o Lucas começa 15 minutos depois de abrir o app, para mostrar o check-in por QR Code ao vivo. Roteiro em `docs/DEMONSTRACAO.md`. |
 
 ## Como trabalhar sem atrapalhar os outros
 
 1. **Usem Git e GitHub.** Cada pessoa trabalha numa *branch* com o nome da sua parte, por exemplo `parte2-calendario`, e junta na `main` por *pull request*. Para trazer o que entrou na `main`, use `git pull --no-rebase origin main`.
-2. Antes de juntar, rodem `flutter analyze` e `flutter test`. Os dois têm que passar. Hoje estão: **0 problemas e 166 testes passando**.
+2. Antes de juntar, rodem `flutter analyze` e `flutter test`. Os dois têm que passar. Hoje estão: **0 problemas e 174 testes passando**.
 3. As telas **nunca** usam o mock direto. Elas usam a interface do repositório. É isso que permite trocar o mock pelo Supabase sem mexer em tela.
 4. Use as cores e os estilos de `lib/theme/`. Nada de cor solta no código.
 5. Antes de instalar qualquer pacote, avise o grupo: diga o que é e para que serve. Depois de aprovado, acrescente na tabela de pacotes acima.
