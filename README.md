@@ -23,7 +23,16 @@ A responsável pelos agendamentos relatou três dores principais:
 | Demora nas respostas | **Agendamento instantâneo**: havendo vaga, o paciente escolhe data e horário e o agendamento é confirmado na hora. |
 | Vagas limitadas | **Lista de espera automática**: sem vagas, o paciente entra na fila. Quando uma vaga abre (cancelamento ou oferta do prestador), o 1º da fila recebe um aviso. |
 | Faltas | **Confirmação de presença** pelo paciente (a partir de 48h antes), **cancelamento com antecedência** (até 24h antes) e **registro de falta** pelo prestador. |
-| Mensagens soltas no WhatsApp | **Avisos dentro do app**: confirmação, lembrete, cancelamento e vaga liberada. |
+| Mensagens soltas no WhatsApp | **Avisos dentro do app**: confirmação, lembrete, cancelamento e vaga liberada, além de **lembretes por notificação** no celular. |
+| Conferir quem chegou na recepção | **Check-in por QR Code**: o paciente mostra o QR no celular e o prestador lê com a câmera. A agenda mostra quem chegou e a que horas. |
+
+### Por que um app (e não só um site)?
+O site informa; **o app vai até o paciente** e usa o que só o celular tem:
+- **Notificações** (lembretes de consulta) e **avisos** de vaga liberada;
+- **Câmera** (foto do encaminhamento e leitura do QR do check-in);
+- **Digital** para entrar;
+- **Calendário do celular**;
+- **Funciona sem internet** (catálogo, agendamentos e avisos ficam salvos no aparelho).
 
 Escopo do MVP: **uma instituição (UNIT-PE)**, sem mapa e sem geolocalização.
 
@@ -31,22 +40,37 @@ Escopo do MVP: **uma instituição (UNIT-PE)**, sem mapa e sem geolocalização.
 
 ## Funcionalidades
 
+### Acesso (todos)
+- Login e cadastro, com **senha forte**
+- **Sessão segura:** guardada com criptografia no aparelho e encerrada após 15 min sem uso
+- **Entrar com a digital**
+- **Perfil** e **Editar perfil** (nome, telefone e troca de senha)
+
 ### Paciente (comunidade externa, aluno ou funcionário)
-- Login e cadastro
 - **Início:** saudação, próximo agendamento (com "Confirmar presença"), especialidades e avisos recentes
-- **Serviços:** lista com filtros por especialidade e por custo (gratuito, preço social, pago)
+- **Serviços:** busca (sem acento, várias palavras) e filtros por especialidade e por custo (gratuito, preço social, pago)
 - **Ficha do serviço:** descrição, público, custo, orientações, profissionais e situação das vagas
 - **Escolha de horário:** faixa de datas e horários do dia (ocupados bloqueados)
-- **Confirmação** com observações e **tela de sucesso**
+- **Confirmação** com observações e **foto do encaminhamento** (câmera ou galeria)
+- **Tela de sucesso** com **"Adicionar ao calendário do celular"**
 - **Meus agendamentos:** próximos (confirmar presença / cancelar), anteriores e listas de espera com a posição
-- **Avisos** e **Perfil**
+- **Check-in por QR Code:** na hora do atendimento, o botão "Fazer check-in" mostra o QR para o prestador ler
+- **Lembretes por notificação:** quando a confirmação de presença abre (48h antes) e na véspera (24h antes)
+- **Avisos**
+- **Sem internet:** o catálogo, os agendamentos e os avisos continuam aparecendo; confirmar presença e cancelar entram numa fila e são enviados quando a conexão volta
 
 ### Prestador de serviço (estudante ou docente supervisor)
-- **Agenda do dia** com navegação por data
+- **Agenda do dia** com navegação por data, mostrando quem **chegou** (check-in)
+- **Check-in por QR Code:** lê o QR do paciente com a câmera
 - **Detalhe do atendimento:** marcar como **realizado** ou **falta**
 - **Horários:** abrir e fechar horários de atendimento
-- **Lista de espera:** fila em ordem e "Oferecer vaga ao 1º da fila"
-- **Avisos** e **Perfil**
+- **Lista de espera:** fila em ordem, "Oferecer vaga ao 1º da fila" e **tirar da fila** quem desistiu
+- **Avisos**
+
+### Próximas versões (ainda não implementadas)
+- Aviso de chegada por **localização**
+- **Notificações push** enviadas pelo servidor (hoje os avisos e lembretes são gerados no próprio app)
+- Check-in e lista de espera no **Supabase** (hoje funcionam com os dados de exemplo)
 
 ---
 
@@ -59,6 +83,17 @@ Escopo do MVP: **uma instituição (UNIT-PE)**, sem mapa e sem geolocalização.
 | [go_router](https://pub.dev/packages/go_router) | Navegação, abas e proteção das telas por login/perfil |
 | [google_fonts](https://pub.dev/packages/google_fonts) | Fontes Sora e Inter do design system |
 | [intl](https://pub.dev/packages/intl) | Datas e valores em português |
+| [supabase_flutter](https://pub.dev/packages/supabase_flutter) | Banco real (opcional): catálogo e agendamentos |
+| [flutter_secure_storage](https://pub.dev/packages/flutter_secure_storage) | Sessão e cópias offline criptografadas no aparelho |
+| [shared_preferences](https://pub.dev/packages/shared_preferences) | Cópia local do catálogo (sem internet) |
+| [local_auth](https://pub.dev/packages/local_auth) | Entrar com a digital |
+| [image_picker](https://pub.dev/packages/image_picker) | Foto do encaminhamento (câmera ou galeria) |
+| [add_2_calendar](https://pub.dev/packages/add_2_calendar) | Adicionar a consulta ao calendário do celular |
+| [flutter_local_notifications](https://pub.dev/packages/flutter_local_notifications) + [timezone](https://pub.dev/packages/timezone) | Lembretes de consulta no fuso de Recife |
+| [mobile_scanner](https://pub.dev/packages/mobile_scanner) | Ler o QR Code do check-in com a câmera |
+| [qr_flutter](https://pub.dev/packages/qr_flutter) | Desenhar o QR Code do check-in |
+
+Cada pacote foi aprovado pelo grupo antes de entrar (veja a tabela em `docs/DIVISAO_EQUIPE.md`).
 
 O app usa **dados de exemplo (mock)** e, opcionalmente, um **banco real no Supabase** (veja [Banco de dados](#banco-de-dados-supabase)).
 
@@ -115,6 +150,10 @@ Com o app rodando, salvar um arquivo atualiza a tela em 1 a 2 segundos (*hot rel
 > ⚠️ Na primeira vez que o app abre, ele baixa as fontes Sora e Inter, por isso o **celular precisa de internet**. Depois elas ficam guardadas no aparelho.
 >
 > ⚠️ A primeira compilação pode pedir o **NDK**. Se aparecer o erro `NDK ... not found`, instale-o pelo Android Studio (SDK Manager → SDK Tools → NDK) ou pela linha de comando do SDK.
+>
+> ⚠️ Com um Flutter mais novo que o 3.47 (ex.: 3.50), o build pode reclamar da versão do *Android Gradle Plugin*. Rode com `flutter run --android-skip-build-dependency-validation`.
+>
+> 💡 Num celular simples, o modo de desenvolvimento pode demorar para abrir (o Android chega a avisar "não está respondendo"). Para ver o app na velocidade real, use `flutter run --release`.
 
 ### 5. Rodar os testes automáticos
 
@@ -122,7 +161,11 @@ Com o app rodando, salvar um arquivo atualiza a tela em 1 a 2 segundos (*hot rel
 flutter test
 ```
 
-Os testes conferem as regras de negócio: prazos, vagas, lista de espera, cancelamento, registro de falta e abertura/fechamento de horários.
+São mais de 160 testes. Eles conferem:
+- as **regras de negócio**: prazos, vagas, lista de espera, cancelamento, registro de falta, abertura/fechamento de horários e a janela do check-in;
+- o **funcionamento sem internet**: cópias locais e a fila de ações enviada quando a conexão volta;
+- o **login seguro**, a digital e o editar perfil;
+- **telas** do prestador e do paciente, "tocando" nelas como um usuário (ex.: tirar da fila, marcar falta, ler o QR do check-in).
 
 ---
 
@@ -137,6 +180,8 @@ A tela de login tem um painel **MODO DEMONSTRAÇÃO**: tocar em um usuário pree
 | Prestador: docente de Psicologia (Psicoterapia individual) | `carla@exemplo.com` | `123456` |
 | Prestador: estudante de Fisioterapia (Fisioterapia ortopédica) | `lucas@exemplo.com` | `123456` |
 
+**Para apresentar o app**, siga o roteiro em [`docs/DEMONSTRACAO.md`](docs/DEMONSTRACAO.md): preparação no dia, o que mostrar com cada conta e o **check-in por QR Code ao vivo** (opção `--dart-define=DEMO_CHECKIN=true`, em que o atendimento do João com o Lucas começa 15 minutos depois de abrir o app).
+
 **Sobre os dados de exemplo** (todos fictícios, em `lib/data/dados_exemplo.dart`):
 - 8 serviços nas 4 especialidades, gratuitos ou a preço social, com 2 a 3 profissionais cada.
 - Horários em dias úteis, de 4 semanas atrás até 14 dias à frente, **gerados a partir da data de hoje**.
@@ -150,7 +195,7 @@ A tela de login tem um painel **MODO DEMONSTRAÇÃO**: tocar em um usuário pree
 
 ```
 lib/
-├── main.dart              # ponto de entrada; ESCOLHE os repositórios (mock ou HTTP)
+├── main.dart              # ponto de entrada; ESCOLHE os repositórios (mock ou Supabase)
 ├── app.dart               # MaterialApp com tema e rotas
 ├── theme/                 # design system: cores, espaçamentos, textos e ThemeData
 ├── widgets/               # componentes reutilizáveis (LocusButton, LocusTextField,
@@ -158,18 +203,24 @@ lib/
 ├── models/                # modelos que espelham o banco (com fromJson/toJson)
 │   └── visoes/            # "objetos de tela": juntam dados de várias tabelas
 ├── repositories/          # INTERFACES de acesso a dados (contratos)
-│   └── mock/              # implementações com dados de exemplo + regras de negócio
+│   ├── mock/              # implementações com dados de exemplo + regras de negócio
+│   ├── supabase/          # implementações com o banco real (opcional)
+│   ├── cache/             # cópias locais e fila de ações para funcionar sem internet
+│   └── sessao/            # sessão criptografada e digital
 ├── data/                  # dados de exemplo e "banco" em memória do mock
 ├── providers/             # estado das telas (ChangeNotifier)
 ├── routes/                # rotas (go_router) e proteção por login/perfil
 ├── screens/
-│   ├── auth/              # login e cadastro
-│   ├── paciente/          # início, serviços, horários, agendamentos...
-│   ├── prestador/         # agenda, atendimento, horários, lista de espera
+│   ├── auth/              # login, cadastro e desbloqueio com a digital
+│   ├── paciente/          # início, serviços, horários, agendamentos, QR do check-in...
+│   ├── prestador/         # agenda, atendimento, horários, lista de espera, leitura do QR
 │   ├── comum/             # avisos e perfil (usados pelos dois perfis)
 │   └── demo/              # demonstração do design system
-└── utils/                 # regras de prazo, formatadores e validadores
+├── services/              # lembretes de consulta (notificações no celular)
+└── utils/                 # regras de prazo, formatadores, validadores e o texto do QR
 test/                      # testes automáticos
+docs/                      # divisão da equipe, histórico, propostas e roteiro de demonstração
+supabase/                  # banco real: tabelas, funções com as regras e dados de exemplo
 ```
 
 ### Como as camadas conversam
@@ -198,6 +249,8 @@ As telas **só conhecem as interfaces**. Por isso, trocar o mock pelo Supabase n
 | Cancelamento pelo paciente só até **24h antes** (provisório) | `utils/regras_negocio.dart` |
 | Confirmação de presença a partir de **48h antes** | `utils/regras_negocio.dart` |
 | Só o prestador marca **realizado** ou **falta** (e só depois do horário) | telas do prestador + `regras_negocio.dart` |
+| **Check-in** de **1 hora antes** até **30 minutos depois** do início; só o prestador do serviço lê o QR; ler de novo só mostra a hora da primeira leitura | `utils/regras_negocio.dart` + `mock_checkin_repository.dart` |
+| O prestador pode **tirar da fila** quem desistiu ou não respondeu (o paciente recebe um aviso) | `mock_lista_espera_repository.dart` |
 
 Os prazos ficam em constantes em `lib/utils/regras_negocio.dart`. Para mudar a regra das 24h, basta alterar `antecedenciaMinimaCancelamento`.
 
@@ -206,6 +259,8 @@ Os prazos ficam em constantes em `lib/utils/regras_negocio.dart`. Para mudar a r
 ## Banco de dados (Supabase)
 
 O app pode ler e gravar num banco real no **Supabase**: serviços, profissionais, horários e agendamentos. As regras de negócio também ficam no banco, em funções. Login, lista de espera e avisos continuam com os dados de exemplo do app.
+
+> ⚠️ **O check-in por QR Code ainda não funciona com o Supabase** (os agendamentos do banco não têm o código do QR). Para mostrar o check-in, use os dados de exemplo.
 
 - **Sem o arquivo `supabase.json`:** o app roda só com os dados de exemplo (mock).
 - **Com o arquivo:** `flutter run --dart-define-from-file=supabase.json`.
@@ -224,6 +279,8 @@ Os itens abaixo **ainda não existem no modelo do time** e estão marcados no c�
 | Status `falta` em `agendamento` | Registro de falta pelo prestador |
 | Tabela `lista_espera` | Fila de espera por serviço (`aguardando`, `vaga_ofertada`, `atendido`, `desistiu`) |
 | Tabela `aviso` | Avisos dentro do app (substituem o WhatsApp) |
+| `agendamento.codigo_checkin` | Código aleatório que vai dentro do QR do check-in |
+| `agendamento.data_checkin` | Hora em que o paciente chegou (check-in) |
 
 ---
 
