@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
-/// Estilos de texto do Locus.
+/// Estilos de texto do vitta.
 ///
 /// Sora (primária): títulos, logo e botões.
 /// Inter (secundária): textos corridos, legendas e campos.

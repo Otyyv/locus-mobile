@@ -5,9 +5,9 @@ import '../theme/app_spacing.dart';
 
 enum LocusButtonVariante { primario, secundario }
 
-/// Botão padrão do Locus.
+/// Botão padrão do Vitta.
 ///
-/// - `LocusButton(...)`: primário (fundo verde).
+/// - `LocusButton(...)`: primário (fundo com o degradê da marca).
 /// - `LocusButton.secundario(...)`: ghost (borda verde, fundo transparente).
 ///
 /// O texto é sempre exibido em CAIXA ALTA. Com `carregando: true` o botão
@@ -73,10 +73,34 @@ class LocusButton extends StatelessWidget {
 
     final acao = carregando ? null : onPressed;
 
-    // As cores e formatos vêm do tema (lib/theme/app_theme.dart).
-    final botao = _primario
-        ? ElevatedButton(onPressed: acao, child: conteudo)
-        : OutlinedButton(onPressed: acao, child: conteudo);
+    // As cores e formatos vêm do tema (lib/theme/app_theme.dart). O botão
+    // primário habilitado ganha o degradê da marca por baixo, e o fundo do
+    // tema fica transparente para o degradê aparecer.
+    final Widget botao;
+    if (!_primario) {
+      botao = OutlinedButton(onPressed: acao, child: conteudo);
+    } else if (acao == null) {
+      botao = ElevatedButton(onPressed: acao, child: conteudo);
+    } else {
+      botao = DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: AppColors.degradeMarca,
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.sm)),
+        ),
+        child: ElevatedButton(
+          onPressed: acao,
+          style: ButtonStyle(
+            backgroundColor: WidgetStateProperty.resolveWith(
+              (estados) => estados.contains(WidgetState.pressed)
+                  ? AppColors.toqueEscuro
+                  : AppColors.transparente,
+            ),
+            shadowColor: const WidgetStatePropertyAll(AppColors.transparente),
+          ),
+          child: conteudo,
+        ),
+      );
+    }
 
     return expandido ? SizedBox(width: double.infinity, child: botao) : botao;
   }

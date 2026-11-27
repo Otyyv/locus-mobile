@@ -58,6 +58,7 @@ class _DesignSystemDemoScreenState extends State<DesignSystemDemoScreen> {
             runSpacing: AppSpacing.xs,
             children: [
               _Amostra('verde', AppColors.verde),
+              _Amostra('verde-azulado', AppColors.verdeAzulado),
               _Amostra('fundo', AppColors.fundo),
               _Amostra('superfície', AppColors.superficie),
               _Amostra('texto', AppColors.texto),
