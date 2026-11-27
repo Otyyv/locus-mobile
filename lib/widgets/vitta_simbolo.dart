@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 
-/// Símbolo da marca vitta: um batimento que termina num coração.
+import '../theme/app_colors.dart';
+
+/// Símbolo da marca vitta: o "i" do nome desenhado como um batimento
+/// cardíaco (o "sensor de vida"), com o pingo em cima.
 ///
-/// Desenhado no próprio Flutter (sem pacote de imagem), com a mesma
-/// geometria do ícone do app. Por padrão usa a cor primária do tema.
+/// É o mesmo desenho do ícone do app. Desenhado no próprio Flutter, sem
+/// pacote de imagem. Sem [color], usa o degradê da marca; com [color],
+/// fica de uma cor só.
 class VittaSimbolo extends StatelessWidget {
   const VittaSimbolo({super.key, this.size = 32, this.color});
 
@@ -12,47 +16,76 @@ class VittaSimbolo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cor = color ?? Theme.of(context).colorScheme.primary;
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(painter: _VittaPainter(cor)),
+      child: CustomPaint(painter: _SimboloPainter(color)),
     );
   }
 }
 
-class _VittaPainter extends CustomPainter {
-  _VittaPainter(this.cor);
+class _SimboloPainter extends CustomPainter {
+  _SimboloPainter(this.cor);
 
-  final Color cor;
+  final Color? cor;
+
+  // Pontos do batimento numa grade de 100 x 100 (pico ao centro-esquerda).
+  static const _pontos = [
+    Offset(8, 62),
+    Offset(30, 62),
+    Offset(44, 30),
+    Offset(58, 82),
+    Offset(68, 62),
+    Offset(92, 62),
+  ];
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100;
-    final traco = Paint()
-      ..color = cor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 8 * s
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final batimento = Path()
-      ..moveTo(6 * s, 52 * s)
-      ..lineTo(22 * s, 52 * s)
-      ..lineTo(30 * s, 36 * s)
-      ..lineTo(40 * s, 68 * s)
-      ..lineTo(48 * s, 50 * s)
-      ..lineTo(56 * s, 50 * s);
-    canvas.drawPath(batimento, traco);
-    final coracao = Path()
-      ..moveTo(78 * s, 70 * s)
-      ..cubicTo(60 * s, 58 * s, 58 * s, 40 * s, 68 * s, 40 * s)
-      ..cubicTo(73 * s, 40 * s, 76 * s, 43 * s, 78 * s, 47 * s)
-      ..cubicTo(80 * s, 43 * s, 83 * s, 40 * s, 88 * s, 40 * s)
-      ..cubicTo(98 * s, 40 * s, 96 * s, 58 * s, 78 * s, 70 * s)
-      ..close();
-    canvas.drawPath(coracao, Paint()..color = cor);
+    desenharPulso(
+      canvas,
+      pontos: [for (final p in _pontos) p * s],
+      espessura: 7 * s,
+      pingo: const Offset(44, 14) * s,
+      raioPingo: 7 * s,
+      area: Offset.zero & size,
+      cor: cor,
+    );
   }
 
   @override
-  bool shouldRepaint(_VittaPainter oldDelegate) => oldDelegate.cor != cor;
+  bool shouldRepaint(_SimboloPainter oldDelegate) => oldDelegate.cor != cor;
+}
+
+/// Desenha o batimento ([pontos]) e o pingo. Usado pelo símbolo e pelo
+/// "i" do logo. Sem [cor], usa o degradê da marca dentro de [area].
+void desenharPulso(
+  Canvas canvas, {
+  required List<Offset> pontos,
+  required double espessura,
+  required Offset pingo,
+  required double raioPingo,
+  required Rect area,
+  Color? cor,
+}) {
+  final traco = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = espessura
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
+  if (cor == null) {
+    traco.shader = AppColors.degradeMarca.createShader(area);
+  } else {
+    traco.color = cor;
+  }
+  final caminho = Path()..moveTo(pontos.first.dx, pontos.first.dy);
+  for (final p in pontos.skip(1)) {
+    caminho.lineTo(p.dx, p.dy);
+  }
+  canvas.drawPath(caminho, traco);
+  canvas.drawCircle(
+    pingo,
+    raioPingo,
+    Paint()..color = cor ?? AppColors.verdeAzulado,
+  );
 }

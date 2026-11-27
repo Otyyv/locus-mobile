@@ -1,10 +1,9 @@
-import 'dart:ui' show Color;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz_dados;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../theme/app_colors.dart';
 import '../utils/lembretes_agendamento.dart';
 
 /// Parte 3: lembretes de consulta como notificações do próprio celular
@@ -39,10 +38,10 @@ class LembretesNotificacoes implements Lembretes {
           'Avisos de confirmação de presença e da véspera do atendimento.',
       importance: Importance.high,
       priority: Priority.high,
-      // Ícone próprio: só a silhueta do pino (o Android pinta de branco
-      // na barra de status) e o verde do Locus no círculo da notificação.
+      // Ícone próprio: só a silhueta do batimento (o Android pinta de
+      // branco na barra de status) e o verde do vitta no círculo.
       icon: 'ic_notificacao',
-      color: Color(0xFF94FB6B),
+      color: AppColors.verde,
     ),
   );
 

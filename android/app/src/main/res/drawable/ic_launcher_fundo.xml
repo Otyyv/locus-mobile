@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fundo do icone do app: degrade da marca vitta (verde para verde-azulado). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:startColor="#8BE37A"
+        android:endColor="#2BB3A6"
+        android:type="linear" />
+</shape>
