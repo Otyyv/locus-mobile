@@ -50,12 +50,21 @@ Isso apaga os agendamentos de teste e recria os horários a partir de hoje. Os d
 
 ## 4. Atualizar um banco que já existe
 
-Quando o `schema.sql` mudar (por exemplo, quando entrou o check-in), rode de novo no **SQL Editor**, nesta ordem:
+Use as **migrações** da pasta `supabase/migracoes/`, em ordem. Elas **só acrescentam** o que falta e **não apagam nenhum dado**; podem rodar mais de uma vez.
 
-1. o `schema.sql` inteiro;
-2. o `seed.sql` inteiro.
+| Migração | O que faz | No banco do grupo |
+|---|---|---|
+| `001_checkin.sql` | Check-in por QR Code: colunas `codigo_checkin` e `data_checkin` e a função `fazer_checkin` | ✅ Rodada em 27/11/2026 (129 agendamentos ganharam código) |
 
-⚠️ Isso **apaga e recria** as tabelas com os dados de exemplo. Agendamentos feitos em testes somem.
+Para rodar: **SQL Editor** → **New query** → cole o arquivo inteiro → **Run**. A última linha mostra uma conferência.
+
+> Rodar de novo o `schema.sql` inteiro também atualiza, mas **apaga e recria** todas as tabelas. Só faça isso num banco de testes.
+
+Com o `supabase.json` preenchido, o `test/supabase_checkin_integracao_test.dart` confere o check-in no banco de verdade (só lê; não muda nenhum dado):
+
+```bash
+flutter test test/supabase_checkin_integracao_test.dart
+```
 
 ## 5. Testar o check-in por QR Code
 

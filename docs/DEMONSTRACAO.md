@@ -67,4 +67,26 @@ Dá para juntar opções, por exemplo: `flutter run --release --dart-define=DEMO
 
 ## 5. Com o Supabase
 
-Com o `supabase.json`, o catálogo e os agendamentos vêm do banco real (veja `supabase/LEIA-ME.md`, inclusive o `select resetar_dados_demo();` antes de apresentar). **O check-in ainda não funciona com o Supabase** (os agendamentos do banco não têm o código do QR; é o passo 4 da proposta). Para mostrar o check-in, use o mock.
+Com o `supabase.json`, o catálogo, os agendamentos e o check-in vêm do banco real (veja `supabase/LEIA-ME.md`, inclusive o `select resetar_dados_demo();` antes de apresentar).
+
+**Para mostrar o check-in ao vivo, use o mock.** O `DEMO_CHECKIN` mexe só nos dados de exemplo: com o Supabase, o atendimento do João vem do banco, e para ele cair na janela do check-in alguém teria que rodar o comando SQL da seção 5 do `supabase/LEIA-ME.md` uns 15 minutos antes. Sugestão: apresente o app com o mock e mostre o Supabase no painel (tabelas, a coluna `codigo_checkin` e as funções com as regras).
+
+## 6. Apresentação à noite (19h às 22h)
+
+Simulado para segunda, 30/11, às 19h e às 21h30, com o mock e o `DEMO_CHECKIN`: tudo funciona nos dois horários.
+
+| O que mostrar | Com quem | À noite |
+|---|---|---|
+| Confirmar presença | Maria | ✅ Manicure de terça (dentro das 48h) |
+| Cancelar | Maria | ✅ Limpeza dental da semana seguinte |
+| Check-in por QR Code | João mostra, Lucas lê | ✅ Atendimento 15 min depois de abrir o app |
+| Marcar realizado ou falta | Carla | ✅ À noite, os atendimentos de hoje já passaram: 3 esperando registro |
+| Lista de espera e oferecer vaga | Carla | ✅ 3 pessoas na fila e horários livres nos próximos dias |
+
+**O relógio do check-in começa quando o app abre** (o atendimento do João começa 15 min depois e o check-in fecha 30 min depois disso). Como o horário exato do grupo não é certo:
+
+1. **Logo antes de começar**, feche o app por completo e abra de novo (os dados também voltam ao início).
+2. Mostre o check-in nos **primeiros 30 a 40 minutos**.
+3. Se passar do tempo, feche e abra o app de novo.
+
+> Se o app ficar **15 minutos parado** (esperando a vez do grupo), ele pede o login de novo. Isso **não apaga** os dados; só **fechar o app** apaga.
