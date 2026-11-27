@@ -70,7 +70,7 @@ Escopo do MVP: **uma instituição (UNIT-PE)**, sem mapa e sem geolocalização.
 ### Próximas versões (ainda não implementadas)
 - Aviso de chegada por **localização**
 - **Notificações push** enviadas pelo servidor (hoje os avisos e lembretes são gerados no próprio app)
-- Check-in e lista de espera no **Supabase** (hoje funcionam com os dados de exemplo)
+- Lista de espera, avisos e login no **Supabase** (hoje funcionam com os dados de exemplo)
 
 ---
 
@@ -260,7 +260,7 @@ Os prazos ficam em constantes em `lib/utils/regras_negocio.dart`. Para mudar a r
 
 O app pode ler e gravar num banco real no **Supabase**: serviços, profissionais, horários e agendamentos. As regras de negócio também ficam no banco, em funções. Login, lista de espera e avisos continuam com os dados de exemplo do app.
 
-> ⚠️ **O check-in por QR Code ainda não funciona com o Supabase** (os agendamentos do banco não têm o código do QR). Para mostrar o check-in, use os dados de exemplo.
+> O **check-in por QR Code** também funciona com o Supabase (função `fazer_checkin`, migração `supabase/migracoes/001_checkin.sql`). Para **demonstrar** o check-in ao vivo, use os dados de exemplo com `DEMO_CHECKIN` (veja `docs/DEMONSTRACAO.md`).
 
 - **Sem o arquivo `supabase.json`:** o app roda só com os dados de exemplo (mock).
 - **Com o arquivo:** `flutter run --dart-define-from-file=supabase.json`.

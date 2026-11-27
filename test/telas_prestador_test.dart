@@ -252,6 +252,15 @@ void main() {
     ) async {
       tamanhoDeCelular(tester);
       final sessao = await sessaoDaCarla(tester);
+      // A tela abre no primeiro dia com horários pela frente. Dependendo da
+      // hora do teste, esse dia pode não ter nenhum livre (ex.: sexta às 15h,
+      // só o das 16h, já reservado). Um horário livre daqui a 5 minutos
+      // garante que o dia aberto tenha pelo menos um.
+      criarHorarioLivre(
+        db,
+        psicoIndividual,
+        agoraSemSegundos().add(const Duration(minutes: 5)),
+      );
       await abrir(tester, const HorariosPrestadorScreen(), sessao: sessao);
       await tester.pumpAndSettle();
 

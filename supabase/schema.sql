@@ -4,8 +4,9 @@
 --  Como usar: no painel do Supabase, abra "SQL Editor", cole este
 --  arquivo inteiro e clique em "Run". Depois rode o seed.sql.
 --
---  O que fica aqui: catálogo (serviços, profissionais, horários) e
---  agendamentos. Login, lista de espera e avisos continuam no mock do app.
+--  O que fica aqui: catálogo (serviços, profissionais, horários),
+--  agendamentos e o check-in por QR Code. Login, lista de espera e avisos
+--  continuam no mock do app.
 --
 --  Segurança: o app usa a chave pública (anon). Ela só consegue LER as
 --  tabelas. Toda escrita passa pelas funções abaixo, que aplicam as
@@ -20,6 +21,24 @@ drop table if exists profissional cascade;
 drop table if exists instituicao_servico cascade;
 drop table if exists servico cascade;
 drop table if exists instituicao cascade;
+
+-- Código aleatório que vai dentro do QR do check-in (Parte 4). Mesmo
+-- alfabeto de lib/utils/checkin_qr.dart: letras e números sem os que se
+-- confundem (0/O, 1/I/L). Usa os bytes aleatórios de gen_random_uuid(),
+-- pulando os que guardam a versão do uuid.
+create or replace function gerar_codigo_checkin() returns text
+language plpgsql volatile as $$
+declare
+  alfabeto constant text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  bytes bytea := uuid_send(gen_random_uuid());
+  posicao int;
+  codigo text := '';
+begin
+  foreach posicao in array array[0, 1, 2, 3, 4, 5, 10, 11] loop
+    codigo := codigo || substr(alfabeto, get_byte(bytes, posicao) % length(alfabeto) + 1, 1);
+  end loop;
+  return codigo;
+end $$;
 
 create table instituicao (
   id_instituicao  int primary key,
@@ -79,7 +98,12 @@ create table agendamento (
   id_servico_horario int not null references servico_horario,
   status             text not null check (status in ('agendado','confirmado','cancelado','realizado','falta')),
   data_solicitacao   timestamptz not null default now(),
-  observacoes        text
+  observacoes        text,
+  -- proposta: ainda não está no banco (check-in por QR Code)
+  codigo_checkin     text not null default gerar_codigo_checkin(),
+  -- proposta: ainda não está no banco. Hora local de Recife em que o
+  -- paciente chegou (nula = ainda não fez check-in).
+  data_checkin       timestamp
 );
 
 -- Regra: cada horário gera no máximo um agendamento ativo.
@@ -275,6 +299,69 @@ begin
   update servico_horario set status = 'cancelado' where id_servico_horario = p_id_servico_horario;
 end $$;
 
+-- Check-in por QR Code (Parte 4): o prestador do serviço leu o QR do
+-- paciente. Mesmas regras e mensagens do MockCheckinRepository e de
+-- RegrasNegocio.podeFazerCheckin (de 1 hora antes até 30 minutos depois).
+-- Devolve true se o check-in já tinha sido feito (a hora continua a primeira).
+create or replace function fazer_checkin(
+  p_id_instituicao_servico int,
+  p_id_agendamento bigint,
+  p_codigo text
+) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare
+  v_a agendamento;
+  v_oferta int;
+  v_servico text;
+  v_inicio timestamp;
+  v_abertura timestamp;
+  v_agora timestamp := agora_recife();
+begin
+  select * into v_a from agendamento where id_agendamento = p_id_agendamento for update;
+  -- Mesma mensagem para "não existe" e "código errado": não dá pistas.
+  if not found or v_a.codigo_checkin is distinct from p_codigo then
+    raise exception 'QR Code inválido. Peça para o paciente abrir o QR pelo app.';
+  end if;
+
+  -- Regra: só o prestador do serviço do atendimento faz o check-in.
+  select sh.id_instituicao_servico, s.nome into v_oferta, v_servico
+  from servico_horario sh
+  join instituicao_servico o using (id_instituicao_servico)
+  join servico s using (id_servico)
+  where sh.id_servico_horario = v_a.id_servico_horario;
+  if v_oferta <> p_id_instituicao_servico then
+    raise exception 'Este atendimento é de %, não do seu serviço.', v_servico;
+  end if;
+
+  -- Já tinha feito: não é erro.
+  if v_a.data_checkin is not null then
+    return true;
+  end if;
+
+  -- Regra: atendimento ativo e dentro da janela.
+  if v_a.status not in ('agendado','confirmado') then
+    raise exception 'Este atendimento está como "%".',
+      case v_a.status
+        when 'cancelado' then 'Cancelado'
+        when 'realizado' then 'Realizado'
+        when 'falta' then 'Falta'
+        else v_a.status
+      end;
+  end if;
+  v_inicio := inicio_do_horario(v_a.id_servico_horario);
+  v_abertura := v_inicio - interval '1 hour';
+  if v_agora < v_abertura then
+    raise exception 'O check-in abre às % de %.',
+      to_char(v_abertura, 'HH24:MI'), to_char(v_abertura, 'DD/MM');
+  end if;
+  if v_agora > v_inicio + interval '30 minutes' then
+    raise exception 'O prazo do check-in deste atendimento já passou.';
+  end if;
+
+  update agendamento set data_checkin = v_agora where id_agendamento = p_id_agendamento;
+  return false;
+end $$;
+
 -- O app (chave anon) pode chamar só estas funções.
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on function agendar(int, int, text, boolean)   to anon, authenticated;
@@ -283,5 +370,6 @@ grant execute on function cancelar_agendamento(bigint)       to anon, authentica
 grant execute on function registrar_atendimento(bigint, text) to anon, authenticated;
 grant execute on function abrir_horario(int)                 to anon, authenticated;
 grant execute on function fechar_horario(int)                to anon, authenticated;
+grant execute on function fazer_checkin(int, bigint, text)   to anon, authenticated;
 grant execute on function agora_recife()                     to anon, authenticated;
 grant execute on function inicio_do_horario(int)             to anon, authenticated;

@@ -1,4 +1,5 @@
 import 'package:locus_mobile/data/mock_database.dart';
+import 'package:locus_mobile/models/enums.dart';
 import 'package:locus_mobile/models/horario_disponivel.dart';
 import 'package:locus_mobile/models/servico_horario.dart';
 
@@ -8,6 +9,31 @@ import 'package:locus_mobile/models/servico_horario.dart';
 DateTime agoraSemSegundos() {
   final n = DateTime.now();
   return DateTime(n.year, n.month, n.day, n.hour, n.minute);
+}
+
+/// Cria um horário LIVRE (disponível, sem paciente) no serviço [idOferta],
+/// começando em [inicio], e devolve o id dele. Serve para os testes não
+/// dependerem de haver horário livre na hora em que rodam.
+int criarHorarioLivre(MockDatabase db, int idOferta, DateTime inicio) {
+  String hora(DateTime d) =>
+      '${d.hour.toString().padLeft(2, '0')}:'
+      '${d.minute.toString().padLeft(2, '0')}';
+  final horario = HorarioDisponivel(
+    id: db.novoId(),
+    data: DateTime(inicio.year, inicio.month, inicio.day),
+    horaInicio: hora(inicio),
+    horaFim: hora(inicio.add(const Duration(hours: 1))),
+  );
+  db.horarios.add(horario);
+  final vaga = ServicoHorario(
+    id: db.novoId(),
+    idInstituicaoServico: idOferta,
+    idHorario: horario.id,
+    idProfissional: null,
+    status: StatusServicoHorario.disponivel,
+  );
+  db.servicoHorarios.add(vaga);
+  return vaga.id;
 }
 
 /// Muda o horário do agendamento [idAgendamento] para começar em [inicio].

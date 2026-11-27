@@ -32,6 +32,7 @@ import 'repositories/servico_repository.dart';
 import 'repositories/sessao/armazenamento_sessao.dart';
 import 'repositories/sessao/biometria.dart';
 import 'repositories/supabase/supabase_agendamento_repository.dart';
+import 'repositories/supabase/supabase_checkin_repository.dart';
 import 'repositories/supabase/supabase_servico_repository.dart';
 import 'widgets/monitor_inatividade.dart';
 
@@ -94,10 +95,16 @@ Future<void> main() async {
   final ListaEsperaRepository listaEsperaRepository = MockListaEsperaRepository(
     banco,
   );
-  // Parte 4: check-in por QR Code. Por enquanto só no mock: com o
-  // Supabase ligado, os agendamentos ainda não têm o código do QR
-  // (passo 4 de docs/propostas/checkin-qrcode.md).
-  final CheckinRepository checkinRepository = MockCheckinRepository(banco);
+  // Parte 4: check-in por QR Code. Com o Supabase, as regras ficam na
+  // função fazer_checkin (supabase/schema.sql); o agendamento completo
+  // é buscado pelo repositório de agendamentos.
+  final CheckinRepository checkinRepository = usarSupabase
+      ? SupabaseCheckinRepository(
+          Supabase.instance.client,
+          agendamentoRepository,
+          banco,
+        )
+      : MockCheckinRepository(banco);
   // Parte 3: copia local (criptografada) dos avisos.
   final AvisoRepository avisoRepository = CacheAvisoRepository(
     simularOffline
