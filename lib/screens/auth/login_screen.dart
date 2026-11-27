@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../data/dados_exemplo.dart';
 import '../../providers/sessao_provider.dart';
 import '../../repositories/repository_exception.dart';
 import '../../routes/rotas.dart';
@@ -59,14 +58,6 @@ class _LoginScreenState extends State<LoginScreen> {
     } finally {
       if (mounted) setState(() => _carregando = false);
     }
-  }
-
-  void _preencher(UsuarioDemo demo) {
-    setState(() {
-      _emailController.text = demo.email;
-      _senhaController.text = demo.senha;
-      _erro = null;
-    });
   }
 
   @override
@@ -162,74 +153,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.lg),
-                _PainelDemonstracao(onSelecionar: _preencher),
               ],
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Lista os usuários de exemplo. Tocar em um preenche e-mail e senha.
-/// (Remover quando o app usar a API real.)
-class _PainelDemonstracao extends StatelessWidget {
-  const _PainelDemonstracao({required this.onSelecionar});
-
-  final ValueChanged<UsuarioDemo> onSelecionar;
-
-  @override
-  Widget build(BuildContext context) {
-    return LocusCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.science_outlined,
-                color: AppColors.verde,
-                size: 18,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Text('MODO DEMONSTRAÇÃO', style: AppTextStyles.rotulo),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Toque em um usuário para preencher. Senha de todos: '
-            '${usuariosDemonstracao.first.senha}',
-            style: AppTextStyles.legenda,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          for (final demo in usuariosDemonstracao)
-            InkWell(
-              onTap: () => onSelecionar(demo),
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(demo.email, style: AppTextStyles.corpoForte),
-                          Text(demo.perfil, style: AppTextStyles.legenda),
-                        ],
-                      ),
-                    ),
-                    const Icon(
-                      Icons.chevron_right,
-                      color: AppColors.textoSecundario,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
       ),
     );
   }
