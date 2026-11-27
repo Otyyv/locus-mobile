@@ -45,6 +45,27 @@ void main() {
       );
     });
 
+    test('a migração 001 tem as mesmas funções do schema.sql', () {
+      final migracao = File('supabase/migracoes/001_checkin.sql')
+          .readAsStringSync();
+      String trecho(String texto, String nome) {
+        final inicio = texto.indexOf('create or replace function $nome(');
+        return texto.substring(inicio, texto.indexOf(r'end $$;', inicio));
+      }
+
+      for (final nome in ['gerar_codigo_checkin', 'fazer_checkin']) {
+        // Iguais, ignorando a diferença de fim de linha (Windows x Linux).
+        expect(
+          trecho(migracao, nome).replaceAll('\r\n', '\n'),
+          trecho(schema, nome).replaceAll('\r\n', '\n'),
+          reason: nome,
+        );
+      }
+      expect(migracao, contains('add column if not exists codigo_checkin'));
+      expect(migracao, contains('add column if not exists data_checkin'));
+      expect(migracao, isNot(contains('drop table')));
+    });
+
     test('o agendamento tem as colunas do check-in', () {
       expect(schema, contains('codigo_checkin     text not null default'));
       expect(schema, contains('data_checkin       timestamp'));
