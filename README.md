@@ -171,7 +171,7 @@ São mais de 160 testes. Eles conferem:
 
 ## Usuários de demonstração
 
-A tela de login tem um painel **MODO DEMONSTRAÇÃO**: tocar em um usuário preenche o e-mail e a senha.
+Para entrar, digite o e-mail e a senha de uma das contas abaixo.
 
 | Perfil | E-mail | Senha |
 |---|---|---|

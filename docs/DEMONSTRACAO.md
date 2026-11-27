@@ -21,7 +21,7 @@ Roteiro para apresentar o app ao vivo, com os dados de exemplo (mock).
 
 ## 2. Contas
 
-A tela de login tem o painel **MODO DEMONSTRAÇÃO**: tocar num usuário preenche o e-mail e a senha (`123456`).
+Digite o e-mail da conta (ex.: `maria@exemplo.com`) e a senha `123456`. A lista completa de e-mails está no `README.md`.
 
 | Conta | Perfil | Bom para mostrar |
 |---|---|---|

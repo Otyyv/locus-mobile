@@ -34,7 +34,7 @@ A história completa do projeto (etapas, decisões, Figma, apresentações) est�
 - Só o prestador marca realizado ou falta.
 - Check-in por QR Code de 1h antes até 30 min depois do início; só o prestador do serviço lê o QR (veja `docs/propostas/checkin-qrcode.md`).
 
-**Contas de exemplo:** `maria@exemplo.com` (paciente) e `carla@exemplo.com` (prestador). A tela de login tem atalhos para as duas.
+**Contas de exemplo:** `maria@exemplo.com` (paciente) e `carla@exemplo.com` (prestador). Senha `123456` (a tela de login não tem mais atalhos: digite e-mail e senha).
 
 ## Argumento do projeto (pedido do professor)
 
