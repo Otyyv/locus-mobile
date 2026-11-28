@@ -29,6 +29,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _senhaController = TextEditingController();
 
   bool _carregando = false;
+  bool _carregandoGoogle = false;
   String? _erro;
 
   @override
@@ -60,10 +61,28 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  /// Abre a página do Google no navegador e volta logado (só pacientes).
+  Future<void> _entrarComGoogle() async {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _carregandoGoogle = true;
+      _erro = null;
+    });
+    try {
+      await context.read<SessaoProvider>().entrarComGoogle();
+    } on RepositoryException catch (e) {
+      if (mounted) setState(() => _erro = e.mensagem);
+    } finally {
+      if (mounted) setState(() => _carregandoGoogle = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // Login seguro: avisa quando a saída foi automática, por inatividade.
     final expirou = context.watch<SessaoProvider>().saiuPorInatividade;
+    final aceitaGoogle = context.watch<SessaoProvider>().aceitaGoogle;
+    final ocupado = _carregando || _carregandoGoogle;
 
     return Scaffold(
       // Brilho verde suave no topo (como no Figma).
@@ -140,8 +159,30 @@ class _LoginScreenState extends State<LoginScreen> {
                 LocusButton(
                   label: 'Entrar',
                   carregando: _carregando,
-                  onPressed: _entrar,
+                  onPressed: ocupado ? null : _entrar,
                 ),
+                if (aceitaGoogle) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Row(
+                    children: [
+                      const Expanded(child: Divider(color: AppColors.borda)),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                        ),
+                        child: Text('ou', style: AppTextStyles.legenda),
+                      ),
+                      const Expanded(child: Divider(color: AppColors.borda)),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  LocusButton.secundario(
+                    label: 'Entrar com Google',
+                    icone: Icons.g_mobiledata,
+                    carregando: _carregandoGoogle,
+                    onPressed: ocupado ? null : _entrarComGoogle,
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.xs),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,

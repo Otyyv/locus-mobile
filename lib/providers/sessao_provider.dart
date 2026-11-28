@@ -8,6 +8,7 @@ import '../models/profissional.dart';
 import '../models/usuario.dart';
 import '../models/visoes/servico_oferta.dart';
 import '../repositories/auth_repository.dart';
+import '../repositories/login_google_repository.dart';
 import '../repositories/repository_exception.dart';
 import '../repositories/servico_repository.dart';
 import '../repositories/sessao/armazenamento_sessao.dart';
@@ -25,11 +26,14 @@ import '../repositories/sessao/biometria.dart';
 /// - depois de [tempoMaximoInativo] sem uso, a pessoa sai sozinha;
 /// - com a biometria ativada, a sessão guardada só é retomada depois da
 ///   digital (tela de desbloqueio); sem ela, a pessoa entra com a senha.
-/// Quando a API existir, o token de acesso também será guardado aqui.
+/// - com o Supabase ligado, o paciente também pode entrar com o Google
+///   ([entrarComGoogle]); a sessão do Google fica guardada pelo próprio
+///   `supabase_flutter`.
 class SessaoProvider extends ChangeNotifier {
   SessaoProvider({
     required AuthRepository authRepository,
     required ServicoRepository servicoRepository,
+    this._loginGoogle,
     ArmazenamentoSessao? armazenamento,
     this._biometria,
     this.tempoMaximoInativo = const Duration(minutes: 15),
@@ -41,6 +45,7 @@ class SessaoProvider extends ChangeNotifier {
 
   final AuthRepository _auth;
   final ServicoRepository _servicos;
+  final LoginGoogleRepository? _loginGoogle;
   final ArmazenamentoSessao _armazenamento;
   final Biometria? _biometria;
   final DateTime Function() _agora;
@@ -78,6 +83,28 @@ class SessaoProvider extends ChangeNotifier {
   /// Lança `RepositoryException` se o login falhar (a tela mostra o erro).
   Future<void> entrar({required String email, required String senha}) async {
     final usuario = await _auth.login(email: email, senha: senha);
+    await _iniciarSessao(usuario);
+    await _gravar();
+  }
+
+  /// O login com Google está disponível? (só com o Supabase ligado)
+  bool get aceitaGoogle => _loginGoogle != null;
+
+  /// Entra com a conta Google. Sempre como paciente.
+  /// Lança `RepositoryException` se não der certo (a tela mostra o erro).
+  Future<void> entrarComGoogle() async {
+    final google = _loginGoogle;
+    if (google == null) {
+      throw const RepositoryException(
+        'O login com Google não está disponível nesta versão do app.',
+      );
+    }
+    final usuario = await google.entrar();
+    if (usuario.tipoUsuario.isPrestador) {
+      // Regra: prestadores entram com e-mail e senha.
+      await google.sair();
+      throw const RepositoryException('Prestadores entram com e-mail e senha.');
+    }
     await _iniciarSessao(usuario);
     await _gravar();
   }
@@ -263,6 +290,12 @@ class SessaoProvider extends ChangeNotifier {
   }
 
   Future<void> _encerrar() async {
+    // Sair (ou sair por inatividade) também encerra a sessão do Google.
+    try {
+      await _loginGoogle?.sair();
+    } on Exception {
+      // Não pode impedir a saída.
+    }
     _limpar();
     await _apagarSalva();
     notifyListeners();

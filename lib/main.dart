@@ -33,6 +33,7 @@ import 'repositories/sessao/armazenamento_sessao.dart';
 import 'repositories/sessao/biometria.dart';
 import 'repositories/supabase/supabase_agendamento_repository.dart';
 import 'repositories/supabase/supabase_checkin_repository.dart';
+import 'repositories/supabase/supabase_login_google_repository.dart';
 import 'repositories/supabase/supabase_servico_repository.dart';
 import 'widgets/monitor_inatividade.dart';
 
@@ -128,6 +129,10 @@ Future<void> main() async {
   final sessao = SessaoProvider(
     authRepository: authRepository,
     servicoRepository: servicoRepository,
+    // Parte 1: login com Google (só com o Supabase; veja supabase/LEIA-ME.md).
+    loginGoogle: usarSupabase && !simularOffline
+        ? SupabaseLoginGoogleRepository(Supabase.instance.client, banco)
+        : null,
     armazenamento: ArmazenamentoSessaoSeguro(),
     biometria: BiometriaDoAparelho(),
     tempoMaximoInativo: const Duration(minutes: minutosInatividade),

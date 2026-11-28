@@ -48,6 +48,7 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 - ✅ Login seguro: senha forte, sessão criptografada no aparelho e saída após 15 min sem uso (PR #6).
 - ✅ Login com a digital (PR #7).
 - ✅ Editar perfil: nome, telefone e troca de senha (PR #8).
+- ✅ Login com Google para pacientes, pelo Supabase (veja `supabase/LEIA-ME.md`, seção 6).
 
 **Próximas tarefas:**
 - Manter o design system atualizado com o Figma.
