@@ -55,7 +55,7 @@ Use as **migrações** da pasta `supabase/migracoes/`, em ordem. Elas **só acre
 | Migração | O que faz | No banco do grupo |
 |---|---|---|
 | `001_checkin.sql` | Check-in por QR Code: colunas `codigo_checkin` e `data_checkin` e a função `fazer_checkin` | ✅ Rodada em 27/11/2026 (129 agendamentos ganharam código) |
-| `002_login_google.sql` | Login com Google: tabela `perfil_paciente` e a função `entrar_com_google` | ⏳ Ainda não rodada |
+| `002_login_google.sql` | Login com Google: tabela `perfil_paciente` e a função `entrar_com_google` | ✅ Rodada em 27/11/2026 |
 
 Para rodar: **SQL Editor** → **New query** → cole o arquivo inteiro → **Run**. A última linha mostra uma conferência.
 
@@ -124,6 +124,14 @@ Como funciona: o app abre a página do Google no navegador do celular; depois de
    1. **Authentication → Sign In / Providers → Google**: ligue, cole o **Client ID** e o **Client secret** e salve.
    2. **Authentication → URL Configuration → Redirect URLs**: adicione `vitta://login-callback`.
 4. Rode o app com `flutter run --dart-define-from-file=supabase.json` e toque em **Entrar com Google**.
+
+> ✅ **No banco do grupo, já está tudo configurado** (testado no celular em 27/11/2026). Projeto do Google Cloud: `Vitta`. Para alguém novo conseguir entrar, adicione o Gmail dele em **Audience → Test users**.
+
+**Se der errado:**
+
+- **O app mostra "Não foi possível entrar com o Google":** abra **Logs → Auth** no Supabase. A mensagem `The provided client secret is invalid` quer dizer que o *secret* colado no Supabase não bate com o do Google. Gere outro em **Clients → (o cliente) → Add secret** e cole de novo. Um *secret* novo pode levar alguns minutos para valer.
+- **O Google mostra "Acesso bloqueado":** o e-mail não está em **Test users**.
+- A tela do Google mostra o endereço do Supabase (`...supabase.co`) em vez de "Vitta". Trocar isso exige um domínio próprio no Supabase (plano pago).
 
 **Limites desta versão:** o perfil do Google fica no banco, mas a lista de espera e os avisos continuam no mock (como para os outros usuários). Editar perfil e trocar senha valem só para contas com e-mail e senha.
 

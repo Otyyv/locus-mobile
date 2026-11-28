@@ -81,49 +81,23 @@ class SupabaseLoginGoogleRepository implements LoginGoogleRepository {
   }
 
   Future<void> _abrirGoogle() async {
-    final concluiu = Completer<void>();
-    Timer? desistir;
-
-    final inscricao = _cliente.auth.onAuthStateChange.listen((estado) {
-      if (estado.event == AuthChangeEvent.signedIn &&
-          estado.session != null &&
-          !concluiu.isCompleted) {
-        concluiu.complete();
-      }
-    });
-    final ciclo = AppLifecycleListener(
-      onResume: () {
-        desistir?.cancel();
-        desistir = Timer(esperaAoVoltar, () {
-          if (!concluiu.isCompleted) {
-            concluiu.completeError(
-              const RepositoryException('Login com o Google cancelado.'),
-            );
-          }
-        });
-      },
-    );
-
+    // Avisa quando a pessoa volta do navegador para o app.
+    final voltou = StreamController<void>.broadcast();
+    final ciclo = AppLifecycleListener(onResume: () => voltou.add(null));
     try {
-      final abriu = await _cliente.auth.signInWithOAuth(
-        OAuthProvider.google,
-        redirectTo: enderecoDeRetorno,
-      );
-      if (!abriu) {
-        throw const RepositoryException(
-          'Não foi possível abrir a página do Google.',
-        );
-      }
-      await concluiu.future.timeout(
-        tempoMaximo,
-        onTimeout: () => throw const RepositoryException(
-          'O login com o Google não foi concluído. Tente de novo.',
+      await aguardarLoginNoNavegador(
+        estados: _cliente.auth.onAuthStateChange,
+        abrirNavegador: () => _cliente.auth.signInWithOAuth(
+          OAuthProvider.google,
+          redirectTo: enderecoDeRetorno,
         ),
+        voltouParaOApp: voltou.stream,
+        tempoMaximo: tempoMaximo,
+        esperaAoVoltar: esperaAoVoltar,
       );
     } finally {
-      desistir?.cancel();
       ciclo.dispose();
-      await inscricao.cancel();
+      await voltou.close();
     }
   }
 
@@ -131,5 +105,81 @@ class SupabaseLoginGoogleRepository implements LoginGoogleRepository {
     _espelho.usuarios
       ..removeWhere((u) => u.id == usuario.id)
       ..add(usuario);
+  }
+}
+
+/// Abre o navegador e espera o login terminar. Fica fora da classe para
+/// ser testada sem o Supabase de verdade (test/login_google_test.dart).
+///
+/// - [estados]: o `onAuthStateChange` do Supabase. Deu certo quando chega
+///   um `signedIn` com sessão. Se o Supabase não conseguir trocar o código
+///   do Google pela sessão (ex.: Client secret errado no painel), ele manda
+///   um **erro** por este mesmo canal, e a mensagem aparece na hora.
+/// - [voltouParaOApp]: avisa quando a pessoa volta para o app. Se o login
+///   não terminar em [esperaAoVoltar], ela desistiu no navegador.
+///
+/// Cuidado: o canal do Supabase repete o último evento (ou erro) para quem
+/// começa a ouvir. Por isso, tudo o que chega antes de o navegador abrir é
+/// de uma tentativa anterior e é ignorado.
+Future<void> aguardarLoginNoNavegador({
+  required Stream<AuthState> estados,
+  required Future<bool> Function() abrirNavegador,
+  required Stream<void> voltouParaOApp,
+  Duration tempoMaximo = const Duration(minutes: 3),
+  Duration esperaAoVoltar = const Duration(seconds: 10),
+}) async {
+  final concluiu = Completer<void>();
+  // Evita "erro não tratado" se a falha chegar antes do `await` lá embaixo.
+  concluiu.future.ignore();
+  var navegadorAberto = false;
+  Timer? desistir;
+
+  void falhar(String mensagem) {
+    if (!concluiu.isCompleted) {
+      concluiu.completeError(RepositoryException(mensagem));
+    }
+  }
+
+  final inscricao = estados.listen(
+    (estado) {
+      if (navegadorAberto &&
+          estado.event == AuthChangeEvent.signedIn &&
+          estado.session != null &&
+          !concluiu.isCompleted) {
+        concluiu.complete();
+      }
+    },
+    onError: (Object _) {
+      if (navegadorAberto) {
+        falhar('Não foi possível entrar com o Google. Tente de novo.');
+      }
+    },
+  );
+  final voltas = voltouParaOApp.listen((_) {
+    if (!navegadorAberto) return;
+    desistir?.cancel();
+    desistir = Timer(
+      esperaAoVoltar,
+      () => falhar('Login com o Google cancelado.'),
+    );
+  });
+
+  try {
+    if (!await abrirNavegador()) {
+      throw const RepositoryException(
+        'Não foi possível abrir a página do Google.',
+      );
+    }
+    navegadorAberto = true;
+    await concluiu.future.timeout(
+      tempoMaximo,
+      onTimeout: () => throw const RepositoryException(
+        'O login com o Google não foi concluído. Tente de novo.',
+      ),
+    );
+  } finally {
+    desistir?.cancel();
+    await voltas.cancel();
+    await inscricao.cancel();
   }
 }

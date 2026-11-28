@@ -12,7 +12,7 @@ A história completa do projeto (etapas, decisões, Figma, apresentações) est�
 - Commits ao final de cada etapa, com mensagem em português.
 - Antes de instalar qualquer pacote, diga o que é e para que serve, e espere aprovação. Os pacotes aprovados estão na tabela "Pacotes aprovados pelo grupo" em `docs/DIVISAO_EQUIPE.md`.
 - Campos que ainda não existem no banco do time levam o comentário `// proposta: ainda não está no banco`.
-- Rode `flutter analyze` e `flutter test` (205 testes em `test/`, inclusive testes de tela em `test/telas_prestador_test.dart` e `test/checkin_paciente_test.dart`) depois de mexer em código.
+- Rode `flutter analyze` e `flutter test` (210 testes em `test/`, inclusive testes de tela em `test/telas_prestador_test.dart` e `test/checkin_paciente_test.dart`) depois de mexer em código.
 
 ## Arquitetura
 
