@@ -12,7 +12,7 @@ A história completa do projeto (etapas, decisões, Figma, apresentações) est�
 - Commits ao final de cada etapa, com mensagem em português.
 - Antes de instalar qualquer pacote, diga o que é e para que serve, e espere aprovação. Os pacotes aprovados estão na tabela "Pacotes aprovados pelo grupo" em `docs/DIVISAO_EQUIPE.md`.
 - Campos que ainda não existem no banco do time levam o comentário `// proposta: ainda não está no banco`.
-- Rode `flutter analyze` e `flutter test` (174 testes em `test/`, inclusive testes de tela em `test/telas_prestador_test.dart` e `test/checkin_paciente_test.dart`) depois de mexer em código.
+- Rode `flutter analyze` e `flutter test` (210 testes em `test/`, inclusive testes de tela em `test/telas_prestador_test.dart` e `test/checkin_paciente_test.dart`) depois de mexer em código.
 
 ## Arquitetura
 
@@ -33,8 +33,9 @@ A história completa do projeto (etapas, decisões, Figma, apresentações) est�
 - Confirmar presença só a partir de 48h antes.
 - Só o prestador marca realizado ou falta.
 - Check-in por QR Code de 1h antes até 30 min depois do início; só o prestador do serviço lê o QR (veja `docs/propostas/checkin-qrcode.md`).
+- Login com Google (só com o Supabase): sempre como paciente; prestadores entram com e-mail e senha (veja `supabase/LEIA-ME.md`, seção 6).
 
-**Contas de exemplo:** `maria@exemplo.com` (paciente) e `carla@exemplo.com` (prestador). Senha `123456` (a tela de login não tem mais atalhos: digite e-mail e senha).
+**Contas de exemplo:** `maria@exemplo.com` (paciente) e `carla@exemplo.com` (prestador). Senha `123456` (a tela de login não tem mais atalhos: digite e-mail e senha). Com o Supabase, o paciente também pode entrar com o Google.
 
 ## Argumento do projeto (pedido do professor)
 
