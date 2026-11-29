@@ -13,13 +13,14 @@ import '../../models/visoes/servico_oferta.dart';
 import '../repository_exception.dart';
 import '../servico_repository.dart';
 import 'supabase_erros.dart';
+import 'supabase_lista_espera_repository.dart';
 
 /// Catálogo lido do Supabase (tabelas criadas pelo supabase/schema.sql).
 ///
-/// Demonstração: a lista de espera continua no mock do app, então o
-/// tamanho da fila vem do [espelho] (o banco em memória). Abrir e fechar
-/// horário também é copiado para o espelho, porque a lista de espera
-/// confere por ele se há horário livre antes de oferecer a vaga.
+/// O tamanho da lista de espera também vem do banco (tabela
+/// `lista_espera`). Abrir e fechar horário ainda é copiado para o
+/// [espelho] (o banco em memória), para os dados do mock continuarem
+/// coerentes.
 class SupabaseServicoRepository implements ServicoRepository {
   SupabaseServicoRepository(this._cliente, this._espelho);
 
@@ -38,7 +39,8 @@ class SupabaseServicoRepository implements ServicoRepository {
   Future<List<ServicoOferta>> listarServicos() => chamarSupabase(() async {
     final linhas = await _cliente.from('instituicao_servico').select(_colunasOferta);
     final ocupadas = await _vagasOcupadas();
-    final lista = [for (final l in linhas) _montarOferta(l, ocupadas)];
+    final fila = await _pessoasNaFila();
+    final lista = [for (final l in linhas) _montarOferta(l, ocupadas, fila)];
     // Mesma ordem do mock: especialidade e depois nome.
     lista.sort((a, b) {
       final porCategoria = a.servico.categoria.index.compareTo(b.servico.categoria.index);
@@ -55,7 +57,7 @@ class SupabaseServicoRepository implements ServicoRepository {
         .eq('id_instituicao_servico', idInstituicaoServico)
         .maybeSingle();
     if (linha == null) throw const RepositoryException('Serviço não encontrado.');
-    return _montarOferta(linha, await _vagasOcupadas());
+    return _montarOferta(linha, await _vagasOcupadas(), await _pessoasNaFila());
   });
 
   @override
@@ -106,7 +108,24 @@ class SupabaseServicoRepository implements ServicoRepository {
     };
   }
 
-  ServicoOferta _montarOferta(Map<String, dynamic> linha, Map<int, int> ocupadas) {
+  /// Quantas pessoas estão na lista de espera de cada serviço.
+  Future<Map<int, int>> _pessoasNaFila() async {
+    final linhas = await _cliente
+        .from('lista_espera')
+        .select('id_instituicao_servico')
+        .inFilter('status', SupabaseListaEsperaRepository.statusNaFila);
+    final total = <int, int>{};
+    for (final l in linhas) {
+      total.update(l['id_instituicao_servico'] as int, (n) => n + 1, ifAbsent: () => 1);
+    }
+    return total;
+  }
+
+  ServicoOferta _montarOferta(
+    Map<String, dynamic> linha,
+    Map<int, int> ocupadas,
+    Map<int, int> fila,
+  ) {
     final oferta = InstituicaoServico.fromJson(linha);
     return ServicoOferta(
       servico: Servico.fromJson(linha['servico'] as Map<String, dynamic>),
@@ -115,7 +134,7 @@ class SupabaseServicoRepository implements ServicoRepository {
         for (final p in linha['profissional'] as List) Profissional.fromJson(p as Map<String, dynamic>),
       ],
       vagasOcupadas: ocupadas[oferta.id] ?? 0,
-      pessoasNaFila: _espelho.fila(oferta.id).length,
+      pessoasNaFila: fila[oferta.id] ?? 0,
     );
   }
 }

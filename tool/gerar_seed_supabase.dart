@@ -37,7 +37,7 @@ Future<void> main() async {
     ..writeln('  hoje date := (now() at time zone \'America/Recife\')::date;')
     ..writeln('  agora timestamptz := now();')
     ..writeln('begin')
-    ..writeln('  truncate agendamento, servico_horario, horario_disponivel, profissional,')
+    ..writeln('  truncate lista_espera, agendamento, servico_horario, horario_disponivel, profissional,')
     ..writeln('           instituicao_servico, servico, instituicao restart identity cascade;')
     ..writeln();
 
@@ -94,6 +94,18 @@ Future<void> main() async {
     );
   }
 
+  // Lista de espera (Parte 4): a hora de entrada fica relativa a "agora",
+  // no horário local de Recife (a coluna é sem fuso).
+  for (final e in db.listaEspera) {
+    final minutos = agora.difference(e.dataEntrada).inMinutes;
+    sql.writeln(
+      '  insert into lista_espera (id_lista_espera, id_usuario, id_instituicao_servico, '
+      'data_entrada, status) values (${e.id}, ${e.idUsuario}, ${e.idInstituicaoServico}, '
+      "(agora at time zone 'America/Recife') - interval '$minutos minutes', "
+      '${txt(e.status.json)});',
+    );
+  }
+
   sql
     ..writeln('end \$\$;')
     ..writeln()
@@ -104,6 +116,7 @@ Future<void> main() async {
   final arquivo = File('supabase/seed.sql')..writeAsStringSync(sql.toString());
   stdout.writeln(
     'Gerado ${arquivo.path}: ${db.servicos.length} serviços, ${db.horarios.length} horários, '
-    '${db.servicoHorarios.length} vagas de horário e ${db.agendamentos.length} agendamentos.',
+    '${db.servicoHorarios.length} vagas de horário, ${db.agendamentos.length} agendamentos '
+    'e ${db.listaEspera.length} pessoas na lista de espera.',
   );
 }
