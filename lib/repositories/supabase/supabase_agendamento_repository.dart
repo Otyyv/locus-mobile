@@ -14,13 +14,14 @@ import '../../utils/formatadores.dart';
 import '../agendamento_repository.dart';
 import '../repository_exception.dart';
 import 'supabase_erros.dart';
+import 'supabase_lista_espera_repository.dart' show pacienteDoEspelho;
 
 /// Agendamentos gravados no Supabase. As regras (24h, 48h, vagas, um
 /// agendamento por horário) ficam nas funções do supabase/schema.sql.
 ///
-/// Demonstração: login, lista de espera e avisos continuam no mock do app.
-/// Por isso cada ação também é copiada para o [_espelho] (o banco em
-/// memória), para a fila e os avisos continuarem coerentes.
+/// Demonstração: login e avisos continuam no mock do app. Por isso cada
+/// ação também é copiada para o [_espelho] (o banco em memória), para os
+/// avisos continuarem coerentes. A lista de espera está no banco.
 class SupabaseAgendamentoRepository implements AgendamentoRepository {
   SupabaseAgendamentoRepository(this._cliente, this._espelho);
 
@@ -40,33 +41,22 @@ class SupabaseAgendamentoRepository implements AgendamentoRepository {
     final sh = await _servicoHorario(idServicoHorario);
     final idOferta = sh.idInstituicaoServico;
 
-    // Regra da fila (mock): quem recebeu a vaga pode agendar mesmo esgotado,
-    // e quem está esperando tem prioridade sobre os demais.
-    final entradaNaFila = _espelho.fila(idOferta).where((e) => e.idUsuario == idUsuario).firstOrNull;
-    final recebeuVaga = entradaNaFila?.status == StatusListaEspera.vagaOfertada;
-    if (_espelho.fila(idOferta).isNotEmpty && !recebeuVaga) {
-      throw const RepositoryException(
-        'As vagas deste serviço estão esgotadas. Entre na lista de espera.',
-      );
-    }
-
+    // A lista de espera está no banco: a função agendar confere a fila
+    // (quem recebeu a vaga pode agendar mesmo esgotado) e tira o paciente
+    // dela depois de agendar.
     final linha = await _cliente.rpc(
       'agendar',
       params: {
         'p_id_usuario': idUsuario,
         'p_id_servico_horario': idServicoHorario,
         'p_observacoes': observacoes,
-        'p_recebeu_vaga': recebeuVaga,
       },
     );
     final agendamento = Agendamento.fromJson(linha as Map<String, dynamic>);
 
-    // Espelho: mantém a fila e os avisos do mock coerentes.
+    // Espelho: mantém os avisos do mock coerentes.
     _espelharAgendamento(agendamento);
     _espelharStatusHorario(idServicoHorario, StatusServicoHorario.reservado);
-    if (entradaNaFila != null) {
-      _espelho.atualizarEntradaFila(entradaNaFila.copyWith(status: StatusListaEspera.atendido));
-    }
     final detalhe = await buscar(agendamento.id);
     final quando = Formatadores.dataHora(detalhe.inicio);
     _espelho.criarAviso(
@@ -126,7 +116,11 @@ class SupabaseAgendamentoRepository implements AgendamentoRepository {
 
   @override
   Future<void> cancelar(int idAgendamento) => chamarSupabase(() async {
-    await _cliente.rpc('cancelar_agendamento', params: {'p_id_agendamento': idAgendamento});
+    // O banco devolve quem da lista de espera recebeu a vaga (ou null).
+    final recebeuVaga = await _cliente.rpc(
+      'cancelar_agendamento',
+      params: {'p_id_agendamento': idAgendamento},
+    ) as int?;
     final detalhe = await buscar(idAgendamento);
     _espelharAgendamento(detalhe.agendamento);
     _espelharStatusHorario(detalhe.agendamento.idServicoHorario, StatusServicoHorario.disponivel);
@@ -142,8 +136,11 @@ class SupabaseAgendamentoRepository implements AgendamentoRepository {
       TipoAviso.cancelamento,
       '${detalhe.paciente.nome} cancelou o atendimento de $quando. O horário foi liberado.',
     );
-    // Regra: a vaga liberada é oferecida ao primeiro da lista de espera.
-    _espelho.ofertarVagaAoPrimeiroDaFila(detalhe.oferta.id);
+    // Regra: a vaga liberada é oferecida ao primeiro da lista de espera
+    // (feito pela função cancelar_agendamento; aqui só o aviso).
+    if (recebeuVaga != null) {
+      _espelho.avisarVagaOfertada(recebeuVaga, detalhe.oferta.id);
+    }
   });
 
   @override
@@ -199,18 +196,7 @@ class SupabaseAgendamentoRepository implements AgendamentoRepository {
   }
 
   /// O login está no mock, então os dados do paciente vêm de lá.
-  Usuario _paciente(int idUsuario) {
-    for (final u in _espelho.usuarios) {
-      if (u.id == idUsuario) return u;
-    }
-    return Usuario(
-      id: idUsuario,
-      nome: 'Paciente $idUsuario',
-      email: '',
-      telefone: '',
-      tipoUsuario: TipoUsuario.comunidadeExterna,
-    );
-  }
+  Usuario _paciente(int idUsuario) => pacienteDoEspelho(_espelho, idUsuario);
 
   void _espelharAgendamento(Agendamento a) {
     final i = _espelho.agendamentos.indexWhere((x) => x.id == a.id);

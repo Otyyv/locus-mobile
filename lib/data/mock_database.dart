@@ -249,14 +249,64 @@ class MockDatabase {
     atualizarEntradaFila(
       primeiro.copyWith(status: StatusListaEspera.vagaOfertada),
     );
-
-    final nomeServico = servico(oferta(idInstituicaoServico).idServico).nome;
-    criarAviso(
-      primeiro.idUsuario,
-      TipoAviso.vagaLiberada,
-      'Abriu uma vaga em $nomeServico para você! Acesse o serviço e '
-      'escolha um horário.',
-    );
+    avisarVagaOfertada(primeiro.idUsuario, idInstituicaoServico);
     return usuario(primeiro.idUsuario);
+  }
+
+  // Avisos da lista de espera. Ficam aqui porque são usados pelo mock e
+  // pelo Supabase (que guarda a fila no banco, mas os avisos ainda no mock).
+
+  String _nomeServicoDaOferta(int idInstituicaoServico) =>
+      servico(oferta(idInstituicaoServico).idServico).nome;
+
+  /// Nome do paciente, ou "Paciente N" se ele não está nos dados de exemplo
+  /// (ex.: entrou com o Google em outro celular).
+  String nomeDoUsuario(int idUsuario) {
+    for (final u in usuarios) {
+      if (u.id == idUsuario) return u.nome;
+    }
+    return 'Paciente $idUsuario';
+  }
+
+  /// Avisa o paciente que entrou na fila (com a posição) e os profissionais.
+  void avisarEntradaNaFila(
+    int idUsuario,
+    int idInstituicaoServico,
+    int posicao,
+  ) {
+    final nomeServico = _nomeServicoDaOferta(idInstituicaoServico);
+    criarAviso(
+      idUsuario,
+      TipoAviso.listaEspera,
+      'Você entrou na lista de espera de $nomeServico. '
+      'Sua posição: $posicaoº. Avisaremos quando abrir uma vaga.',
+    );
+    avisarProfissionais(
+      idInstituicaoServico,
+      TipoAviso.listaEspera,
+      'Novo paciente na lista de espera de $nomeServico: '
+      '${nomeDoUsuario(idUsuario)}.',
+    );
+  }
+
+  /// Avisa o paciente que a vaga foi oferecida a ele.
+  void avisarVagaOfertada(int idUsuario, int idInstituicaoServico) {
+    criarAviso(
+      idUsuario,
+      TipoAviso.vagaLiberada,
+      'Abriu uma vaga em ${_nomeServicoDaOferta(idInstituicaoServico)} '
+      'para você! Acesse o serviço e escolha um horário.',
+    );
+  }
+
+  /// Avisa o paciente que o prestador o tirou da fila.
+  void avisarSaidaDaFila(int idUsuario, int idInstituicaoServico) {
+    criarAviso(
+      idUsuario,
+      TipoAviso.listaEspera,
+      'Você saiu da lista de espera de '
+      '${_nomeServicoDaOferta(idInstituicaoServico)}. Se ainda tiver '
+      'interesse, entre na fila de novo pelo app.',
+    );
   }
 }

@@ -70,7 +70,7 @@ Escopo do MVP: **uma instituição (UNIT-PE)**, sem mapa e sem geolocalização.
 ### Próximas versões (ainda não implementadas)
 - Aviso de chegada por **localização**
 - **Notificações push** enviadas pelo servidor (hoje os avisos e lembretes são gerados no próprio app)
-- Lista de espera, avisos e login no **Supabase** (hoje funcionam com os dados de exemplo)
+- Avisos e login por e-mail no **Supabase** (hoje funcionam com os dados de exemplo)
 
 ---
 
@@ -83,7 +83,7 @@ Escopo do MVP: **uma instituição (UNIT-PE)**, sem mapa e sem geolocalização.
 | [go_router](https://pub.dev/packages/go_router) | Navegação, abas e proteção das telas por login/perfil |
 | [google_fonts](https://pub.dev/packages/google_fonts) | Fontes Sora e Inter do design system |
 | [intl](https://pub.dev/packages/intl) | Datas e valores em português |
-| [supabase_flutter](https://pub.dev/packages/supabase_flutter) | Banco real (opcional): catálogo e agendamentos |
+| [supabase_flutter](https://pub.dev/packages/supabase_flutter) | Banco real (opcional): catálogo, agendamentos, check-in e lista de espera |
 | [flutter_secure_storage](https://pub.dev/packages/flutter_secure_storage) | Sessão e cópias offline criptografadas no aparelho |
 | [shared_preferences](https://pub.dev/packages/shared_preferences) | Cópia local do catálogo (sem internet) |
 | [local_auth](https://pub.dev/packages/local_auth) | Entrar com a digital |
@@ -258,7 +258,7 @@ Os prazos ficam em constantes em `lib/utils/regras_negocio.dart`. Para mudar a r
 
 ## Banco de dados (Supabase)
 
-O app pode ler e gravar num banco real no **Supabase**: serviços, profissionais, horários e agendamentos. As regras de negócio também ficam no banco, em funções. Login, lista de espera e avisos continuam com os dados de exemplo do app.
+O app pode ler e gravar num banco real no **Supabase**: serviços, profissionais, horários e agendamentos. As regras de negócio também ficam no banco, em funções. A **lista de espera** também está no banco (migração `supabase/migracoes/003_lista_espera.sql`). Login por e-mail e avisos continuam com os dados de exemplo do app.
 
 > O **check-in por QR Code** também funciona com o Supabase (função `fazer_checkin`, migração `supabase/migracoes/001_checkin.sql`). Para **demonstrar** o check-in ao vivo, use os dados de exemplo com `DEMO_CHECKIN` (veja `docs/DEMONSTRACAO.md`).
 

@@ -55,18 +55,10 @@ class MockListaEsperaRepository implements ListaEsperaRepository {
     );
     _db.listaEspera.add(entrada);
 
-    final posicao = _db.fila(idInstituicaoServico).length;
-    _db.criarAviso(
+    _db.avisarEntradaNaFila(
       idUsuario,
-      TipoAviso.listaEspera,
-      'Você entrou na lista de espera de ${oferta.servico.nome}. '
-      'Sua posição: $posicaoº. Avisaremos quando abrir uma vaga.',
-    );
-    _db.avisarProfissionais(
       idInstituicaoServico,
-      TipoAviso.listaEspera,
-      'Novo paciente na lista de espera de ${oferta.servico.nome}: '
-      '${_db.usuario(idUsuario).nome}.',
+      _db.fila(idInstituicaoServico).length,
     );
     return entrada;
   }
@@ -138,14 +130,6 @@ class MockListaEsperaRepository implements ListaEsperaRepository {
       entrada.copyWith(status: StatusListaEspera.desistiu),
     );
 
-    final nomeServico = _db
-        .servico(_db.oferta(entrada.idInstituicaoServico).idServico)
-        .nome;
-    _db.criarAviso(
-      entrada.idUsuario,
-      TipoAviso.listaEspera,
-      'Você saiu da lista de espera de $nomeServico. Se ainda tiver '
-      'interesse, entre na fila de novo pelo app.',
-    );
+    _db.avisarSaidaDaFila(entrada.idUsuario, entrada.idInstituicaoServico);
   }
 }

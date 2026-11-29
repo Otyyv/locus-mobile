@@ -33,6 +33,7 @@ import 'repositories/sessao/armazenamento_sessao.dart';
 import 'repositories/sessao/biometria.dart';
 import 'repositories/supabase/supabase_agendamento_repository.dart';
 import 'repositories/supabase/supabase_checkin_repository.dart';
+import 'repositories/supabase/supabase_lista_espera_repository.dart';
 import 'repositories/supabase/supabase_login_google_repository.dart';
 import 'repositories/supabase/supabase_servico_repository.dart';
 import 'widgets/monitor_inatividade.dart';
@@ -93,9 +94,12 @@ Future<void> main() async {
             : MockAgendamentoRepository(banco),
         ArmazenamentoLocalSeguro(),
       );
-  final ListaEsperaRepository listaEsperaRepository = MockListaEsperaRepository(
-    banco,
-  );
+  // Parte 4: lista de espera. Com o Supabase, a fila fica na tabela
+  // lista_espera e as regras nas funções do supabase/schema.sql.
+  final ListaEsperaRepository listaEsperaRepository =
+      usarSupabase && !simularOffline
+      ? SupabaseListaEsperaRepository(Supabase.instance.client, banco)
+      : MockListaEsperaRepository(banco);
   // Parte 4: check-in por QR Code. Com o Supabase, as regras ficam na
   // função fazer_checkin (supabase/schema.sql); o agendamento completo
   // é buscado pelo repositório de agendamentos.

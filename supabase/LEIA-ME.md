@@ -6,9 +6,9 @@ O app Android lê e grava num banco de verdade, no Supabase. É o banco do proje
 
 | No Supabase | Continua no mock do app |
 |---|---|
-| Instituição, serviços, profissionais, horários, **agendamentos** e **check-in por QR Code** | Login, lista de espera e avisos |
+| Instituição, serviços, profissionais, horários, **agendamentos**, **check-in por QR Code** e **lista de espera** | Login por e-mail e avisos |
 
-- **Regras de negócio:** ficam em funções do banco, em `schema.sql`. São as mesmas do app: 24h para cancelar, 48h para confirmar, vagas por semestre, 1 agendamento por horário e a janela do check-in (de 1h antes até 30 min depois do início). O `test/supabase_checkin_test.dart` confere se as regras do check-in são iguais no banco e no app.
+- **Regras de negócio:** ficam em funções do banco, em `schema.sql`. São as mesmas do app: 24h para cancelar, 48h para confirmar, vagas por semestre, 1 agendamento por horário, a janela do check-in (de 1h antes até 30 min depois do início) e a lista de espera (cancelar oferece a vaga ao 1º da fila). O `test/supabase_checkin_test.dart` e o `test/supabase_lista_espera_test.dart` conferem se as regras são iguais no banco e no app.
 - **Chave do app:** o app usa a chave **pública** do Supabase. Com ela, só dá para **ler** as tabelas; escrever, só pelas funções.
 - **Ligar ou desligar:** sem o arquivo `supabase.json`, o app roda normalmente com o mock.
 
@@ -56,15 +56,18 @@ Use as **migrações** da pasta `supabase/migracoes/`, em ordem. Elas **só acre
 |---|---|---|
 | `001_checkin.sql` | Check-in por QR Code: colunas `codigo_checkin` e `data_checkin` e a função `fazer_checkin` | ✅ Rodada em 27/11/2026 (129 agendamentos ganharam código) |
 | `002_login_google.sql` | Login com Google: tabela `perfil_paciente` e a função `entrar_com_google` | ✅ Rodada em 27/11/2026 |
+| `003_lista_espera.sql` | Lista de espera: tabela `lista_espera`, funções da fila e `agendar`/`cancelar_agendamento` usando a fila | ✅ Rodada em 29/11/2026 (fila vazia até rodar o `seed.sql` de novo) |
 
-Para rodar: **SQL Editor** → **New query** → cole o arquivo inteiro → **Run**. A última linha mostra uma conferência.
+Para rodar: **SQL Editor** → **New query** → cole o arquivo inteiro → **Run**. A última linha mostra uma conferência. Se der erro no meio, o Supabase desfaz tudo (nada fica pela metade).
+
+> Depois da 003, a fila começa **vazia**. Para ela ganhar as pessoas dos dados de exemplo, rode o `seed.sql` de novo (seção 1, passo 3). **Atenção:** isso recria os dados de demonstração e apaga os agendamentos de teste.
 
 > Rodar de novo o `schema.sql` inteiro também atualiza, mas **apaga e recria** todas as tabelas. Só faça isso num banco de testes.
 
-Com o `supabase.json` preenchido, o `test/supabase_checkin_integracao_test.dart` confere o check-in no banco de verdade (só lê; não muda nenhum dado):
+Com o `supabase.json` preenchido, os testes de integração conferem o check-in e a lista de espera no banco de verdade (só testam erros; não mudam nenhum dado). O da lista de espera é pulado enquanto a migração 003 não rodar.
 
 ```bash
-flutter test test/supabase_checkin_integracao_test.dart
+flutter test test/supabase_checkin_integracao_test.dart test/supabase_lista_espera_integracao_test.dart
 ```
 
 ## 5. Testar o check-in por QR Code
