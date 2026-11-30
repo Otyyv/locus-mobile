@@ -6,7 +6,6 @@ class Rotas {
 
   static const login = '/login';
   static const cadastro = '/cadastro';
-  static const designSystem = '/design-system';
 
   // Área do paciente (abas)
   static const pacienteInicio = '/paciente/inicio';

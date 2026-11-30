@@ -214,8 +214,7 @@ lib/
 │   ├── auth/              # login, cadastro e desbloqueio com a digital
 │   ├── paciente/          # início, serviços, horários, agendamentos, QR do check-in...
 │   ├── prestador/         # agenda, atendimento, horários, lista de espera, leitura do QR
-│   ├── comum/             # avisos e perfil (usados pelos dois perfis)
-│   └── demo/              # demonstração do design system
+│   └── comum/             # avisos e perfil (usados pelos dois perfis)
 ├── services/              # lembretes de consulta (notificações no celular)
 └── utils/                 # regras de prazo, formatadores, validadores e o texto do QR
 test/                      # testes automáticos
@@ -301,4 +300,4 @@ O app segue o design system do sistema web (verde, branco, cinzas, fontes Sora e
 
 As fontes são **Sora** (títulos, logo e botões) e **Inter** (textos e campos).
 
-Nenhuma tela usa cor ou fonte "solta": tudo vem de `lib/theme/`. Para ver todos os componentes, entre no app e vá em **Perfil → Design system (demonstração)**.
+Nenhuma tela usa cor ou fonte "solta": tudo vem de `lib/theme/`. Os componentes reutilizáveis ficam em `lib/widgets/`.

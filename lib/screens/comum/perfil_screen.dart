@@ -143,26 +143,6 @@ class PerfilScreen extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           // Login seguro: acesso com a digital.
           const _CartaoBiometria(),
-          const SizedBox(height: AppSpacing.md),
-          LocusCard(
-            onTap: () => context.push(Rotas.designSystem),
-            child: Row(
-              children: [
-                const Icon(Icons.palette_outlined, color: AppColors.verde),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    'Design system (demonstração)',
-                    style: AppTextStyles.corpo,
-                  ),
-                ),
-                const Icon(
-                  Icons.chevron_right,
-                  color: AppColors.textoSecundario,
-                ),
-              ],
-            ),
-          ),
           const SizedBox(height: AppSpacing.xl),
           LocusButton.secundario(
             label: 'Sair',
