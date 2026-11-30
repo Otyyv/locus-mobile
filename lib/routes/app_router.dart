@@ -9,7 +9,6 @@ import '../screens/comum/editar_perfil_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/comum/avisos_screen.dart';
 import '../screens/comum/perfil_screen.dart';
-import '../screens/demo/design_system_demo_screen.dart';
 import '../screens/paciente/agendamento_sucesso_screen.dart';
 import '../screens/paciente/agendamentos_screen.dart';
 import '../screens/paciente/confirmar_agendamento_screen.dart';
@@ -72,10 +71,6 @@ GoRouter criarRouter(SessaoProvider sessao) {
       GoRoute(
         path: Rotas.cadastro,
         builder: (context, state) => const CadastroScreen(),
-      ),
-      GoRoute(
-        path: Rotas.designSystem,
-        builder: (context, state) => const DesignSystemDemoScreen(),
       ),
 
       // ------------------------- PACIENTE -------------------------

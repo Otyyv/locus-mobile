@@ -15,7 +15,7 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 
 | Parte | Tamanho na divisão inicial | Telas |
 |---|---|---|
-| 1. Base, acesso e design system | ~2.560 linhas | Login, Cadastro, Desbloqueio com digital, Perfil, Editar perfil, Demo do design system |
+| 1. Base, acesso e design system | ~2.560 linhas | Login, Cadastro, Desbloqueio com digital, Perfil, Editar perfil |
 | 2. Catálogo e agendamento | ~2.090 linhas | Serviços, Ficha do serviço, Horários, Confirmação (com envio do encaminhamento), Sucesso |
 | 3. Acompanhamento do paciente | ~2.160 linhas + testes | Início, Meus agendamentos, Avisos (com funcionamento offline e lembretes) |
 | 4. Prestador e lista de espera | ~2.720 linhas (1.060 são dados de exemplo) | Agenda, Atendimento, Horários do prestador, Lista de espera |
@@ -33,7 +33,6 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 - `lib/theme/`: cores, espaçamentos, textos e tema.
 - `lib/screens/auth/`: `login_screen.dart`, `cadastro_screen.dart` e `desbloqueio_screen.dart`.
 - `lib/screens/comum/perfil_screen.dart` e `lib/screens/comum/editar_perfil_screen.dart`
-- `lib/screens/demo/design_system_demo_screen.dart`
 - `lib/providers/sessao_provider.dart`: guarda quem está logado, a sessão salva, a inatividade e a biometria.
 - `lib/repositories/auth_repository.dart`, `lib/repositories/repository_exception.dart` e `lib/repositories/mock/mock_auth_repository.dart`
 - `lib/repositories/sessao/`: `armazenamento_sessao.dart` (sessão criptografada) e `biometria.dart` (digital).
