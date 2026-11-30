@@ -8,6 +8,7 @@ import '../../models/visoes/item_lista_espera.dart';
 import '../../providers/agendamentos_paciente_provider.dart';
 import '../../providers/avisos_provider.dart';
 import '../../providers/servicos_provider.dart';
+import '../../repositories/chegada_repository.dart';
 import '../../repositories/repository_exception.dart';
 import '../../routes/rotas.dart';
 import '../../theme/app_colors.dart';
@@ -304,12 +305,98 @@ class _AgendamentosScreenState extends State<AgendamentosScreen> {
         ),
       );
     }
-    if (!CheckinQrSheet.disponivel(a, DateTime.now())) return null;
-    return LocusButton(
-      label: 'Fazer check-in',
-      icone: Icons.qr_code_2,
-      onPressed: () => CheckinQrSheet.mostrar(context, a),
+    final chegada = _chegada();
+    final noHorario = CheckinQrSheet.disponivel(a, DateTime.now());
+    // Demonstração (DEMO_ALERTAS): "Cheguei" no próximo atendimento, a
+    // qualquer hora, para mostrar os alertas sem depender dos horários.
+    final demonstracao =
+        chegada != null &&
+        chegada.demonstracao &&
+        a.status.isAtivo &&
+        Provider.of<AgendamentosPacienteProvider>(
+              context,
+              listen: false,
+            ).proximo?.id ==
+            a.id;
+    if (!noHorario && !demonstracao) return null;
+    if (chegada == null) {
+      // Sem o "Cheguei" (ex.: testes de outras telas): como antes.
+      return LocusButton(
+        label: 'Fazer check-in',
+        icone: Icons.qr_code_2,
+        onPressed: () => CheckinQrSheet.mostrar(context, a),
+      );
+    }
+    final avisou = a.agendamento.dataChegada ?? chegada.chegadaAvisada(a.id);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Alertas: "Cheguei" avisa o prestador (com som e vibração no
+        // celular dele). Ele confirma lendo o QR do "Fazer check-in".
+        if (avisou != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: StatusChip(
+              // Texto curto, como o do check-in: a etiqueta não quebra linha.
+              label: 'Cheguei às ${Formatadores.hora(avisou)}',
+              tom: StatusTom.info,
+              icone: Icons.notifications_active_outlined,
+            ),
+          )
+        else
+          LocusButton(
+            label: 'Cheguei à clínica',
+            icone: Icons.place_outlined,
+            carregando: _processando == 'chegada-${a.id}',
+            onPressed: () => _avisarChegada(chegada, a),
+          ),
+        if (noHorario) ...[
+          const SizedBox(height: AppSpacing.xs),
+          LocusButton.secundario(
+            label: 'Fazer check-in',
+            icone: Icons.qr_code_2,
+            onPressed: () => CheckinQrSheet.mostrar(context, a),
+          ),
+        ],
+      ],
     );
+  }
+
+  /// O "Cheguei à clínica" está disponível? `null` nos testes que não o
+  /// fornecem.
+  ChegadaRepository? _chegada() {
+    try {
+      return Provider.of<ChegadaRepository?>(context, listen: false);
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  /// "Cheguei": avisa o prestador. Não usa o [_executar] porque a mensagem
+  /// de sucesso é outra e não mexe na lista de espera.
+  Future<void> _avisarChegada(
+    ChegadaRepository chegada,
+    AgendamentoDetalhado a,
+  ) async {
+    setState(() => _processando = 'chegada-${a.id}');
+    final mensageiro = ScaffoldMessenger.of(context);
+    final agenda = context.read<AgendamentosPacienteProvider>();
+    try {
+      await chegada.avisarChegada(a);
+      await agenda.carregar();
+      mensageiro.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Avisamos o profissional que você chegou. '
+            'Mostre o QR quando ele pedir.',
+          ),
+        ),
+      );
+    } on RepositoryException catch (e) {
+      mensageiro.showSnackBar(SnackBar(content: Text(e.mensagem)));
+    } finally {
+      if (mounted) setState(() => _processando = null);
+    }
   }
 
   Widget _filaCard(ItemListaEspera item) {
