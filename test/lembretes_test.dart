@@ -58,31 +58,45 @@ void main() {
     exemplo = (await mock.listarDoPaciente(idMaria)).first;
   });
 
-  test('3 dias antes: lembrete da confirmação e da véspera', () {
+  test('3 dias antes: confirmação, véspera, 1 hora e 15 minutos antes', () {
     final a = _comStatus(exemplo, StatusAgendamento.agendado);
     final agora = a.inicio.subtract(const Duration(days: 3));
     final lembretes = calcularLembretes([a], agora);
     expect(lembretes.map((l) => l.quando), [
       a.inicio.subtract(const Duration(hours: 48)),
       a.inicio.subtract(const Duration(hours: 24)),
+      a.inicio.subtract(const Duration(hours: 1)),
+      a.inicio.subtract(const Duration(minutes: 15)),
     ]);
   });
 
-  test('com a confirmação já aberta, só o da véspera', () {
+  test('40 minutos antes: só o último aviso (15 minutos antes)', () {
+    final a = _comStatus(exemplo, StatusAgendamento.confirmado);
+    final agora = a.inicio.subtract(const Duration(minutes: 40));
+    final lembretes = calcularLembretes([a], agora);
+    expect(lembretes, hasLength(1));
+    expect(
+      lembretes.single.quando,
+      a.inicio.subtract(const Duration(minutes: 15)),
+    );
+    expect(lembretes.single.texto, contains('15 minutos'));
+  });
+
+  test('com a confirmação já aberta: véspera e os do dia', () {
     final a = _comStatus(exemplo, StatusAgendamento.agendado);
     final agora = a.inicio.subtract(const Duration(hours: 30));
     final lembretes = calcularLembretes([a], agora);
-    expect(lembretes, hasLength(1));
+    expect(lembretes, hasLength(3));
     expect(
       lembretes.first.quando,
       a.inicio.subtract(const Duration(hours: 24)),
     );
   });
 
-  test('presença já confirmada: só o da véspera', () {
+  test('presença já confirmada: sem o da confirmação', () {
     final a = _comStatus(exemplo, StatusAgendamento.confirmado);
     final agora = a.inicio.subtract(const Duration(days: 3));
-    expect(calcularLembretes([a], agora), hasLength(1));
+    expect(calcularLembretes([a], agora), hasLength(3));
   });
 
   test('cancelado ou já passado: nenhum lembrete', () {
@@ -108,7 +122,7 @@ void main() {
     final a = _comStatus(exemplo, StatusAgendamento.agendado);
     final agora = a.inicio.subtract(const Duration(days: 3));
     final ids = calcularLembretes([a], agora).map((l) => l.id).toSet();
-    expect(ids, hasLength(2));
+    expect(ids, hasLength(4));
   });
 
   test('ao carregar a agenda, o app reagenda; ao sair, cancela', () async {

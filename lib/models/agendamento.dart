@@ -12,6 +12,7 @@ class Agendamento {
     this.observacoes,
     this.codigoCheckin,
     this.dataCheckin,
+    this.dataChegada,
   });
 
   final int id;
@@ -30,22 +31,34 @@ class Agendamento {
   /// Quando o paciente chegou na clínica (check-in). `null` = ainda não.
   final DateTime? dataCheckin;
 
+  /// Quando o paciente avisou pelo app que chegou à clínica ("Cheguei").
+  /// O check-in só fica confirmado quando o prestador lê o QR
+  /// ([dataCheckin]). `null` = ainda não avisou.
+  final DateTime? dataChegada;
+
   /// Já fez check-in?
   bool get fezCheckin => dataCheckin != null;
 
+  /// Já avisou que chegou?
+  bool get avisouChegada => dataChegada != null;
+
   // Os campos do check-in são copiados junto: mudar o status (ex.: marcar
   // "realizado") não pode apagar o horário em que o paciente chegou.
-  Agendamento copyWith({StatusAgendamento? status, DateTime? dataCheckin}) =>
-      Agendamento(
-        id: id,
-        idUsuario: idUsuario,
-        idServicoHorario: idServicoHorario,
-        status: status ?? this.status,
-        dataSolicitacao: dataSolicitacao,
-        observacoes: observacoes,
-        codigoCheckin: codigoCheckin,
-        dataCheckin: dataCheckin ?? this.dataCheckin,
-      );
+  Agendamento copyWith({
+    StatusAgendamento? status,
+    DateTime? dataCheckin,
+    DateTime? dataChegada,
+  }) => Agendamento(
+    id: id,
+    idUsuario: idUsuario,
+    idServicoHorario: idServicoHorario,
+    status: status ?? this.status,
+    dataSolicitacao: dataSolicitacao,
+    observacoes: observacoes,
+    codigoCheckin: codigoCheckin,
+    dataCheckin: dataCheckin ?? this.dataCheckin,
+    dataChegada: dataChegada ?? this.dataChegada,
+  );
 
   // Os campos do check-in podem faltar no JSON (banco atual e cópias
   // offline salvas antes deles existirem): nesse caso ficam `null`.
@@ -60,6 +73,9 @@ class Agendamento {
     dataCheckin: json['data_checkin'] == null
         ? null
         : DateTime.parse(json['data_checkin'] as String),
+    dataChegada: json['data_chegada'] == null
+        ? null
+        : DateTime.parse(json['data_chegada'] as String),
   );
 
   Map<String, dynamic> toJson() => {
@@ -71,5 +87,6 @@ class Agendamento {
     'observacoes': observacoes,
     'codigo_checkin': codigoCheckin,
     'data_checkin': dataCheckin?.toIso8601String(),
+    'data_chegada': dataChegada?.toIso8601String(),
   };
 }

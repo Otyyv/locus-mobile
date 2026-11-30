@@ -17,7 +17,9 @@ import 'repositories/cache/cache_aviso_repository.dart';
 import 'repositories/cache/sem_conexao_aviso_repository.dart';
 import 'repositories/cache/sem_conexao_agendamento_repository.dart';
 import 'repositories/cache/sem_conexao_servico_repository.dart';
+import 'repositories/checkin_com_alerta.dart';
 import 'repositories/checkin_repository.dart';
+import 'repositories/chegada_repository.dart';
 import 'repositories/lista_espera_repository.dart';
 import 'repositories/mock/mock_agendamento_repository.dart';
 import 'repositories/mock/mock_auth_repository.dart';
@@ -26,6 +28,7 @@ import 'repositories/documento_repository.dart';
 import 'repositories/mock/mock_documento_repository.dart';
 import 'services/lembretes.dart';
 import 'repositories/mock/mock_checkin_repository.dart';
+import 'repositories/mock/mock_chegada_repository.dart';
 import 'repositories/mock/mock_lista_espera_repository.dart';
 import 'repositories/mock/mock_servico_repository.dart';
 import 'repositories/servico_repository.dart';
@@ -33,9 +36,12 @@ import 'repositories/sessao/armazenamento_sessao.dart';
 import 'repositories/sessao/biometria.dart';
 import 'repositories/supabase/supabase_agendamento_repository.dart';
 import 'repositories/supabase/supabase_checkin_repository.dart';
+import 'repositories/supabase/supabase_chegada_repository.dart';
 import 'repositories/supabase/supabase_lista_espera_repository.dart';
 import 'repositories/supabase/supabase_login_google_repository.dart';
 import 'repositories/supabase/supabase_servico_repository.dart';
+import 'services/monitor_alertas.dart';
+import 'widgets/alertas_da_sessao.dart';
 import 'widgets/monitor_inatividade.dart';
 
 /// Ponto de entrada do app.
@@ -103,7 +109,7 @@ Future<void> main() async {
   // Parte 4: check-in por QR Code. Com o Supabase, as regras ficam na
   // função fazer_checkin (supabase/schema.sql); o agendamento completo
   // é buscado pelo repositório de agendamentos.
-  final CheckinRepository checkinRepository = usarSupabase
+  final CheckinRepository checkinBase = usarSupabase
       ? SupabaseCheckinRepository(
           Supabase.instance.client,
           agendamentoRepository,
@@ -122,6 +128,43 @@ Future<void> main() async {
   // Parte 3: lembretes de consulta (notificacoes no celular).
   final lembretes = LembretesNotificacoes();
   await lembretes.iniciar();
+
+  // Alertas com som e vibração (Parte 3, com o check-in da Parte 4):
+  // "Cheguei à clínica" do paciente avisa o prestador, e o check-in
+  // confirmado avisa o paciente com o tempo de espera.
+  // - Com o Supabase: de um celular para o outro pelo Realtime (Broadcast),
+  //   sem gravar nada novo no banco e sem migração.
+  // - Demonstração num celular só (DEMO_ALERTAS): o "Cheguei à clínica"
+  //   aparece no próximo atendimento a qualquer hora, o alerta do prestador
+  //   toca aqui e o check-in é confirmado sozinho depois de 10 s. Não
+  //   depende dos horários do banco nem da internet:
+  //     flutter run --dart-define-from-file=supabase.json --dart-define=DEMO_ALERTAS=true
+  //   (funciona também sem o supabase.json, com os dados de exemplo)
+  const demoAlertas = bool.fromEnvironment('DEMO_ALERTAS');
+  const comSupabase = usarSupabase && !simularOffline;
+  final MonitorAlertas? monitorAlertas = comSupabase
+      ? MonitorAlertas(
+          Supabase.instance.client,
+          agendamentoRepository,
+          lembretes,
+          banco,
+        )
+      : null;
+  final CheckinRepository checkinRepository = monitorAlertas == null
+      ? checkinBase
+      : CheckinComAlerta(checkinBase, monitorAlertas);
+  final ChegadaRepository chegadaRepository = monitorAlertas == null
+      ? MockChegadaRepository(
+          banco,
+          alerta: lembretes,
+          simularConfirmacao: demoAlertas,
+        )
+      : SupabaseChegadaRepository(
+          monitorAlertas,
+          alerta: lembretes,
+          checkinDemo: checkinBase,
+          simularConfirmacao: demoAlertas,
+        );
 
   // Parte 1 (login seguro): sessão guardada com criptografia e saída
   // automática por inatividade. Para testar rápido:
@@ -155,10 +198,14 @@ Future<void> main() async {
         Provider<AgendamentoRepository>.value(value: agendamentoRepository),
         Provider<ListaEsperaRepository>.value(value: listaEsperaRepository),
         Provider<CheckinRepository>.value(value: checkinRepository),
+        Provider<ChegadaRepository?>.value(value: chegadaRepository),
+        Provider<MonitorAlertas?>.value(value: monitorAlertas),
         Provider<AvisoRepository>.value(value: avisoRepository),
         ChangeNotifierProvider.value(value: sessao),
       ],
-      child: const MonitorInatividade(child: LocusApp()),
+      child: const MonitorInatividade(
+        child: AlertasDaSessao(child: LocusApp()),
+      ),
     ),
   );
 }

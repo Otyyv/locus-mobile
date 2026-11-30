@@ -138,6 +138,31 @@ Como funciona: o app abre a página do Google no navegador do celular; depois de
 
 **Limites desta versão:** o perfil do Google fica no banco, mas a lista de espera e os avisos continuam no mock (como para os outros usuários). Editar perfil e trocar senha valem só para contas com e-mail e senha.
 
+## 7. Alertas com som e vibração
+
+O canal **"Alertas de atendimento"** do Android toca o som do Vitta (`android/app/src/main/res/raw/alerta_vitta.wav`) e vibra duas vezes.
+
+| Quando | Quem recebe | Como chega |
+|---|---|---|
+| 48 h antes (confirmar presença), 24 h antes (véspera), **1 hora antes** e **15 minutos antes** | Paciente | Lembrete agendado no próprio celular, a partir dos agendamentos do Supabase |
+| O paciente toca em **"Cheguei à clínica"** | Prestadores do serviço | Supabase Realtime (Broadcast), canal `vitta-servico-<id do serviço>` |
+| O prestador lê o QR (**check-in confirmado**, gravado pela função `fazer_checkin`), com o tempo de espera | Paciente | Supabase Realtime (Broadcast), canal `vitta-paciente-<id do usuário>` |
+
+**Não precisa de migração.** O Broadcast manda uma mensagem curta de um celular para o outro, sem gravar nada no banco. A mensagem leva só o tipo e o número do agendamento; quem recebe busca o atendimento no banco e confere se é mesmo dele. Se não funcionar, confira em **Realtime → Settings** se o acesso público aos canais está permitido.
+
+**Testar com dois celulares** (os dois com o `supabase.json`; atendimento dentro da janela do check-in, veja a seção 5):
+1. Celular A entra como paciente (João), celular B como o prestador do serviço (Lucas).
+2. O paciente toca em **Cheguei à clínica** → o celular B toca e vibra ("Paciente chegou").
+3. O prestador lê o QR → o celular A toca e mostra quanto falta para o atendimento.
+
+**Testar com um celular só** (modo demonstração): o botão **"Cheguei à clínica"** aparece no **próximo atendimento a qualquer hora**, o alerta do prestador toca no mesmo celular e, 10 s depois, o de check-in confirmado. Não depende dos horários do banco nem da internet; se o atendimento estiver no horário do check-in, o check-in também é gravado no Supabase.
+
+```powershell
+flutter run -d 0088874915 --dart-define-from-file=supabase.json --dart-define=DEMO_ALERTAS=true
+```
+
+**Limites:** os alertas vindos do outro celular chegam com o app aberto ou em segundo plano há pouco tempo (com o app fechado seria preciso o Firebase). A hora do "Cheguei" fica só no celular do paciente. O lembrete de 15 minutos pode atrasar alguns minutos (o Android economiza bateria).
+
 ## Para regenerar o seed
 
 Rode isto se os dados de exemplo (`lib/data/dados_exemplo.dart`) mudarem:

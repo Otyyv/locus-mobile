@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Mantém o ícone de notificação no build de release: ele só é usado
-     pelo código Dart (lembretes), e o Android poderia removê-lo. -->
+<!-- Mantém no APK de release os recursos usados só pelo código Dart
+     (ícone da notificação e som dos alertas). -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/ic_notificacao" />
+    tools:keep="@drawable/ic_notificacao,@raw/alerta_vitta" />
