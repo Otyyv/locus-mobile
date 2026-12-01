@@ -15,7 +15,7 @@ Repositório: https://github.com/Otyyv/locus-mobile
 - **Restrições definidas no começo:**
   - Dados de exemplo (mock) atrás de interfaces de repositório, prontos para trocar por outra fonte de dados (hoje, o Supabase).
   - Modelos com `fromJson`/`toJson`, usando os nomes de campo do banco do time.
-  - Só os pacotes necessários, cada um aprovado antes de instalar: `provider`, `go_router`, `google_fonts` e `intl`.
+  - Só os pacotes necessários, cada um aprovado antes de instalar. No início eram 4: `provider`, `go_router`, `google_fonts` e `intl`; os outros entraram depois (seção 8).
   - Campos que ainda não existem no banco marcados com `// proposta: ainda não está no banco`.
 - **Aparelho de teste:** moto g84 5G (Android 15), por cabo USB com depuração ativada.
 
@@ -87,13 +87,15 @@ O professor perguntou por que fazer um **app**, se tudo poderia ser feito pela *
   - confirmação de presença sem mensagem;
   - tratamentos contínuos, com várias sessões no semestre.
 - **Papéis:** a **web** serve para descobrir e gerir. O **app** serve para acompanhar o tratamento.
-- **Recursos de celular apresentados como "próximas versões"** (nenhum implementado):
+- **Recursos de celular apresentados como "próximas versões"**, que depois foram implementados (seção 8):
   - check-in por QR Code;
-  - aviso de chegada por localização;
   - documentos pela câmera;
   - consulta no calendário do celular;
   - modo offline;
-  - login com digital.
+  - login com digital;
+  - lembretes de consulta por notificação.
+
+  O aviso de chegada por localização continua como próxima versão.
 
 ## 6. Apresentações (`docs/apresentacao/`)
 
@@ -107,8 +109,10 @@ Os arquivos HTML abrem direto no navegador, sem internet.
   - fluxo de telas com prints reais.
 
   É um pacote gerado: os slides ficam num template JSON dentro do próprio HTML. A V4 é a versão anterior.
+- **`Vitta_Pitch.html`:** o mesmo pitch curto com o nome e a marca Vitta.
 - **`Locus_Pitch_v2.html` e `Locus_Pitch_v2.pdf`:** pitch curto, com 9 slides e visual claro. Nos slides 4 (Solicitante) e 5 (Resolvedor), um celular passa as telas do app sozinho, e a lista ao lado é **clicável**: clicar num item mostra a tela correspondente. As opções ficam em preto e a ativa em verde. No PDF, o celular fica parado na tela de login.
 - **Slides no Canva:** existe também uma apresentação de 11 slides, feita no começo.
+- **Atenção:** a `Locus_Apresentacao_V5.html` e o `Locus_Pitch_v2` ainda usam o nome Locus e não mostram o check-in nem o Supabase.
 
 ## 7. Divisão da equipe
 
@@ -121,10 +125,36 @@ O app foi dividido em 4 partes, cada uma com um dono. Os detalhes estão em `doc
 | 3 | Acompanhamento do paciente, regras e testes |
 | 4 | Prestador, lista de espera e dados de exemplo |
 
-## 8. Pendências
+## 8. Recursos de celular, banco real e marca (09/11 a 30/11/2026)
 
-- **Sem integração com a API Spring Boot:** a equipe decidiu não integrar o app com o backend do time de web. O banco real é o Supabase (`supabase/LEIA-ME.md`).
-- **Notificações push reais:** hoje os avisos só aparecem dentro do app. Precisa de um pacote novo, aprovado pela equipe.
-- **Recursos das "próximas versões":** check-in por QR, digital, calendário etc.
-- **Protótipo:** falta o print da lista de espera do prestador, no Figma e no Pitch.
+Depois da divisão da equipe, cada parte foi entregue por Pull Request (PRs #1 a #41).
+
+**Recursos de celular** (todos com pacote aprovado pelo grupo, ver `docs/DIVISAO_EQUIPE.md`):
+- **Busca e filtros** no catálogo (PR #1).
+- **Calendário do celular:** adicionar a consulta com um toque (`add_2_calendar`, PR #4).
+- **Modo offline:** catálogo, agendamentos, lista de espera e avisos ficam numa cópia local (PRs #5, #11, #12 e #13).
+- **Login seguro e digital:** sessão criptografada, saída após 15 min sem uso e desbloqueio com a digital (`flutter_secure_storage` e `local_auth`, PR #7).
+- **Documento pela câmera:** foto do encaminhamento (`image_picker`, PR #9).
+- **Lembretes no celular** no fuso de Recife (`flutter_local_notifications` e `timezone`, PR #14).
+- **Check-in por QR Code:** o paciente mostra o QR (`qr_flutter`) e o prestador do serviço lê com a câmera (`mobile_scanner`). Vale de 1h antes até 30 min depois do início. A agenda mostra "Chegou às HH:mm" (PRs #27, #30, #31 e #32; proposta em `docs/propostas/checkin-qrcode.md`).
+- **Alertas com som e vibração:** lembretes 1h e 15 min antes, "Cheguei à clínica" e "check-in confirmado" com o tempo de espera, entre dois celulares pelo Supabase Realtime (PR #41).
+
+**Banco real (Supabase):**
+- A integração com a API Spring Boot do time de web foi descartada (PR #20). O banco real passou a ser o Supabase (PR #19).
+- No banco ficam instituição, serviços, profissionais, horários, agendamentos, check-in (PR #37) e lista de espera (PR #39). Toda gravação passa por funções com as regras de negócio. O passo a passo está em `supabase/LEIA-ME.md`.
+- Login com Google, sempre como paciente; prestadores entram com e-mail e senha (PR #38).
+- Sem o arquivo de configuração, o app usa os dados de exemplo (mock).
+
+**Marca Vitta:** o app deixou de se chamar Locus e virou Vitta, com logo de batimento, degradê verde e ícones novos (PRs #28, #29 e #36). O repositório e o pacote Dart continuam `locus-mobile` / `locus_mobile`.
+
+**Limpeza:** saíram o painel "Modo demonstração" da tela de login (PR #35) e a tela de demonstração do design system (PR #40).
+
+**Testes:** passaram de 11 para 220, incluindo testes de tela do prestador e do check-in.
+
+## 9. Pendências
+
+- **Aviso de chegada por localização:** ainda não implementado.
+- **Notificações push enviadas pelo servidor:** hoje os avisos e lembretes são gerados no próprio app.
+- **Avisos e login por e-mail no Supabase:** hoje só com os dados de exemplo.
+- **Apresentações e prints:** atualizar com o nome Vitta e as telas do check-in. Falta o print da lista de espera do prestador, no Figma e no Pitch.
 - **Limite de agendamentos simultâneos:** decidir se deve existir um limite entre serviços diferentes (seção 2).
