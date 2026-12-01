@@ -136,7 +136,7 @@ Como funciona: o app abre a página do Google no navegador do celular; depois de
 - **O Google mostra "Acesso bloqueado":** o e-mail não está em **Test users**.
 - A tela do Google mostra o endereço do Supabase (`...supabase.co`) em vez de "Vitta". Trocar isso exige um domínio próprio no Supabase (plano pago).
 
-**Limites desta versão:** o perfil do Google fica no banco, mas a lista de espera e os avisos continuam no mock (como para os outros usuários). Editar perfil e trocar senha valem só para contas com e-mail e senha.
+**Limites desta versão:** o perfil do Google fica no banco, mas os avisos continuam no mock (como para os outros usuários). Editar perfil e trocar senha valem só para contas com e-mail e senha.
 
 ## 7. Alertas com som e vibração
 
@@ -158,7 +158,7 @@ O canal **"Alertas de atendimento"** do Android toca o som do Vitta (`android/ap
 **Testar com um celular só** (modo demonstração): o botão **"Cheguei à clínica"** aparece no **próximo atendimento a qualquer hora**, o alerta do prestador toca no mesmo celular e, 10 s depois, o de check-in confirmado. Não depende dos horários do banco nem da internet; se o atendimento estiver no horário do check-in, o check-in também é gravado no Supabase.
 
 ```powershell
-flutter run -d 0088874915 --dart-define-from-file=supabase.json --dart-define=DEMO_ALERTAS=true
+flutter run --dart-define-from-file=supabase.json --dart-define=DEMO_ALERTAS=true
 ```
 
 **Limites:** os alertas vindos do outro celular chegam com o app aberto ou em segundo plano há pouco tempo (com o app fechado seria preciso o Firebase). A hora do "Cheguei" fica só no celular do paciente. O lembrete de 15 minutos pode atrasar alguns minutos (o Android economiza bateria).

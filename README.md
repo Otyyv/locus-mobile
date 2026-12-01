@@ -55,7 +55,8 @@ Escopo do MVP: **uma instituição (UNIT-PE)**, sem mapa e sem geolocalização.
 - **Tela de sucesso** com **"Adicionar ao calendário do celular"**
 - **Meus agendamentos:** próximos (confirmar presença / cancelar), anteriores e listas de espera com a posição
 - **Check-in por QR Code:** na hora do atendimento, o botão "Fazer check-in" mostra o QR para o prestador ler
-- **Lembretes por notificação:** quando a confirmação de presença abre (48h antes) e na véspera (24h antes)
+- **Lembretes por notificação:** quando a confirmação de presença abre (48h antes), na véspera (24h antes), 1 hora antes (quando o check-in abre) e 15 minutos antes
+- **Cheguei à clínica:** avisa o prestador com som e vibração; quando o QR é lido, o paciente recebe o alerta de check-in confirmado com o tempo de espera
 - **Avisos**
 - **Sem internet:** o catálogo, os agendamentos e os avisos continuam aparecendo; confirmar presença e cancelar entram numa fila e são enviados quando a conexão volta
 
@@ -93,7 +94,7 @@ Escopo do MVP: **uma instituição (UNIT-PE)**, sem mapa e sem geolocalização.
 | [mobile_scanner](https://pub.dev/packages/mobile_scanner) | Ler o QR Code do check-in com a câmera |
 | [qr_flutter](https://pub.dev/packages/qr_flutter) | Desenhar o QR Code do check-in |
 
-Cada pacote foi aprovado pelo grupo antes de entrar (veja a tabela em `docs/DIVISAO_EQUIPE.md`).
+Cada pacote foi aprovado pelo grupo antes de entrar (veja a tabela "Pacotes aprovados pelo grupo" em `docs/DIVISAO_EQUIPE.md`).
 
 O app usa **dados de exemplo (mock)** e, opcionalmente, um **banco real no Supabase** (veja [Banco de dados](#banco-de-dados-supabase)).
 
@@ -161,7 +162,7 @@ Com o app rodando, salvar um arquivo atualiza a tela em 1 a 2 segundos (*hot rel
 flutter test
 ```
 
-São mais de 160 testes. Eles conferem:
+São 249 testes (os 10 de integração com o Supabase só rodam com o `supabase.json`). Eles conferem:
 - as **regras de negócio**: prazos, vagas, lista de espera, cancelamento, registro de falta, abertura/fechamento de horários e a janela do check-in;
 - o **funcionamento sem internet**: cópias locais e a fila de ações enviada quando a conexão volta;
 - o **login seguro**, a digital e o editar perfil;

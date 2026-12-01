@@ -149,7 +149,7 @@ Depois da divisão da equipe, cada parte foi entregue por Pull Request (PRs #1 a
 
 **Limpeza:** saíram o painel "Modo demonstração" da tela de login (PR #35) e a tela de demonstração do design system (PR #40).
 
-**Testes:** passaram de 11 para 220, incluindo testes de tela do prestador e do check-in.
+**Testes:** passaram de 11 para 249, incluindo testes de tela do prestador e do check-in.
 
 ## 9. Pendências
 

@@ -12,7 +12,7 @@ A história completa do projeto (etapas, decisões, Figma, apresentações) est�
 - Commits ao final de cada etapa, com mensagem em português.
 - Antes de instalar qualquer pacote, diga o que é e para que serve, e espere aprovação. Os pacotes aprovados estão na tabela "Pacotes aprovados pelo grupo" em `docs/DIVISAO_EQUIPE.md`.
 - Campos que ainda não existem no banco do time levam o comentário `// proposta: ainda não está no banco`.
-- Rode `flutter analyze` e `flutter test` (220 testes em `test/`, inclusive testes de tela em `test/telas_prestador_test.dart` e `test/checkin_paciente_test.dart`) depois de mexer em código.
+- Rode `flutter analyze` e `flutter test` (249 testes em `test/`, inclusive testes de tela em `test/telas_prestador_test.dart` e `test/checkin_paciente_test.dart`) depois de mexer em código.
 
 ## Arquitetura
 
@@ -55,7 +55,8 @@ A **web** serve para descobrir serviços e gerir as clínicas. O **app** serve p
 - consulta no calendário do celular;
 - modo offline (catálogo, agendamentos e avisos);
 - login com digital;
-- lembretes de consulta por notificação no celular.
+- lembretes de consulta por notificação no celular (48h, 24h, 1h e 15 min antes);
+- alertas com som e vibração: "Cheguei à clínica" avisa o prestador, e o check-in confirmado avisa o paciente com o tempo de espera.
 
 **Próximas versões (ainda não implementadas):**
 - aviso de chegada por localização;

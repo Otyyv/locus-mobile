@@ -55,7 +55,8 @@ Future<void> main() async {
   // ===================================================================
   // ÚNICO LUGAR QUE DECIDE DE ONDE VÊM OS DADOS.
   // Padrão: implementações MOCK (dados de exemplo em memória).
-  // Com supabase.json, catálogo e agendamentos vêm do Supabase
+  // Com supabase.json, catálogo, agendamentos, lista de espera, check-in,
+  // login com Google e alertas usam o Supabase
   // (lib/repositories/supabase/). As telas não mudam,
   // porque dependem só das interfaces (AuthRepository, ...).
   // ===================================================================

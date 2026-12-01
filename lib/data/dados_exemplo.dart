@@ -26,34 +26,11 @@ import '../utils/checkin_qr.dart';
 import '../utils/formatadores.dart';
 import 'mock_database.dart';
 
-/// Usuário exibido na tela de login, no modo demonstração.
-class UsuarioDemo {
-  const UsuarioDemo(this.perfil, this.email, this.senha);
-  final String perfil;
-  final String email;
-  final String senha;
-}
-
 const _senhaDemo = '123456';
 
 /// No modo DEMO_CHECKIN, o atendimento do João começa daqui a X minutos
 /// (dentro da janela do check-in, que abre 1 hora antes).
 const minutosDemoCheckin = 15;
-
-const usuariosDemonstracao = [
-  UsuarioDemo('Paciente • comunidade externa', 'maria@exemplo.com', _senhaDemo),
-  UsuarioDemo('Paciente • aluno', 'joao@exemplo.com', _senhaDemo),
-  UsuarioDemo(
-    'Prestador • docente de Psicologia',
-    'carla@exemplo.com',
-    _senhaDemo,
-  ),
-  UsuarioDemo(
-    'Prestador • estudante de Fisioterapia',
-    'lucas@exemplo.com',
-    _senhaDemo,
-  ),
-];
 
 /// Cria o banco em memória com os dados de exemplo.
 /// `agora` pode ser informado nos testes para gerar dados previsíveis.

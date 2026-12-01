@@ -1,5 +1,5 @@
 -- =====================================================================
---  LOCUS - banco de demonstração no Supabase
+--  VITTA - banco de demonstração no Supabase
 --
 --  Como usar: no painel do Supabase, abra "SQL Editor", cole este
 --  arquivo inteiro e clique em "Run". Depois rode o seed.sql.
