@@ -9,6 +9,7 @@ import 'package:locus_mobile/repositories/mock/mock_agendamento_repository.dart'
 import 'package:locus_mobile/repositories/mock/mock_lista_espera_repository.dart';
 import 'package:locus_mobile/services/lembretes.dart';
 import 'package:locus_mobile/utils/lembretes_agendamento.dart';
+import 'package:locus_mobile/utils/regras_negocio.dart';
 
 /// Lembretes falsos: só registram o que o app pediu.
 class _LembretesFalsos implements Lembretes {
@@ -64,10 +65,28 @@ void main() {
     final lembretes = calcularLembretes([a], agora);
     expect(lembretes.map((l) => l.quando), [
       a.inicio.subtract(const Duration(hours: 48)),
-      a.inicio.subtract(const Duration(hours: 24)),
+      a.inicio.subtract(const Duration(hours: 26)),
       a.inicio.subtract(const Duration(hours: 1)),
       a.inicio.subtract(const Duration(minutes: 15)),
     ]);
+  });
+
+  test('o lembrete da véspera chega com tempo de cancelar', () {
+    final a = _comStatus(exemplo, StatusAgendamento.confirmado);
+    final agora = a.inicio.subtract(const Duration(days: 3));
+    final vespera = calcularLembretes([
+      a,
+    ], agora).firstWhere((l) => l.id % 10 == 2);
+    // Mesmo que o Android atrase a notificação em 1 hora, ainda dá para cancelar.
+    expect(
+      RegrasNegocio.podeCancelar(
+        a.status,
+        a.inicio,
+        vespera.quando.add(const Duration(hours: 1)),
+      ),
+      isTrue,
+    );
+    expect(vespera.texto, contains('cancele pelo app até as'));
   });
 
   test('40 minutos antes: só o último aviso (15 minutos antes)', () {
@@ -89,7 +108,7 @@ void main() {
     expect(lembretes, hasLength(3));
     expect(
       lembretes.first.quando,
-      a.inicio.subtract(const Duration(hours: 24)),
+      a.inicio.subtract(const Duration(hours: 26)),
     );
   });
 

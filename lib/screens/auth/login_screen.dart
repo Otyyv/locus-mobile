@@ -55,7 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
       );
       // Não precisamos navegar: o go_router percebe o login e redireciona.
     } on RepositoryException catch (e) {
-      setState(() => _erro = e.mensagem);
+      if (mounted) setState(() => _erro = e.mensagem);
     } finally {
       if (mounted) setState(() => _carregando = false);
     }

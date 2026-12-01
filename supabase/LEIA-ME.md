@@ -57,6 +57,7 @@ Use as **migrações** da pasta `supabase/migracoes/`, em ordem. Elas **só acre
 | `001_checkin.sql` | Check-in por QR Code: colunas `codigo_checkin` e `data_checkin` e a função `fazer_checkin` | ✅ Rodada em 27/11/2026 (129 agendamentos ganharam código) |
 | `002_login_google.sql` | Login com Google: tabela `perfil_paciente` e a função `entrar_com_google` | ✅ Rodada em 27/11/2026 |
 | `003_lista_espera.sql` | Lista de espera: tabela `lista_espera`, funções da fila e `agendar`/`cancelar_agendamento` usando a fila | ✅ Rodada em 29/11/2026 (fila vazia até rodar o `seed.sql` de novo) |
+| `004_agendar_sem_atalho.sql` | Correção: `agendar` passa a ignorar o parâmetro antigo `p_recebeu_vaga`, que deixava furar a fila e o limite de vagas | ⏳ **Falta rodar** no banco do grupo |
 
 Para rodar: **SQL Editor** → **New query** → cole o arquivo inteiro → **Run**. A última linha mostra uma conferência. Se der erro no meio, o Supabase desfaz tudo (nada fica pela metade).
 

@@ -232,8 +232,9 @@ create or replace function agendar(
   p_id_usuario int,
   p_id_servico_horario int,
   p_observacoes text default null,
-  -- Obsoleto: a lista de espera agora está no banco e é conferida aqui.
-  -- Continua só para as versões antigas do app não quebrarem.
+  -- Obsoleto e IGNORADO: quem recebeu a vaga é conferido na lista_espera
+  -- do banco. Continua só para as versões antigas do app não quebrarem
+  -- (antes, mandar true pulava o limite de vagas e a fila).
   p_recebeu_vaga boolean default false
 ) returns agendamento
 language plpgsql security definer set search_path = public as $$
@@ -273,7 +274,7 @@ begin
      and id_instituicao_servico = v_sh.id_instituicao_servico
      and status in ('aguardando','vaga_ofertada');
   v_esta_na_fila := found;
-  v_recebeu_vaga := p_recebeu_vaga or (v_esta_na_fila and v_fila.status = 'vaga_ofertada');
+  v_recebeu_vaga := v_esta_na_fila and v_fila.status = 'vaga_ofertada';
   select vagas_semestre into v_vagas from instituicao_servico
    where id_instituicao_servico = v_sh.id_instituicao_servico;
   select coalesce(total, 0) into v_ocupadas from vagas_ocupadas

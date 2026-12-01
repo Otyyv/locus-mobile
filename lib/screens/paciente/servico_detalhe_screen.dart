@@ -74,6 +74,7 @@ class _ServicoDetalheScreenState extends State<ServicoDetalheScreen> {
       final filas = resultados[2] as List<ItemListaEspera>;
       final agendamentos = resultados[3] as List<AgendamentoDetalhado>;
 
+      if (!mounted) return;
       setState(() {
         _servico = resultados[0] as ServicoOferta;
         _instituicao = resultados[1] as Instituicao;
@@ -85,7 +86,7 @@ class _ServicoDetalheScreenState extends State<ServicoDetalheScreen> {
             .firstOrNull;
       });
     } on RepositoryException catch (e) {
-      setState(() => _erro = e.mensagem);
+      if (mounted) setState(() => _erro = e.mensagem);
     } finally {
       if (mounted) setState(() => _carregando = false);
     }

@@ -115,7 +115,7 @@ void main() {
       for (final nome in [
         ...funcoesDoApp.keys,
         ajudanteInterna,
-        'agendar',
+        // agendar mudou depois, na migração 004.
         'cancelar_agendamento',
       ]) {
         expect(funcao(migracao, nome), funcao(schema, nome), reason: nome);
@@ -185,5 +185,39 @@ void main() {
       expect(pacienteDoEspelho(db, maria.id).nome, maria.nome);
       expect(pacienteDoEspelho(db, 500001).nome, 'Paciente 500001');
     });
+  });
+
+  group('migração 004', () {
+    late String migracao;
+
+    setUpAll(() {
+      migracao = File(
+        'supabase/migracoes/004_agendar_sem_atalho.sql',
+      ).readAsStringSync().replaceAll('\r\n', '\n');
+    });
+
+    test('tem o mesmo agendar do schema.sql', () {
+      expect(funcao(migracao, 'agendar'), funcao(schema, 'agendar'));
+    });
+
+    test('não apaga dados e mantém a permissão', () {
+      expect(migracao, isNot(contains('drop table')));
+      expect(migracao, isNot(contains('truncate')));
+      expect(
+        migracao,
+        contains('grant execute on function agendar(int, int, text, boolean)'),
+      );
+    });
+  });
+
+  test('agendar ignora o p_recebeu_vaga (não dá para furar a fila)', () {
+    final agendar = funcao(schema, 'agendar');
+    expect(agendar, isNot(contains('p_recebeu_vaga or')));
+    expect(
+      agendar,
+      contains(
+        "v_recebeu_vaga := v_esta_na_fila and v_fila.status = 'vaga_ofertada';",
+      ),
+    );
   });
 }
