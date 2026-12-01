@@ -9,7 +9,7 @@ O app Android lê e grava num banco de verdade, no Supabase. É o banco do proje
 | Instituição, serviços, profissionais, horários, **agendamentos**, **check-in por QR Code** e **lista de espera** | Login por e-mail e avisos |
 
 - **Regras de negócio:** ficam em funções do banco, em `schema.sql`. São as mesmas do app: 24h para cancelar, 48h para confirmar, vagas por semestre, 1 agendamento por horário, a janela do check-in (de 1h antes até 30 min depois do início) e a lista de espera (cancelar oferece a vaga ao 1º da fila). O `test/supabase_checkin_test.dart` e o `test/supabase_lista_espera_test.dart` conferem se as regras são iguais no banco e no app.
-- **Chave do app:** o app usa a chave **pública** do Supabase. Com ela, só dá para **ler** as tabelas; escrever, só pelas funções.
+- **Chave do app:** o app usa a chave **pública** do Supabase. Com ela, só dá para **ler** as tabelas; escrever, só pelas funções. As funções conferem as regras, mas **não conferem quem está chamando**: veja a seção 8, "Limitações conhecidas".
 - **Ligar ou desligar:** sem o arquivo `supabase.json`, o app roda normalmente com o mock.
 
 ## 1. Criar o banco (uma vez)
@@ -163,6 +163,34 @@ flutter run --dart-define-from-file=supabase.json --dart-define=DEMO_ALERTAS=tru
 ```
 
 **Limites:** os alertas vindos do outro celular chegam com o app aberto ou em segundo plano há pouco tempo (com o app fechado seria preciso o Firebase). A hora do "Cheguei" fica só no celular do paciente. O lembrete de 15 minutos pode atrasar alguns minutos (o Android economiza bateria).
+
+## 8. Limitações conhecidas
+
+Este banco é de **demonstração acadêmica**. Ele confere as regras de negócio, mas ainda não está pronto para dados reais de pacientes. As limitações abaixo foram encontradas na revisão do código e ficam registradas aqui.
+
+### Segurança: o banco não sabe quem está chamando
+
+**O motivo:** o login por e-mail e senha ainda fica no mock do app (só o login com Google usa o Supabase). Então o banco não tem como saber se quem chama uma função é a Maria, a Carla ou outra pessoa. O app manda o número do usuário, e o banco acredita.
+
+**O que isso permite:** a chave pública vai dentro do APK. Quem extrair a chave do APK e chamar o Supabase direto, sem o app, consegue:
+- **ler todos os agendamentos e a lista de espera:** a política de leitura é `using (true)`, o que inclui o código do check-in, as observações e o número de cada paciente;
+- **agir em nome de outra pessoa:** as funções `agendar`, `cancelar_agendamento`, `confirmar_presenca`, `sair_lista_espera` e `entrar_lista_espera` aceitam o número de qualquer usuário ou agendamento;
+- **agir como prestador:** `registrar_atendimento`, `abrir_horario`, `fechar_horario`, `oferecer_vaga_ao_primeiro`, `remover_da_lista_espera` e `fazer_checkin` não conferem se quem chama é mesmo o prestador do serviço.
+
+**Pelo app, nada disso acontece:** as telas só mostram e só fazem o que o perfil logado pode.
+
+**Como corrigir (próxima versão):**
+1. Levar o login por e-mail e senha para o **Supabase Auth**, como já foi feito com o Google (`perfil_paciente`, migração 002).
+2. Nas funções, trocar o `p_id_usuario` que vem do app por `auth.uid()`, que o próprio Supabase garante. Nas funções do prestador, conferir com `auth.uid()` se ele é o profissional do serviço.
+3. Trocar as políticas `using (true)` de `agendamento` e `lista_espera` por "cada um vê só o que é seu" (paciente) ou "o que é do seu serviço" (prestador).
+4. Tirar o `grant execute ... to anon` das funções que gravam, deixando só para `authenticated`.
+
+### Outras limitações
+
+- **Duas pessoas pegando a última vaga ao mesmo tempo:** `agendar` trava só o horário escolhido. Se duas pessoas agendarem horários diferentes do mesmo serviço no mesmo instante, as duas podem passar e o serviço fica com uma vaga a mais. O mesmo vale para o mesmo paciente com dois pedidos simultâneos no mesmo serviço. A correção seria travar a linha de `instituicao_servico` (`for update`) no começo de `agendar`.
+- **Vagas por semestre:** a contagem (`vagas_ocupadas`) soma todos os agendamentos não cancelados, sem separar por semestre. Na demonstração não faz diferença, porque o seed recria os dados.
+- **Cadastro de pacientes novos com o Supabase:** o cadastro por e-mail fica no mock e numera os usuários a partir de 100000 toda vez que o app abre. Dois celulares podem gerar o mesmo número e ver os agendamentos um do outro no banco. Na demonstração, use as contas de exemplo ou o login com Google.
+- **Vaga ofertada parada:** se quem recebeu a oferta de vaga sai da fila, a vaga não passa sozinha para o próximo. O prestador precisa oferecer de novo.
 
 ## Para regenerar o seed
 

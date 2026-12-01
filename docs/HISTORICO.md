@@ -157,4 +157,5 @@ Depois da divisão da equipe, cada parte foi entregue por Pull Request (PRs #1 a
 - **Notificações push enviadas pelo servidor:** hoje os avisos e lembretes são gerados no próprio app.
 - **Avisos e login por e-mail no Supabase:** hoje só com os dados de exemplo.
 - **Apresentações e prints:** atualizar com o nome Vitta e as telas do check-in. Falta o print da lista de espera do prestador, no Figma e no Pitch.
+- **Segurança do banco:** o Supabase ainda não confere quem está chamando as funções. As limitações e o caminho para corrigir estão na seção 8 do `supabase/LEIA-ME.md`.
 - **Limite de agendamentos simultâneos:** decidir se deve existir um limite entre serviços diferentes (seção 2).

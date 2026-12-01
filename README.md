@@ -267,6 +267,8 @@ O app pode ler e gravar num banco real no **Supabase**: serviços, profissionais
 
 O passo a passo completo (criar o banco, configurar a chave e resetar os dados antes de apresentar) está em [`supabase/LEIA-ME.md`](supabase/LEIA-ME.md).
 
+> ⚠️ **Banco de demonstração.** O banco confere as regras de negócio, mas ainda **não confere quem está chamando**, porque o login por e-mail fica no mock. Quem tiver a chave pública consegue ler os agendamentos e agir em nome de outra pessoa fora do app. As limitações e como corrigir estão na seção 8 do [`supabase/LEIA-ME.md`](supabase/LEIA-ME.md).
+
 ### Propostas para o banco de dados
 
 Os itens abaixo **ainda não existem no modelo do time** e estão marcados no código com `// proposta: ainda não está no banco`:
