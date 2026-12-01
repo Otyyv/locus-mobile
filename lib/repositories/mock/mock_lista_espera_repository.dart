@@ -73,6 +73,15 @@ class MockListaEsperaRepository implements ListaEsperaRepository {
     _db.atualizarEntradaFila(
       entrada.copyWith(status: StatusListaEspera.desistiu),
     );
+    _passarVagaAdiante(entrada);
+  }
+
+  /// Quem saiu já tinha recebido a vaga: ela passa para o próximo da fila
+  /// (mesma regra de sair_lista_espera no supabase/schema.sql).
+  void _passarVagaAdiante(ListaEspera saiu) {
+    if (saiu.status == StatusListaEspera.vagaOfertada) {
+      _db.ofertarVagaAoPrimeiroDaFila(saiu.idInstituicaoServico);
+    }
   }
 
   @override
@@ -131,5 +140,6 @@ class MockListaEsperaRepository implements ListaEsperaRepository {
     );
 
     _db.avisarSaidaDaFila(entrada.idUsuario, entrada.idInstituicaoServico);
+    _passarVagaAdiante(entrada);
   }
 }

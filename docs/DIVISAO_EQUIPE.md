@@ -199,7 +199,7 @@ Cada um tem **um dono**. Quem precisar mudar algo nele combina com o dono antes,
 ## Como trabalhar sem atrapalhar os outros
 
 1. **Usem Git e GitHub.** Cada pessoa trabalha numa *branch* com o nome da sua parte, por exemplo `parte2-calendario`, e junta na `main` por *pull request*. Para trazer o que entrou na `main`, use `git pull --no-rebase origin main`.
-2. Antes de juntar, rodem `flutter analyze` e `flutter test`. Os dois têm que passar. Hoje estão: **0 problemas e 256 testes** (246 passando e 10 de integração com o banco de verdade, pulados sem o `supabase.json`).
+2. Antes de juntar, rodem `flutter analyze` e `flutter test`. Os dois têm que passar. Hoje estão: **0 problemas e 266 testes** (256 passando e 10 de integração com o banco de verdade, pulados sem o `supabase.json`).
 3. As telas **nunca** usam o mock direto. Elas usam a interface do repositório. É isso que permite trocar o mock pelo Supabase sem mexer em tela.
 4. Use as cores e os estilos de `lib/theme/`. Nada de cor solta no código.
 5. Antes de instalar qualquer pacote, avise o grupo: diga o que é e para que serve. Depois de aprovado, acrescente na tabela de pacotes acima.

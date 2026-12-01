@@ -161,16 +161,41 @@ void main() {
       },
     );
 
-    test('tirar quem recebeu a vaga deixa oferecer ao próximo', () async {
+    test('tirar quem recebeu a vaga passa a vaga para o próximo', () async {
       await filas.oferecerVagaAoPrimeiro(psicoIndividual);
-      final comVaga = (await filas.listarDoServico(psicoIndividual)).first;
+      final antes = await filas.listarDoServico(psicoIndividual);
+      final comVaga = antes.first;
 
       await filas.removerDaFila(comVaga.id);
+
+      // Sem o prestador oferecer de novo, o próximo já recebe a vaga.
+      final fila = await filas.listarDoServico(psicoIndividual);
+      expect(fila.first.id, antes[1].id);
+      expect(fila.first.entrada.status, StatusListaEspera.vagaOfertada);
+      expect(fila[1].entrada.status, StatusListaEspera.aguardando);
+    });
+
+    test('paciente que desiste da vaga ofertada passa a vaga adiante', () async {
       await filas.oferecerVagaAoPrimeiro(psicoIndividual);
+      final antes = await filas.listarDoServico(psicoIndividual);
+
+      await filas.sair(antes.first.id);
 
       final fila = await filas.listarDoServico(psicoIndividual);
+      expect(fila.first.id, antes[1].id);
       expect(fila.first.entrada.status, StatusListaEspera.vagaOfertada);
-      expect(fila.first.id, isNot(comVaga.id));
+    });
+
+    test('quem sai sem ter recebido a vaga não muda a vez dos outros', () async {
+      final antes = await filas.listarDoServico(psicoIndividual);
+
+      await filas.sair(antes.last.id);
+
+      final fila = await filas.listarDoServico(psicoIndividual);
+      expect(
+        fila.map((i) => i.entrada.status),
+        everyElement(StatusListaEspera.aguardando),
+      );
     });
 
     test('não tira da fila quem já saiu', () async {

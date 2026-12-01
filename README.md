@@ -162,7 +162,7 @@ Com o app rodando, salvar um arquivo atualiza a tela em 1 a 2 segundos (*hot rel
 flutter test
 ```
 
-São 256 testes (os 10 de integração com o Supabase só rodam com o `supabase.json`). Eles conferem:
+São 266 testes (os 10 de integração com o Supabase só rodam com o `supabase.json`). Eles conferem:
 - as **regras de negócio**: prazos, vagas, lista de espera, cancelamento, registro de falta, abertura/fechamento de horários e a janela do check-in;
 - o **funcionamento sem internet**: cópias locais e a fila de ações enviada quando a conexão volta;
 - o **login seguro**, a digital e o editar perfil;

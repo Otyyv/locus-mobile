@@ -251,6 +251,13 @@ begin
    where id_servico_horario = p_id_servico_horario for update;
   if not found then raise exception 'Horário não encontrado.'; end if;
 
+  -- Trava o serviço até o fim da função: dois pedidos ao mesmo tempo no
+  -- mesmo serviço esperam um pelo outro. Sem isso, os dois liam "resta 1
+  -- vaga" (ou "não tem agendamento ativo") e passavam juntos.
+  perform 1 from instituicao_servico
+   where id_instituicao_servico = v_sh.id_instituicao_servico
+     for update;
+
   -- Regra: cada horário gera no máximo um agendamento.
   if v_sh.status <> 'disponivel' or inicio_do_horario(v_sh.id_servico_horario) <= agora_recife() then
     raise exception 'Este horário não está mais disponível. Escolha outro.';
@@ -530,21 +537,32 @@ begin
     raise exception 'Você não está mais nesta fila.';
   end if;
   update lista_espera set status = 'desistiu' where id_lista_espera = p_id_lista_espera;
+  -- Quem desistiu já tinha recebido a vaga: ela passa para o próximo.
+  if v_e.status = 'vaga_ofertada' then
+    perform ofertar_vaga_ao_primeiro_da_fila(v_e.id_instituicao_servico);
+  end if;
 end $$;
 
 -- Prestador tira um paciente da fila (ex.: desistiu pelo telefone).
 -- Devolve a entrada, para o app avisar o paciente.
 create or replace function remover_da_lista_espera(p_id_lista_espera bigint) returns lista_espera
 language plpgsql security definer set search_path = public as $$
-declare v_e lista_espera;
+declare
+  v_e lista_espera;
+  v_tinha_vaga boolean;
 begin
   select * into v_e from lista_espera where id_lista_espera = p_id_lista_espera for update;
   if not found or v_e.status not in ('aguardando','vaga_ofertada') then
     raise exception 'Este paciente não está mais na fila.';
   end if;
+  v_tinha_vaga := v_e.status = 'vaga_ofertada';
   update lista_espera set status = 'desistiu'
    where id_lista_espera = p_id_lista_espera
   returning * into v_e;
+  -- Quem saiu já tinha recebido a vaga: ela passa para o próximo.
+  if v_tinha_vaga then
+    perform ofertar_vaga_ao_primeiro_da_fila(v_e.id_instituicao_servico);
+  end if;
   return v_e;
 end $$;
 

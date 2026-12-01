@@ -58,6 +58,7 @@ Use as **migrações** da pasta `supabase/migracoes/`, em ordem. Elas **só acre
 | `002_login_google.sql` | Login com Google: tabela `perfil_paciente` e a função `entrar_com_google` | ✅ Rodada em 27/11/2026 |
 | `003_lista_espera.sql` | Lista de espera: tabela `lista_espera`, funções da fila e `agendar`/`cancelar_agendamento` usando a fila | ✅ Rodada em 29/11/2026 (fila vazia até rodar o `seed.sql` de novo) |
 | `004_agendar_sem_atalho.sql` | Correção: `agendar` passa a ignorar o parâmetro antigo `p_recebeu_vaga`, que deixava furar a fila e o limite de vagas | ⏳ **Falta rodar** no banco do grupo |
+| `005_vaga_concorrencia_e_fila.sql` | Correções: `agendar` trava o serviço (duas pessoas não pegam a última vaga juntas); quem desiste da vaga ofertada passa a vaga para o próximo da fila | ⏳ **Falta rodar** no banco do grupo (depois da 004) |
 
 Para rodar: **SQL Editor** → **New query** → cole o arquivo inteiro → **Run**. A última linha mostra uma conferência. Se der erro no meio, o Supabase desfaz tudo (nada fica pela metade).
 
@@ -187,10 +188,9 @@ Este banco é de **demonstração acadêmica**. Ele confere as regras de negóci
 
 ### Outras limitações
 
-- **Duas pessoas pegando a última vaga ao mesmo tempo:** `agendar` trava só o horário escolhido. Se duas pessoas agendarem horários diferentes do mesmo serviço no mesmo instante, as duas podem passar e o serviço fica com uma vaga a mais. O mesmo vale para o mesmo paciente com dois pedidos simultâneos no mesmo serviço. A correção seria travar a linha de `instituicao_servico` (`for update`) no começo de `agendar`.
-- **Vagas por semestre:** a contagem (`vagas_ocupadas`) soma todos os agendamentos não cancelados, sem separar por semestre. Na demonstração não faz diferença, porque o seed recria os dados.
-- **Cadastro de pacientes novos com o Supabase:** o cadastro por e-mail fica no mock e numera os usuários a partir de 100000 toda vez que o app abre. Dois celulares podem gerar o mesmo número e ver os agendamentos um do outro no banco. Na demonstração, use as contas de exemplo ou o login com Google.
-- **Vaga ofertada parada:** se quem recebeu a oferta de vaga sai da fila, a vaga não passa sozinha para o próximo. O prestador precisa oferecer de novo.
+- **Vagas por semestre:** a contagem (`vagas_ocupadas`) soma todos os agendamentos não cancelados, sem separar por semestre. Na demonstração não faz diferença, porque o seed recria os dados. Para corrigir, o grupo precisa definir as datas de início e fim de cada semestre (o calendário acadêmico da UNIT não segue janeiro/julho).
+- **Cadastro de pacientes novos com o Supabase:** o cadastro por e-mail fica no mock, então a conta só existe naquele celular e some ao fechar o app. O número do paciente é sorteado, para não repetir entre celulares.
+- **Aviso da vaga passada adiante:** quando alguém desiste da vaga ofertada, o banco passa a vaga para o próximo (migração 005), mas com o Supabase o próximo não recebe o aviso dentro do app, porque os avisos ainda ficam no mock. Ele vê a vaga ao abrir a lista de espera.
 
 ## Para regenerar o seed
 
