@@ -88,6 +88,9 @@ class AgendamentosPacienteProvider extends ChangeNotifier {
   Future<void> _carregarAgendamentos() async {
     try {
       _todos = await _agendamentoRepository.listarDoPaciente(_idUsuario);
+      // A pessoa saiu da conta enquanto a busca acontecia: não agenda os
+      // lembretes dela (o dispose já cancelou todos).
+      if (_descartado) return;
       _copiaLocalDesde = switch (_agendamentoRepository) {
         final FonteComCopiaLocal fonte => fonte.copiaLocalDesde,
         _ => null,
@@ -145,7 +148,17 @@ class AgendamentosPacienteProvider extends ChangeNotifier {
   /// não podem aparecer para quem entrar depois no mesmo celular.
   @override
   void dispose() {
+    _descartado = true;
     unawaited(_lembretes?.cancelarTodos());
     super.dispose();
+  }
+
+  /// Vira `true` no [dispose]. Uma busca que termina depois disso não
+  /// agenda lembretes nem avisa as telas (que já foram fechadas).
+  bool _descartado = false;
+
+  @override
+  void notifyListeners() {
+    if (!_descartado) super.notifyListeners();
   }
 }

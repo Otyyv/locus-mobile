@@ -21,10 +21,10 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  tearDown(() => MockDatabase.atraso = Duration.zero);
-
   testWidgets('horários: voltar antes de carregar não dá erro', (tester) async {
+    final atrasoAntes = MockDatabase.atraso;
     MockDatabase.atraso = const Duration(milliseconds: 300);
+    addTearDown(() => MockDatabase.atraso = atrasoAntes);
     final servicos = MockServicoRepository(criarDadosDeExemplo());
 
     await tester.pumpWidget(

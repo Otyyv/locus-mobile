@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:locus_mobile/data/dados_exemplo.dart';
+import 'package:locus_mobile/data/mock_database.dart';
 import 'package:locus_mobile/models/enums.dart';
 import 'package:locus_mobile/models/visoes/agendamento_detalhado.dart';
 import 'package:locus_mobile/providers/agendamentos_paciente_provider.dart';
@@ -159,5 +160,26 @@ void main() {
     provider.dispose();
     await Future<void>.delayed(Duration.zero);
     expect(lembretes.cancelou, isTrue);
+  });
+
+  test('sair no meio da busca: os lembretes de quem saiu não voltam', () async {
+    final atrasoAntes = MockDatabase.atraso;
+    MockDatabase.atraso = const Duration(milliseconds: 100);
+    addTearDown(() => MockDatabase.atraso = atrasoAntes);
+    final lembretes = _LembretesFalsos();
+    final provider = AgendamentosPacienteProvider(
+      mock,
+      filas,
+      idMaria,
+      lembretes: lembretes,
+    );
+    final busca = provider.carregar();
+    // A sessão sai (inatividade) antes de a busca terminar.
+    provider.dispose();
+    await busca;
+    await Future<void>.delayed(Duration.zero);
+
+    expect(lembretes.cancelou, isTrue);
+    expect(lembretes.ultimos, isNull);
   });
 }

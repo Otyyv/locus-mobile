@@ -56,4 +56,19 @@ class AvisosProvider extends ChangeNotifier {
     await _repository.marcarTodosComoLidos(_idUsuario);
     await carregar();
   }
+
+  /// Vira `true` no [dispose] (ao sair da conta). Uma busca que termina
+  /// depois disso não avisa as telas, que já foram fechadas.
+  bool _descartado = false;
+
+  @override
+  void dispose() {
+    _descartado = true;
+    super.dispose();
+  }
+
+  @override
+  void notifyListeners() {
+    if (!_descartado) super.notifyListeners();
+  }
 }
