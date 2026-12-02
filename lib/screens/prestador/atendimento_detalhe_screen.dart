@@ -40,6 +40,7 @@ class _AtendimentoDetalheScreenState extends State<AtendimentoDetalheScreen> {
   }
 
   Future<void> _carregar() async {
+    if (!mounted) return; // a tela pode ter sido fechada durante uma ação
     setState(() {
       _carregando = true;
       _erro = null;

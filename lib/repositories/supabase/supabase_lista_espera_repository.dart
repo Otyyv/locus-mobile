@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../data/mock_database.dart';
@@ -43,9 +44,16 @@ class SupabaseListaEsperaRepository implements ListaEsperaRepository {
     );
     final entrada = ListaEspera.fromJson(linha as Map<String, dynamic>);
 
-    final fila = await listarDoServico(idInstituicaoServico);
-    final posicao = fila.indexWhere((i) => i.id == entrada.id) + 1;
-    _espelho.avisarEntradaNaFila(idUsuario, idInstituicaoServico, posicao);
+    // O paciente já entrou na fila. Se a leitura da posição falhar (ex.:
+    // a conexão caiu agora), fica só sem o aviso: não pode virar
+    // "Sem conexão", senão ele tenta de novo e ouve "você já está na fila".
+    try {
+      final fila = await listarDoServico(idInstituicaoServico);
+      final posicao = fila.indexWhere((i) => i.id == entrada.id) + 1;
+      _espelho.avisarEntradaNaFila(idUsuario, idInstituicaoServico, posicao);
+    } on Object catch (e) {
+      debugPrint('Entrou na fila, mas não deu para avisar a posição: $e');
+    }
     return entrada;
   });
 
@@ -153,15 +161,5 @@ List<ItemListaEspera> montarItens(
 
 /// Paciente dos dados de exemplo (o login está no mock). Quem não está lá
 /// (ex.: entrou com o Google em outro celular) aparece como "Paciente N".
-Usuario pacienteDoEspelho(MockDatabase espelho, int idUsuario) {
-  for (final u in espelho.usuarios) {
-    if (u.id == idUsuario) return u;
-  }
-  return Usuario(
-    id: idUsuario,
-    nome: 'Paciente $idUsuario',
-    email: '',
-    telefone: '',
-    tipoUsuario: TipoUsuario.comunidadeExterna,
-  );
-}
+Usuario pacienteDoEspelho(MockDatabase espelho, int idUsuario) =>
+    espelho.pacienteOuGenerico(idUsuario);

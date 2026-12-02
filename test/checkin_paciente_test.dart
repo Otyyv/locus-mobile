@@ -18,7 +18,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'ajudantes_teste.dart';
 
 // Testes de tela do check-in pelo lado do PACIENTE (passo 2 da proposta em
-// docs/propostas/checkin-qrcode.md): o botão "Fazer check-in" em Meus
+// docs/checkin-qrcode.md): o botão "Fazer check-in" em Meus
 // agendamentos e o painel com o QR. Rode com:
 //   flutter test test/checkin_paciente_test.dart
 
@@ -151,7 +151,7 @@ void main() {
     expect(botaoCheckin, findsNothing);
   });
 
-  // O roteiro da apresentação (docs/DEMONSTRACAO.md), de ponta a ponta:
+  // O roteiro de demonstração do check-in, de ponta a ponta:
   // com DEMO_CHECKIN, o João vê o botão, abre o QR e o Lucas aceita o QR.
   testWidgets('modo demonstração: o João mostra o QR e o Lucas aceita', (
     tester,

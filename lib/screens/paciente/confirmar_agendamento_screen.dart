@@ -55,6 +55,11 @@ class _ConfirmarAgendamentoScreenState
     FocusScope.of(context).unfocus();
     final mensageiro = ScaffoldMessenger.of(context);
     final documentos = context.read<DocumentoRepository>();
+    // Lidos antes do await: se o paciente sair da tela durante o envio, o
+    // agendamento é criado e as outras telas precisam ser atualizadas.
+    final agendamentos = context.read<AgendamentosPacienteProvider>();
+    final avisos = context.read<AvisosProvider>();
+    final servicos = context.read<ServicosProvider>();
     setState(() {
       _enviando = true;
       _erro = null;
@@ -90,12 +95,11 @@ class _ConfirmarAgendamentoScreenState
           );
         }
       }
-      if (!mounted) return;
-
       // Atualiza as telas que mostram agendamentos, avisos e vagas.
-      context.read<AgendamentosPacienteProvider>().carregar();
-      context.read<AvisosProvider>().carregar();
-      context.read<ServicosProvider>().carregar();
+      agendamentos.carregar();
+      avisos.carregar();
+      servicos.carregar();
+      if (!mounted) return;
 
       // `go` (e não `push`) substitui as telas de horário e confirmação:
       // voltar a partir do sucesso leva para a ficha do serviço.

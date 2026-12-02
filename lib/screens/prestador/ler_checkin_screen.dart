@@ -19,7 +19,7 @@ typedef ConstrutorLeitor = Widget Function(
 );
 
 /// Check-in por QR Code: o prestador aponta a câmera para o QR que o
-/// paciente mostra no celular. Veja docs/propostas/checkin-qrcode.md.
+/// paciente mostra no celular. Veja docs/checkin-qrcode.md.
 class LerCheckinScreen extends StatefulWidget {
   const LerCheckinScreen({super.key, this.leitor});
 
@@ -43,10 +43,15 @@ class _LerCheckinScreenState extends State<LerCheckinScreen> {
   Future<void> _aoLer(String texto) async {
     if (_processando) return;
     final agora = DateTime.now();
+    // A câmera vê o mesmo QR várias vezes por segundo. Depois de um
+    // resultado bom, ignora o mesmo QR; depois de um erro (ex.: sem
+    // conexão), tenta de novo, mas no máximo a cada intervaloMesmoQr.
     final repetido =
         texto == _ultimoQr &&
         _ultimaLeitura != null &&
-        agora.difference(_ultimaLeitura!) < LerCheckinScreen.intervaloMesmoQr;
+        (_resultado?.tipo != _TipoResultado.erro ||
+            agora.difference(_ultimaLeitura!) <
+                LerCheckinScreen.intervaloMesmoQr);
     if (repetido) return;
     _ultimoQr = texto;
     _ultimaLeitura = agora;
@@ -192,7 +197,10 @@ class LeitorCamera extends StatefulWidget {
 class _LeitorCameraState extends State<LeitorCamera> {
   final _controle = MobileScannerController(
     formats: const [BarcodeFormat.qrCode],
-    detectionSpeed: DetectionSpeed.noDuplicates,
+    // "normal" (e não noDuplicates): o noDuplicates nunca entrega o mesmo
+    // QR de novo, e o prestador não conseguiria repetir a leitura depois
+    // de um erro. Os repetidos são filtrados em _aoLer.
+    detectionSpeed: DetectionSpeed.normal,
   );
 
   @override

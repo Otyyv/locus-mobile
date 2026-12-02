@@ -418,6 +418,73 @@ void main() {
       expect(avisosDeCheckin(id), 1);
     });
 
+    testWidgets(
+      'depois de dar certo, a câmera parada no QR não troca a mensagem',
+      (tester) async {
+        tamanhoDeCelular(tester);
+        final sessao = await sessaoDaCarla(tester);
+        final id = atendimentoNaJanela();
+        final qr = CheckinQr.conteudo(db.agendamento(id));
+
+        await abrir(
+          tester,
+          LerCheckinScreen(leitor: leitorFalso({'Ler': qr})),
+          sessao: sessao,
+        );
+        await tester.tap(find.text('Ler'));
+        await tester.pumpAndSettle();
+        await tester.runAsync(
+          () => Future<void>.delayed(
+            LerCheckinScreen.intervaloMesmoQr +
+                const Duration(milliseconds: 200),
+          ),
+        );
+        await tester.tap(find.text('Ler')); // a câmera ainda vê o mesmo QR
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('chegou às'), findsOneWidget);
+        expect(find.textContaining('já tinha feito'), findsNothing);
+      },
+    );
+
+    testWidgets('depois de um erro, o mesmo QR pode ser lido de novo', (
+      tester,
+    ) async {
+      tamanhoDeCelular(tester);
+      final sessao = await sessaoDaCarla(tester);
+      final id = atendimentoNaJanela();
+      final qr = CheckinQr.conteudo(db.agendamento(id));
+      // Primeiro, cedo demais: o atendimento é só daqui a 3 horas.
+      final inicioCerto = db.montarAgendamento(db.agendamento(id)).inicio;
+      moverAtendimento(
+        db,
+        id,
+        agoraSemSegundos().add(const Duration(hours: 3)),
+      );
+
+      await abrir(
+        tester,
+        LerCheckinScreen(leitor: leitorFalso({'Ler': qr})),
+        sessao: sessao,
+      );
+      await tester.tap(find.text('Ler'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('O check-in abre às'), findsOneWidget);
+
+      // O atendimento volta para a janela e o paciente mostra o mesmo QR.
+      moverAtendimento(db, id, inicioCerto);
+      await tester.runAsync(
+        () => Future<void>.delayed(
+          LerCheckinScreen.intervaloMesmoQr + const Duration(milliseconds: 200),
+        ),
+      );
+      await tester.tap(find.text('Ler'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('chegou às'), findsOneWidget);
+      expect(db.agendamento(id).fezCheckin, isTrue);
+    });
+
     testWidgets('QR já usado antes: avisa a hora da primeira leitura', (
       tester,
     ) async {

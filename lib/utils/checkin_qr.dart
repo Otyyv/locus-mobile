@@ -16,7 +16,7 @@ class LeituraCheckin {
 ///
 /// O `codigo` é aleatório: sem ele, daria para "adivinhar" o QR de outra
 /// pessoa trocando só o número do agendamento. Nenhum dado pessoal vai no
-/// QR. Veja docs/propostas/checkin-qrcode.md.
+/// QR. Veja docs/checkin-qrcode.md.
 class CheckinQr {
   CheckinQr._();
 

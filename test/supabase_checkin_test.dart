@@ -10,7 +10,7 @@ import 'package:locus_mobile/utils/checkin_qr.dart';
 import 'package:locus_mobile/utils/regras_negocio.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-// Check-in no Supabase (passo 4 de docs/propostas/checkin-qrcode.md).
+// Check-in no Supabase (veja docs/checkin-qrcode.md).
 //
 // Estes testes NÃO acessam o banco. São "testes de contrato": leem o
 // supabase/schema.sql e conferem se o banco e o app falam a mesma língua

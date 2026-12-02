@@ -84,7 +84,7 @@ Escopo do MVP: **uma instituição (UNIT-PE)**, sem mapa e sem geolocalização.
 | [go_router](https://pub.dev/packages/go_router) | Navegação, abas e proteção das telas por login/perfil |
 | [google_fonts](https://pub.dev/packages/google_fonts) | Fontes Sora e Inter do design system |
 | [intl](https://pub.dev/packages/intl) | Datas e valores em português |
-| [supabase_flutter](https://pub.dev/packages/supabase_flutter) | Banco real (opcional): catálogo, agendamentos, check-in e lista de espera |
+| [supabase_flutter](https://pub.dev/packages/supabase_flutter) | Banco real (opcional): PostgreSQL com as regras em funções, login com Google (Supabase Auth) e alertas entre celulares (Realtime) |
 | [flutter_secure_storage](https://pub.dev/packages/flutter_secure_storage) | Sessão e cópias offline criptografadas no aparelho |
 | [shared_preferences](https://pub.dev/packages/shared_preferences) | Cópia local do catálogo (sem internet) |
 | [local_auth](https://pub.dev/packages/local_auth) | Entrar com a digital |
@@ -93,8 +93,6 @@ Escopo do MVP: **uma instituição (UNIT-PE)**, sem mapa e sem geolocalização.
 | [flutter_local_notifications](https://pub.dev/packages/flutter_local_notifications) + [timezone](https://pub.dev/packages/timezone) | Lembretes de consulta no fuso de Recife |
 | [mobile_scanner](https://pub.dev/packages/mobile_scanner) | Ler o QR Code do check-in com a câmera |
 | [qr_flutter](https://pub.dev/packages/qr_flutter) | Desenhar o QR Code do check-in |
-
-Cada pacote foi aprovado pelo grupo antes de entrar (veja a tabela "Pacotes aprovados pelo grupo" em `docs/DIVISAO_EQUIPE.md`).
 
 O app usa **dados de exemplo (mock)** e, opcionalmente, um **banco real no Supabase** (veja [Banco de dados](#banco-de-dados-supabase)).
 
@@ -162,7 +160,7 @@ Com o app rodando, salvar um arquivo atualiza a tela em 1 a 2 segundos (*hot rel
 flutter test
 ```
 
-São 266 testes (os 10 de integração com o Supabase só rodam com o `supabase.json`). Eles conferem:
+São 271 testes (os 10 de integração com o Supabase só rodam com o `supabase.json`). Eles conferem:
 - as **regras de negócio**: prazos, vagas, lista de espera, cancelamento, registro de falta, abertura/fechamento de horários e a janela do check-in;
 - o **funcionamento sem internet**: cópias locais e a fila de ações enviada quando a conexão volta;
 - o **login seguro**, a digital e o editar perfil;
@@ -181,7 +179,18 @@ Para entrar, digite o e-mail e a senha de uma das contas abaixo.
 | Prestador: docente de Psicologia (Psicoterapia individual) | `carla@exemplo.com` | `123456` |
 | Prestador: estudante de Fisioterapia (Fisioterapia ortopédica) | `lucas@exemplo.com` | `123456` |
 
-**Para apresentar o app**, siga o roteiro em [`docs/DEMONSTRACAO.md`](docs/DEMONSTRACAO.md): preparação no dia, o que mostrar com cada conta e o **check-in por QR Code ao vivo** (opção `--dart-define=DEMO_CHECKIN=true`, em que o atendimento do João com o Lucas começa 15 minutos depois de abrir o app).
+### Opções de demonstração
+
+Opções que podem ser acrescentadas ao `flutter run` (dá para juntar várias):
+
+| Opção | O que faz |
+|---|---|
+| `--dart-define=DEMO_CHECKIN=true` | O atendimento do João com o Lucas começa 15 minutos depois de abrir o app, para testar o **check-in por QR Code** (o João mostra o QR e o Lucas lê) |
+| `--dart-define=DEMO_ALERTAS=true` | "Cheguei à clínica" no próximo atendimento a qualquer hora; os alertas do prestador e do check-in confirmado tocam no mesmo celular |
+| `--dart-define=LEMBRETE_TESTE=true` | Agenda um lembrete de teste para 1 minuto depois de abrir a agenda |
+| `--dart-define=SIMULAR_OFFLINE=true` | Simula a falta de internet (rode antes uma vez com conexão, para salvar as cópias locais) |
+| `--dart-define=INATIVIDADE_MINUTOS=1` | Encerra a sessão após 1 minuto sem uso, em vez de 15 |
+| `--dart-define-from-file=supabase.json` | Usa o banco real no Supabase (veja abaixo) |
 
 **Sobre os dados de exemplo** (todos fictícios, em `lib/data/dados_exemplo.dart`):
 - 8 serviços nas 4 especialidades, gratuitos ou a preço social, com 2 a 3 profissionais cada.
@@ -219,7 +228,8 @@ lib/
 ├── services/              # lembretes de consulta (notificações no celular)
 └── utils/                 # regras de prazo, formatadores, validadores e o texto do QR
 test/                      # testes automáticos
-docs/                      # divisão da equipe, histórico, propostas e roteiro de demonstração
+docs/                      # check-in por QR Code, marca, prints das telas e apresentação (pitch)
+tool/                      # gera o supabase/seed.sql a partir dos dados de exemplo
 supabase/                  # banco real: tabelas, funções com as regras e dados de exemplo
 ```
 
@@ -260,14 +270,14 @@ Os prazos ficam em constantes em `lib/utils/regras_negocio.dart`. Para mudar a r
 
 O app pode ler e gravar num banco real no **Supabase**: serviços, profissionais, horários e agendamentos. As regras de negócio também ficam no banco, em funções. A **lista de espera** também está no banco (migração `supabase/migracoes/003_lista_espera.sql`). Login por e-mail e avisos continuam com os dados de exemplo do app.
 
-> O **check-in por QR Code** também funciona com o Supabase (função `fazer_checkin`, migração `supabase/migracoes/001_checkin.sql`). Para **demonstrar** o check-in ao vivo, use os dados de exemplo com `DEMO_CHECKIN` (veja `docs/DEMONSTRACAO.md`).
+> O **check-in por QR Code** também funciona com o Supabase (função `fazer_checkin`). Como ele foi pensado e onde está no código: [`docs/checkin-qrcode.md`](docs/checkin-qrcode.md).
 
 - **Sem o arquivo `supabase.json`:** o app roda só com os dados de exemplo (mock).
 - **Com o arquivo:** `flutter run --dart-define-from-file=supabase.json`.
 
-O passo a passo completo (criar o banco, configurar a chave e resetar os dados antes de apresentar) está em [`supabase/LEIA-ME.md`](supabase/LEIA-ME.md).
+Como criar o banco, configurar a chave e renovar os dados de exemplo: [`supabase/LEIA-ME.md`](supabase/LEIA-ME.md).
 
-> ⚠️ **Banco de demonstração.** O banco confere as regras de negócio, mas ainda **não confere quem está chamando**, porque o login por e-mail fica no mock. Quem tiver a chave pública consegue ler os agendamentos e agir em nome de outra pessoa fora do app. As limitações e como corrigir estão na seção 8 do [`supabase/LEIA-ME.md`](supabase/LEIA-ME.md).
+> ⚠️ **Banco de demonstração.** O banco confere as regras de negócio, mas ainda **não confere quem está chamando**, porque o login por e-mail fica no mock. Quem tiver a chave pública consegue ler os agendamentos e agir em nome de outra pessoa fora do app. As limitações e como corrigir estão na seção 7 do [`supabase/LEIA-ME.md`](supabase/LEIA-ME.md).
 
 ### Propostas para o banco de dados
 

@@ -163,7 +163,9 @@ class LembretesNotificacoes implements Lembretes, AlertaImediato {
   Future<void> cancelarTodos() async {
     if (!_pronto) return;
     try {
-      await _plugin.cancelAllPendingNotifications();
+      // cancelAll tira também os alertas já mostrados na barra de
+      // notificações (têm dados do paciente), e não só os agendados.
+      await _plugin.cancelAll();
     } on Object catch (e) {
       debugPrint('Não foi possível cancelar os lembretes: $e');
     }

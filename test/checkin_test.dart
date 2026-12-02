@@ -17,7 +17,7 @@ import 'package:locus_mobile/utils/regras_negocio.dart';
 import 'ajudantes_teste.dart';
 
 // Testes do check-in por QR Code (passo 1 da proposta em
-// docs/propostas/checkin-qrcode.md): regras, QR, campos novos e o mock.
+// docs/checkin-qrcode.md): regras, QR, campos novos e o mock.
 // Rode só este arquivo com: flutter test test/checkin_test.dart
 
 const joao = 2;

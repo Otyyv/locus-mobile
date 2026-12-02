@@ -63,7 +63,7 @@ Future<void> main() async {
   // Parte 4: para mostrar o check-in por QR Code ao vivo, o atendimento do
   // João com o Lucas começa daqui a 15 minutos:
   //   flutter run --dart-define=DEMO_CHECKIN=true
-  // (veja docs/DEMONSTRACAO.md)
+  // (veja "Opções de demonstração" no README)
   const demoCheckin = bool.fromEnvironment('DEMO_CHECKIN');
   final banco = criarDadosDeExemplo(demoCheckin: demoCheckin);
   final AuthRepository authRepository = MockAuthRepository(banco);
@@ -186,6 +186,11 @@ Future<void> main() async {
     tempoMaximoInativo: const Duration(minutes: minutosInatividade),
   );
   await sessao.restaurar();
+  // Ninguém entrou (sessão vencida, ou esperando a digital): os lembretes
+  // de quem usou o app por último não podem continuar tocando. Se o app foi
+  // fechado à força, o provider do paciente não teve como cancelá-los. Quando
+  // o paciente entrar, os lembretes dele são agendados de novo.
+  if (!sessao.logado) await lembretes.cancelarTodos();
 
   runApp(
     // MultiProvider deixa os repositórios e a sessão acessíveis em

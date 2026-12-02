@@ -52,6 +52,7 @@ class _HorariosPrestadorScreenState extends State<HorariosPrestadorScreen> {
   }
 
   Future<void> _carregar({bool escolherPrimeiroDia = false}) async {
+    if (!mounted) return; // a tela pode ter sido fechada durante uma ação
     setState(() {
       _carregando = true;
       _erro = null;

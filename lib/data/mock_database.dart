@@ -214,7 +214,7 @@ class MockDatabase {
       servico: servico(o.idServico),
       oferta: o,
       profissional: profissional(sh.idProfissional),
-      paciente: usuario(a.idUsuario),
+      paciente: pacienteOuGenerico(a.idUsuario),
     );
   }
 
@@ -223,7 +223,7 @@ class MockDatabase {
     return ItemListaEspera(
       entrada: e,
       servico: servico(oferta(e.idInstituicaoServico).idServico),
-      paciente: usuario(e.idUsuario),
+      paciente: pacienteOuGenerico(e.idUsuario),
       posicao: filaAtual.indexWhere((x) => x.id == e.id) + 1,
     );
   }
@@ -271,7 +271,7 @@ class MockDatabase {
       primeiro.copyWith(status: StatusListaEspera.vagaOfertada),
     );
     avisarVagaOfertada(primeiro.idUsuario, idInstituicaoServico);
-    return usuario(primeiro.idUsuario);
+    return pacienteOuGenerico(primeiro.idUsuario);
   }
 
   // Avisos da lista de espera. Ficam aqui porque são usados pelo mock e
@@ -282,11 +282,23 @@ class MockDatabase {
 
   /// Nome do paciente, ou "Paciente N" se ele não está nos dados de exemplo
   /// (ex.: entrou com o Google em outro celular).
-  String nomeDoUsuario(int idUsuario) {
+  String nomeDoUsuario(int idUsuario) => pacienteOuGenerico(idUsuario).nome;
+
+  /// O paciente, ou um "Paciente N" genérico se ele não está nos dados de
+  /// exemplo. Acontece com quem se cadastrou e reabriu o app (a sessão
+  /// volta, mas os dados de exemplo são criados de novo e o cadastro some)
+  /// ou entrou com o Google em outro celular. Assim as telas não quebram.
+  Usuario pacienteOuGenerico(int idUsuario) {
     for (final u in usuarios) {
-      if (u.id == idUsuario) return u.nome;
+      if (u.id == idUsuario) return u;
     }
-    return 'Paciente $idUsuario';
+    return Usuario(
+      id: idUsuario,
+      nome: 'Paciente $idUsuario',
+      email: '',
+      telefone: '',
+      tipoUsuario: TipoUsuario.comunidadeExterna,
+    );
   }
 
   /// Avisa o paciente que entrou na fila (com a posição) e os profissionais.

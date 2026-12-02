@@ -15,7 +15,7 @@ class ResultadoCheckin {
 }
 
 /// Check-in por QR Code: o paciente mostra o QR e o prestador lê.
-/// Veja docs/propostas/checkin-qrcode.md.
+/// Veja docs/checkin-qrcode.md.
 abstract class CheckinRepository {
   /// O prestador do serviço [idInstituicaoServico] leu o QR do paciente
   /// ([conteudoQr] é o texto que estava dentro do QR).

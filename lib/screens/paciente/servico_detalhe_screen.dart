@@ -58,6 +58,7 @@ class _ServicoDetalheScreenState extends State<ServicoDetalheScreen> {
   int get _idUsuario => context.read<SessaoProvider>().usuario!.id;
 
   Future<void> _carregar() async {
+    if (!mounted) return; // a tela pode ter sido fechada durante uma ação
     setState(() {
       _carregando = true;
       _erro = null;
@@ -90,12 +91,6 @@ class _ServicoDetalheScreenState extends State<ServicoDetalheScreen> {
     } finally {
       if (mounted) setState(() => _carregando = false);
     }
-  }
-
-  /// Atualiza outras telas que mostram dados afetados pela ação.
-  void _atualizarOutrasTelas() {
-    context.read<AvisosProvider>().carregar();
-    context.read<ServicosProvider>().carregar();
   }
 
   Future<void> _entrarNaFila() async {
@@ -137,10 +132,16 @@ class _ServicoDetalheScreenState extends State<ServicoDetalheScreen> {
   }) async {
     setState(() => _processando = true);
     final mensageiro = ScaffoldMessenger.of(context);
+    // Lidos antes do await: o paciente pode fechar a tela durante a ação,
+    // e as outras telas precisam ser atualizadas mesmo assim.
+    final avisos = context.read<AvisosProvider>();
+    final servicos = context.read<ServicosProvider>();
     try {
       await acao();
       mensageiro.showSnackBar(SnackBar(content: Text(sucesso)));
-      _atualizarOutrasTelas();
+      // Atualiza outras telas que mostram dados afetados pela ação.
+      avisos.carregar();
+      servicos.carregar();
       await _carregar();
     } on RepositoryException catch (e) {
       mensageiro.showSnackBar(SnackBar(content: Text(e.mensagem)));
