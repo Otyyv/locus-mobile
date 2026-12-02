@@ -92,7 +92,7 @@ class MockAgendamentoRepository implements AgendamentoRepository {
     _db.avisarProfissionais(
       idOferta,
       TipoAviso.confirmacao,
-      'Novo agendamento: ${_db.usuario(idUsuario).nome} em $quando.',
+      'Novo agendamento: ${_db.nomeDoUsuario(idUsuario)} em $quando.',
     );
     return agendamento;
   }

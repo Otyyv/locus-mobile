@@ -37,7 +37,7 @@ const minutosDemoCheckin = 15;
 ///
 /// `demoCheckin` (opção `--dart-define=DEMO_CHECKIN=true`): o atendimento do
 /// João com o Lucas passa a começar daqui a 15 minutos, para mostrar o
-/// check-in por QR Code ao vivo a qualquer hora. Veja docs/DEMONSTRACAO.md.
+/// check-in por QR Code ao vivo a qualquer hora (veja o README).
 MockDatabase criarDadosDeExemplo({DateTime? agora, bool demoCheckin = false}) =>
     _GeradorDadosExemplo(
       agora ?? DateTime.now(),

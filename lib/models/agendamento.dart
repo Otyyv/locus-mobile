@@ -24,7 +24,7 @@ class Agendamento {
 
   // proposta: ainda não está no banco
   /// Código aleatório que vai dentro do QR Code do check-in
-  /// (veja docs/propostas/checkin-qrcode.md).
+  /// (veja docs/checkin-qrcode.md).
   final String? codigoCheckin;
 
   // proposta: ainda não está no banco

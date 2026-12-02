@@ -11,7 +11,7 @@ import '../../utils/regras_negocio.dart';
 import '../../widgets/locus_button.dart';
 
 /// Painel (de baixo para cima) com o QR Code do check-in do paciente.
-/// O prestador lê este QR na recepção (veja docs/propostas/checkin-qrcode.md).
+/// O prestador lê este QR na recepção (veja docs/checkin-qrcode.md).
 ///
 /// Usa o agendamento que já está na tela, então funciona sem internet: o
 /// código do QR vem junto da cópia offline dos agendamentos.

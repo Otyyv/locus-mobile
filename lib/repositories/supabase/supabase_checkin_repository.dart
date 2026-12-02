@@ -10,7 +10,7 @@ import '../repository_exception.dart';
 import 'supabase_erros.dart';
 
 /// Check-in por QR Code no Supabase (passo 4 de
-/// docs/propostas/checkin-qrcode.md). As regras ficam na função
+/// docs/checkin-qrcode.md). As regras ficam na função
 /// `fazer_checkin` do supabase/schema.sql, com as mesmas mensagens do mock.
 ///
 /// Demonstração: os avisos continuam no mock do app, então o aviso de
