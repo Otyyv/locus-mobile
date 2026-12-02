@@ -60,7 +60,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
       );
       // Cadastro já faz login: o go_router leva para a área do paciente.
     } on RepositoryException catch (e) {
-      setState(() => _erro = e.mensagem);
+      if (mounted) setState(() => _erro = e.mensagem);
     } finally {
       if (mounted) setState(() => _carregando = false);
     }

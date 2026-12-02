@@ -65,6 +65,7 @@ class _HorariosScreenState extends State<HorariosScreen> {
         repo.buscarServico(widget.idOferta),
         repo.listarHorarios(widget.idOferta),
       ]);
+      if (!mounted) return;
       setState(() {
         _servico = resultados[0] as ServicoOferta;
         _horarios = resultados[1] as List<HorarioVaga>;
@@ -76,7 +77,7 @@ class _HorariosScreenState extends State<HorariosScreen> {
         );
       });
     } on RepositoryException catch (e) {
-      setState(() => _erro = e.mensagem);
+      if (mounted) setState(() => _erro = e.mensagem);
     } finally {
       if (mounted) setState(() => _carregando = false);
     }

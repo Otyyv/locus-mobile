@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../data/mock_database.dart';
@@ -54,21 +55,27 @@ class SupabaseAgendamentoRepository implements AgendamentoRepository {
     );
     final agendamento = Agendamento.fromJson(linha as Map<String, dynamic>);
 
-    // Espelho: mantém os avisos do mock coerentes.
+    // Daqui para baixo o agendamento JÁ foi gravado no banco. Se a busca
+    // dos detalhes falhar, só os avisos ficam de fora: a tela não pode
+    // mostrar "Sem conexão" para uma ação que deu certo.
     _espelharAgendamento(agendamento);
     _espelharStatusHorario(idServicoHorario, StatusServicoHorario.reservado);
-    final detalhe = await buscar(agendamento.id);
-    final quando = Formatadores.dataHora(detalhe.inicio);
-    _espelho.criarAviso(
-      idUsuario,
-      TipoAviso.confirmacao,
-      'Agendamento confirmado: ${detalhe.servico.nome} em $quando.',
-    );
-    _espelho.avisarProfissionais(
-      idOferta,
-      TipoAviso.confirmacao,
-      'Novo agendamento: ${detalhe.paciente.nome} em $quando.',
-    );
+    try {
+      final detalhe = await buscar(agendamento.id);
+      final quando = Formatadores.dataHora(detalhe.inicio);
+      _espelho.criarAviso(
+        idUsuario,
+        TipoAviso.confirmacao,
+        'Agendamento confirmado: ${detalhe.servico.nome} em $quando.',
+      );
+      _espelho.avisarProfissionais(
+        idOferta,
+        TipoAviso.confirmacao,
+        'Novo agendamento: ${detalhe.paciente.nome} em $quando.',
+      );
+    } on Object catch (e) {
+      debugPrint('Agendamento gravado, mas os avisos falharam: $e');
+    }
     return agendamento;
   });
 
@@ -104,9 +111,11 @@ class SupabaseAgendamentoRepository implements AgendamentoRepository {
 
   @override
   Future<void> confirmarPresenca(int idAgendamento) => chamarSupabase(() async {
-    await _cliente.rpc('confirmar_presenca', params: {'p_id_agendamento': idAgendamento});
+    // Busca os detalhes ANTES de gravar: se a conexão cair depois, a ação
+    // já deu certo e o resto é feito sem internet.
     final detalhe = await buscar(idAgendamento);
-    _espelharAgendamento(detalhe.agendamento);
+    await _cliente.rpc('confirmar_presenca', params: {'p_id_agendamento': idAgendamento});
+    _espelharAgendamento(detalhe.agendamento.copyWith(status: StatusAgendamento.confirmado));
     _espelho.avisarProfissionais(
       detalhe.oferta.id,
       TipoAviso.confirmacao,
@@ -116,13 +125,15 @@ class SupabaseAgendamentoRepository implements AgendamentoRepository {
 
   @override
   Future<void> cancelar(int idAgendamento) => chamarSupabase(() async {
+    // Busca os detalhes ANTES de gravar: se a conexão cair depois, o
+    // cancelamento já deu certo e os avisos são feitos sem internet.
+    final detalhe = await buscar(idAgendamento);
     // O banco devolve quem da lista de espera recebeu a vaga (ou null).
     final recebeuVaga = await _cliente.rpc(
       'cancelar_agendamento',
       params: {'p_id_agendamento': idAgendamento},
     ) as int?;
-    final detalhe = await buscar(idAgendamento);
-    _espelharAgendamento(detalhe.agendamento);
+    _espelharAgendamento(detalhe.agendamento.copyWith(status: StatusAgendamento.cancelado));
     _espelharStatusHorario(detalhe.agendamento.idServicoHorario, StatusServicoHorario.disponivel);
 
     final quando = Formatadores.dataHora(detalhe.inicio);
@@ -151,12 +162,13 @@ class SupabaseAgendamentoRepository implements AgendamentoRepository {
   Future<void> marcarFalta(int idAgendamento) => _registrar(idAgendamento, StatusAgendamento.falta);
 
   Future<void> _registrar(int idAgendamento, StatusAgendamento status) => chamarSupabase(() async {
+    // Detalhes antes de gravar (mesmo motivo de confirmarPresenca).
+    final detalhe = await buscar(idAgendamento);
     await _cliente.rpc(
       'registrar_atendimento',
       params: {'p_id_agendamento': idAgendamento, 'p_status': status.json},
     );
-    final detalhe = await buscar(idAgendamento);
-    _espelharAgendamento(detalhe.agendamento);
+    _espelharAgendamento(detalhe.agendamento.copyWith(status: status));
     if (status == StatusAgendamento.falta) {
       _espelho.criarAviso(
         detalhe.paciente.id,

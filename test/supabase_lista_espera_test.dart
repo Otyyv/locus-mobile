@@ -113,10 +113,12 @@ void main() {
 
     test('tem as mesmas funções do schema.sql', () {
       for (final nome in [
-        ...funcoesDoApp.keys,
+        'entrar_lista_espera',
+        'oferecer_vaga_ao_primeiro',
         ajudanteInterna,
-        'agendar',
         'cancelar_agendamento',
+        // agendar, sair_lista_espera e remover_da_lista_espera mudaram
+        // depois, nas migrações 004 e 005.
       ]) {
         expect(funcao(migracao, nome), funcao(schema, nome), reason: nome);
       }
@@ -185,5 +187,82 @@ void main() {
       expect(pacienteDoEspelho(db, maria.id).nome, maria.nome);
       expect(pacienteDoEspelho(db, 500001).nome, 'Paciente 500001');
     });
+  });
+
+  group('migração 004', () {
+    late String migracao;
+
+    setUpAll(() {
+      migracao = File(
+        'supabase/migracoes/004_agendar_sem_atalho.sql',
+      ).readAsStringSync().replaceAll('\r\n', '\n');
+    });
+
+    test('agendar sem o atalho do p_recebeu_vaga', () {
+      // agendar mudou de novo na 005; aqui só confere a correção da 004.
+      expect(funcao(migracao, 'agendar'), isNot(contains('p_recebeu_vaga or')));
+    });
+
+    test('não apaga dados e mantém a permissão', () {
+      expect(migracao, isNot(contains('drop table')));
+      expect(migracao, isNot(contains('truncate')));
+      expect(
+        migracao,
+        contains('grant execute on function agendar(int, int, text, boolean)'),
+      );
+    });
+  });
+
+  group('migração 005', () {
+    late String migracao;
+
+    setUpAll(() {
+      migracao = File(
+        'supabase/migracoes/005_vaga_concorrencia_e_fila.sql',
+      ).readAsStringSync().replaceAll('\r\n', '\n');
+    });
+
+    test('tem as mesmas funções do schema.sql', () {
+      for (final nome in ['agendar', 'sair_lista_espera', 'remover_da_lista_espera']) {
+        expect(funcao(migracao, nome), funcao(schema, nome), reason: nome);
+      }
+    });
+
+    test('não apaga dados e mantém as permissões', () {
+      expect(migracao, isNot(contains('drop table')));
+      expect(migracao, isNot(contains('truncate')));
+      expect(migracao, contains('grant execute on function agendar(int, int, text, boolean)'));
+      expect(migracao, contains('grant execute on function sair_lista_espera(bigint)'));
+      expect(migracao, contains('grant execute on function remover_da_lista_espera(bigint)'));
+    });
+  });
+
+  test('agendar trava o serviço (duas pessoas não pegam a última vaga)', () {
+    final agendar = funcao(schema, 'agendar');
+    final trava = agendar.indexOf('from instituicao_servico\n   where id_instituicao_servico = v_sh.id_instituicao_servico\n     for update;');
+    expect(trava, isNot(-1));
+    // A trava vem antes de contar as vagas.
+    expect(trava, lessThan(agendar.indexOf('from vagas_ocupadas')));
+  });
+
+  test('quem desiste da vaga ofertada passa a vaga para o próximo', () {
+    for (final nome in ['sair_lista_espera', 'remover_da_lista_espera']) {
+      expect(
+        funcao(schema, nome),
+        contains('perform $ajudanteInterna('),
+        reason: nome,
+      );
+    }
+  });
+
+  test('agendar ignora o p_recebeu_vaga (não dá para furar a fila)', () {
+    final agendar = funcao(schema, 'agendar');
+    expect(agendar, isNot(contains('p_recebeu_vaga or')));
+    expect(
+      agendar,
+      contains(
+        "v_recebeu_vaga := v_esta_na_fila and v_fila.status = 'vaga_ofertada';",
+      ),
+    );
   });
 }

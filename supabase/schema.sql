@@ -1,5 +1,5 @@
 -- =====================================================================
---  LOCUS - banco de demonstração no Supabase
+--  VITTA - banco de demonstração no Supabase
 --
 --  Como usar: no painel do Supabase, abra "SQL Editor", cole este
 --  arquivo inteiro e clique em "Run". Depois rode o seed.sql.
@@ -232,8 +232,9 @@ create or replace function agendar(
   p_id_usuario int,
   p_id_servico_horario int,
   p_observacoes text default null,
-  -- Obsoleto: a lista de espera agora está no banco e é conferida aqui.
-  -- Continua só para as versões antigas do app não quebrarem.
+  -- Obsoleto e IGNORADO: quem recebeu a vaga é conferido na lista_espera
+  -- do banco. Continua só para as versões antigas do app não quebrarem
+  -- (antes, mandar true pulava o limite de vagas e a fila).
   p_recebeu_vaga boolean default false
 ) returns agendamento
 language plpgsql security definer set search_path = public as $$
@@ -249,6 +250,13 @@ begin
   select * into v_sh from servico_horario
    where id_servico_horario = p_id_servico_horario for update;
   if not found then raise exception 'Horário não encontrado.'; end if;
+
+  -- Trava o serviço até o fim da função: dois pedidos ao mesmo tempo no
+  -- mesmo serviço esperam um pelo outro. Sem isso, os dois liam "resta 1
+  -- vaga" (ou "não tem agendamento ativo") e passavam juntos.
+  perform 1 from instituicao_servico
+   where id_instituicao_servico = v_sh.id_instituicao_servico
+     for update;
 
   -- Regra: cada horário gera no máximo um agendamento.
   if v_sh.status <> 'disponivel' or inicio_do_horario(v_sh.id_servico_horario) <= agora_recife() then
@@ -273,7 +281,7 @@ begin
      and id_instituicao_servico = v_sh.id_instituicao_servico
      and status in ('aguardando','vaga_ofertada');
   v_esta_na_fila := found;
-  v_recebeu_vaga := p_recebeu_vaga or (v_esta_na_fila and v_fila.status = 'vaga_ofertada');
+  v_recebeu_vaga := v_esta_na_fila and v_fila.status = 'vaga_ofertada';
   select vagas_semestre into v_vagas from instituicao_servico
    where id_instituicao_servico = v_sh.id_instituicao_servico;
   select coalesce(total, 0) into v_ocupadas from vagas_ocupadas
@@ -529,21 +537,32 @@ begin
     raise exception 'Você não está mais nesta fila.';
   end if;
   update lista_espera set status = 'desistiu' where id_lista_espera = p_id_lista_espera;
+  -- Quem desistiu já tinha recebido a vaga: ela passa para o próximo.
+  if v_e.status = 'vaga_ofertada' then
+    perform ofertar_vaga_ao_primeiro_da_fila(v_e.id_instituicao_servico);
+  end if;
 end $$;
 
 -- Prestador tira um paciente da fila (ex.: desistiu pelo telefone).
 -- Devolve a entrada, para o app avisar o paciente.
 create or replace function remover_da_lista_espera(p_id_lista_espera bigint) returns lista_espera
 language plpgsql security definer set search_path = public as $$
-declare v_e lista_espera;
+declare
+  v_e lista_espera;
+  v_tinha_vaga boolean;
 begin
   select * into v_e from lista_espera where id_lista_espera = p_id_lista_espera for update;
   if not found or v_e.status not in ('aguardando','vaga_ofertada') then
     raise exception 'Este paciente não está mais na fila.';
   end if;
+  v_tinha_vaga := v_e.status = 'vaga_ofertada';
   update lista_espera set status = 'desistiu'
    where id_lista_espera = p_id_lista_espera
   returning * into v_e;
+  -- Quem saiu já tinha recebido a vaga: ela passa para o próximo.
+  if v_tinha_vaga then
+    perform ofertar_vaga_ao_primeiro_da_fila(v_e.id_instituicao_servico);
+  end if;
   return v_e;
 end $$;
 

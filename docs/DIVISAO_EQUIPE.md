@@ -27,7 +27,7 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 **É o "chão" do app.** Cuida do visual, da navegação e do login seguro.
 
 **Arquivos:**
-- `lib/main.dart`: onde os repositórios são ligados. É o único lugar que decide se os dados vêm do mock ou da API.
+- `lib/main.dart`: onde os repositórios são ligados. É o único lugar que decide se os dados vêm do mock ou do Supabase.
 - `lib/app.dart`
 - `lib/routes/app_router.dart` e `lib/routes/rotas.dart`: todas as rotas e a proteção por login, perfil e desbloqueio.
 - `lib/theme/`: cores, espaçamentos, textos e tema.
@@ -97,9 +97,10 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 - `lib/utils/regras_negocio.dart`: 24h para cancelar, 48h para confirmar etc.
 - `lib/utils/formatadores.dart`
 - `lib/utils/lembretes_agendamento.dart` e `lib/services/lembretes.dart`: lembretes de consulta (notificações no celular).
+- **Alertas com som e vibração** (junto com o check-in da Parte 4): `lib/utils/alertas_atendimento.dart`, `lib/services/monitor_alertas.dart`, `lib/repositories/chegada_repository.dart`, `lib/repositories/checkin_com_alerta.dart`, `mock_chegada_repository.dart`, `supabase_chegada_repository.dart` e o widget `alertas_da_sessao`.
 - `lib/repositories/cache/` (offline do paciente): `cache_agendamento_repository.dart`, `agendamento_detalhado_codec.dart`, `operacao_pendente.dart` (fila), `sem_conexao_exception.dart`, `sem_conexao_agendamento_repository.dart`, `cache_aviso_repository.dart` e `sem_conexao_aviso_repository.dart`.
 - **Widgets:** `agendamento_card`, `aviso_tile`, `aviso_agendamentos_salvos` e `aviso_avisos_salvos`.
-- **Testes:** `test/regras_e_repositorios_test.dart`, `test/cache_agendamento_repository_test.dart`, `test/fila_offline_test.dart`, `test/cache_aviso_repository_test.dart` e `test/lembretes_test.dart`.
+- **Testes:** `test/regras_e_repositorios_test.dart`, `test/cache_agendamento_repository_test.dart`, `test/fila_offline_test.dart`, `test/cache_aviso_repository_test.dart` `test/lembretes_test.dart` e `test/alertas_atendimento_test.dart`.
 
 **Feito:**
 - ✅ Rótulo da aba "Agenda" sem quebrar linha em telas menores (PR #2, feito pela Parte 2 com revisão desta parte).
@@ -107,6 +108,7 @@ Na divisão inicial, o app tinha 81 arquivos Dart, com umas 9.500 linhas. A divi
 - ✅ Confirmar presença e cancelar sem conexão: fila de operações enviada quando a conexão volta (PR #12).
 - ✅ Avisos disponíveis sem conexão, inclusive "marcar como lido" (PR #13).
 - ✅ Lembretes de consulta por notificação no celular: quando a confirmação abre (48h antes) e na véspera (24h antes) (PR #14).
+- ✅ Alertas com som e vibração: lembretes 1h e 15 min antes, "Cheguei à clínica" e check-in confirmado com o tempo de espera (PR #41).
 
 **Próximas tarefas:**
 - **Notificações enviadas pelo servidor** (push), como a vaga liberada com "Aceitar/Recusar". Precisam da API e de um serviço de push, então a equipe tem que aprovar.
@@ -154,6 +156,7 @@ Cada um tem **um dono**. Quem precisar mudar algo nele combina com o dono antes,
 | Arquivo | Dono | Quando os outros precisam mexer |
 |---|---|---|
 | `lib/routes/app_router.dart` e `rotas.dart` | Parte 1 | Toda tela nova precisa de rota. |
+| `lib/repositories/supabase/` | Dono da parte de cada repositório | Cada arquivo segue a parte do repositório mock equivalente (ex.: `supabase_checkin_repository.dart` é da Parte 4). O `supabase_login_google_repository.dart` e o `login_google_repository.dart` são da Parte 1. |
 | `lib/main.dart` | Parte 1 | Na hora de ligar um repositório novo ou trocar um mock pelo repositório do Supabase. |
 | `lib/widgets/` compartilhados | Parte 1 | Para criar uma variação de botão, card etc. |
 | `android/app/src/main/AndroidManifest.xml` e `android/app/build.gradle.kts` | Parte 1 | Para declarar uma permissão, uma intenção ou um ajuste de compilação que um pacote exija (ex.: calendário, notificações). |
@@ -168,6 +171,10 @@ Cada um tem **um dono**. Quem precisar mudar algo nele combina com o dono antes,
 
 | Pacote | Versão | Para que serve | Parte |
 |---|---|---|---|
+| `provider` | 6.1.5 | Estado das telas (`ChangeNotifier`) | base |
+| `go_router` | 18.0.2 | Navegação, abas e proteção por login e perfil | base |
+| `google_fonts` | 9.0.0 | Fontes Sora e Inter | base |
+| `intl` | 0.20.3 | Datas e horários em português | base |
 | `add_2_calendar` | 3.1.1 | Abrir o calendário do celular com a consulta preenchida | 2 |
 | `shared_preferences` | 2.5.6 | Guardar a cópia local do catálogo (offline) | 2 |
 | `flutter_secure_storage` | 11.2.0 | Guardar criptografados a sessão e as cópias de agendamentos e avisos (Keystore do Android) | 1 e 3 |
@@ -186,12 +193,13 @@ Cada um tem **um dono**. Quem precisar mudar algo nele combina com o dono antes,
 | `flutter run --dart-define=SIMULAR_OFFLINE=true` | Simula a falta de internet no catálogo, nos agendamentos e nos avisos. Rode antes uma vez com conexão, para salvar as cópias. |
 | `flutter run --dart-define=INATIVIDADE_MINUTOS=1` | Encerra a sessão após 1 minuto sem uso, em vez de 15. |
 | `flutter run --dart-define=LEMBRETE_TESTE=true` | Agenda um lembrete de teste para 1 minuto depois de abrir a agenda. |
+| `flutter run --dart-define=DEMO_ALERTAS=true` | Alertas com som e vibração num celular só: o "Cheguei à clínica" aparece no próximo atendimento a qualquer hora e o check-in é confirmado sozinho 10 s depois. Funciona com ou sem o `supabase.json`. |
 | `flutter run --dart-define=DEMO_CHECKIN=true` | O atendimento do João com o Lucas começa 15 minutos depois de abrir o app, para mostrar o check-in por QR Code ao vivo. Roteiro em `docs/DEMONSTRACAO.md`. |
 
 ## Como trabalhar sem atrapalhar os outros
 
 1. **Usem Git e GitHub.** Cada pessoa trabalha numa *branch* com o nome da sua parte, por exemplo `parte2-calendario`, e junta na `main` por *pull request*. Para trazer o que entrou na `main`, use `git pull --no-rebase origin main`.
-2. Antes de juntar, rodem `flutter analyze` e `flutter test`. Os dois têm que passar. Hoje estão: **0 problemas e 220 testes passando** (os testes com o banco de verdade são pulados sem o `supabase.json`).
+2. Antes de juntar, rodem `flutter analyze` e `flutter test`. Os dois têm que passar. Hoje estão: **0 problemas e 266 testes** (256 passando e 10 de integração com o banco de verdade, pulados sem o `supabase.json`).
 3. As telas **nunca** usam o mock direto. Elas usam a interface do repositório. É isso que permite trocar o mock pelo Supabase sem mexer em tela.
 4. Use as cores e os estilos de `lib/theme/`. Nada de cor solta no código.
 5. Antes de instalar qualquer pacote, avise o grupo: diga o que é e para que serve. Depois de aprovado, acrescente na tabela de pacotes acima.

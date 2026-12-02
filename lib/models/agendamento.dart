@@ -67,7 +67,11 @@ class Agendamento {
     idUsuario: json['id_usuario'] as int,
     idServicoHorario: json['id_servico_horario'] as int,
     status: StatusAgendamento.fromJson(json['status'] as String),
-    dataSolicitacao: DateTime.parse(json['data_solicitacao'] as String),
+    // No Supabase é `timestamptz` e chega em UTC: converte para a hora do
+    // celular, senão um pedido feito depois das 21h em Recife aparece com
+    // a data do dia seguinte.
+    dataSolicitacao: DateTime.parse(json['data_solicitacao'] as String)
+        .toLocal(),
     observacoes: json['observacoes'] as String?,
     codigoCheckin: json['codigo_checkin'] as String?,
     dataCheckin: json['data_checkin'] == null

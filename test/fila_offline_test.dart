@@ -24,6 +24,9 @@ class _OrigemAlternavel implements AgendamentoRepository {
   final AgendamentoRepository _mock;
   bool online = true;
 
+  /// Quantas vezes o app pediu para cancelar cada agendamento.
+  final cancelamentos = <int, int>{};
+
   AgendamentoRepository get _atual =>
       online ? _mock : const SemConexaoAgendamentoRepository();
 
@@ -57,7 +60,12 @@ class _OrigemAlternavel implements AgendamentoRepository {
       _atual.confirmarPresenca(idAgendamento);
 
   @override
-  Future<void> cancelar(int idAgendamento) => _atual.cancelar(idAgendamento);
+  Future<void> cancelar(int idAgendamento) {
+    if (online) {
+      cancelamentos[idAgendamento] = (cancelamentos[idAgendamento] ?? 0) + 1;
+    }
+    return _atual.cancelar(idAgendamento);
+  }
 
   @override
   Future<void> marcarRealizado(int idAgendamento) =>
@@ -222,6 +230,23 @@ void main() {
     final falhas = repositorio.retirarFalhasSincronizacao();
     expect(falhas, hasLength(1));
     expect(falhas.first, contains(alvo.servico.nome));
+    expect(repositorio.operacoesPendentes, 0);
+  });
+
+  test('duas telas sincronizando ao mesmo tempo enviam a ação uma vez só', () async {
+    final alvo = (await carregarOnline()).firstWhere((a) => a.podeCancelar);
+    origem.online = false;
+    await repositorio.cancelar(alvo.id);
+
+    // A conexão volta e duas telas buscam os agendamentos juntas.
+    origem.online = true;
+    await Future.wait([
+      repositorio.listarDoPaciente(idMaria),
+      repositorio.listarDoPaciente(idMaria),
+    ]);
+
+    expect(origem.cancelamentos[alvo.id], 1);
+    expect(repositorio.retirarFalhasSincronizacao(), isEmpty);
     expect(repositorio.operacoesPendentes, 0);
   });
 

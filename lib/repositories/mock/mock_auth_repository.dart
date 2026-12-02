@@ -47,7 +47,7 @@ class MockAuthRepository implements AuthRepository {
     }
 
     final usuario = Usuario(
-      id: _db.novoId(),
+      id: _db.novoIdUsuarioCadastrado(),
       nome: nome.trim(),
       email: emailNormalizado,
       telefone: telefone.trim(),

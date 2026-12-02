@@ -218,9 +218,27 @@ class CacheAgendamentoRepository
     _pendentes = fila.length;
   }
 
+  /// Envio da fila que está acontecendo agora, por usuário.
+  final _sincronizando = <int, Future<void>>{};
+
+  /// Envia as ações da fila. Se duas telas pedirem ao mesmo tempo (ex.:
+  /// ficha do serviço e Meus agendamentos), a segunda espera o mesmo envio
+  /// em vez de mandar as mesmas ações de novo.
+  Future<void> _sincronizar(int idUsuario) {
+    final emAndamento = _sincronizando[idUsuario];
+    if (emAndamento != null) return emAndamento;
+    // Chaves no corpo: `remove` devolve o próprio Future, e o whenComplete
+    // ficaria esperando por ele mesmo.
+    final envio = _enviarFila(idUsuario).whenComplete(() {
+      _sincronizando.remove(idUsuario);
+    });
+    _sincronizando[idUsuario] = envio;
+    return envio;
+  }
+
   /// Envia as ações da fila, na ordem em que foram feitas. Sem conexão,
   /// para e mantém o restante para a próxima vez.
-  Future<void> _sincronizar(int idUsuario) async {
+  Future<void> _enviarFila(int idUsuario) async {
     final fila = await _lerFila(idUsuario);
     if (fila.isEmpty) return;
     final copia = await _lerCopia(idUsuario);

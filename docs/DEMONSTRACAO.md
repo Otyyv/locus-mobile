@@ -36,7 +36,7 @@ Com `--dart-define=DEMO_CHECKIN=true`, o atendimento do **João** com o **Lucas*
 
 > ⏰ **O check-in vale até 45 minutos depois de abrir o app** (o atendimento começa em 15 min e o check-in fecha 30 min depois). Abra o app perto da hora de apresentar. Se passar do tempo, feche e abra de novo.
 
-> ⚠️ **Use um celular só.** Com o mock, cada celular tem os próprios dados em memória (e códigos de QR diferentes): o QR gerado num celular não existe no outro. Mostrar com dois celulares só vai dar certo quando o check-in estiver no Supabase (passo 4 da proposta), com um banco compartilhado.
+> ⚠️ **Use um celular só.** Com o mock, cada celular tem os próprios dados em memória (e códigos de QR diferentes): o QR gerado num celular não existe no outro. Para mostrar com dois celulares, use o Supabase (banco compartilhado): veja a seção 7 do `supabase/LEIA-ME.md`.
 
 ### Passo a passo (um celular e a tela do computador)
 
@@ -62,6 +62,7 @@ Com `--dart-define=DEMO_CHECKIN=true`, o atendimento do **João** com o **Lucas*
 | `--dart-define=SIMULAR_OFFLINE=true` | Simula a falta de internet no catálogo, nos agendamentos e nos avisos. Rode antes uma vez com conexão, para salvar as cópias. |
 | `--dart-define=INATIVIDADE_MINUTOS=1` | Encerra a sessão após 1 minuto sem uso, em vez de 15. |
 | `--dart-define=LEMBRETE_TESTE=true` | Agenda um lembrete de teste para 1 minuto depois de abrir a agenda. |
+| `--dart-define=DEMO_ALERTAS=true` | Alertas com som e vibração num celular só: "Cheguei à clínica" a qualquer hora e check-in confirmado sozinho 10 s depois (seção 7 do `supabase/LEIA-ME.md`). |
 
 Dá para juntar opções, por exemplo: `flutter run --release --dart-define=DEMO_CHECKIN=true --dart-define=LEMBRETE_TESTE=true`.
 
@@ -73,7 +74,7 @@ Com o `supabase.json`, o catálogo, os agendamentos e o check-in vêm do banco r
 
 ## 6. Apresentação à noite (19h às 22h)
 
-Simulado para segunda, 30/11, às 19h e às 21h30, com o mock e o `DEMO_CHECKIN`: tudo funciona nos dois horários.
+Testado às 19h e às 21h30, com o mock e o `DEMO_CHECKIN`: tudo funciona nos dois horários.
 
 | O que mostrar | Com quem | À noite |
 |---|---|---|

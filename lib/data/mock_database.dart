@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import '../models/agendamento.dart';
 import '../models/aviso.dart';
 import '../models/enums.dart';
@@ -72,6 +74,25 @@ class MockDatabase {
   // Gerador de ids para registros novos (o banco real faz isso sozinho).
   int _proximoId = 100000;
   int novoId() => _proximoId++;
+
+  /// Id de um paciente que se cadastra pelo app.
+  ///
+  /// Com o Supabase, esse id vai para o banco compartilhado. Um contador
+  /// recomeçaria em 100000 a cada abertura do app, e dois celulares dariam
+  /// o mesmo id a pessoas diferentes (uma veria os agendamentos da outra).
+  /// Por isso é sorteado, longe dos dados de exemplo (< 500000) e dos
+  /// perfis do Google (500000 em diante), e cabe no `int` do Postgres.
+  int novoIdUsuarioCadastrado() {
+    while (true) {
+      final id = primeiroIdCadastro +
+          _sorteio.nextInt(ultimoIdCadastro - primeiroIdCadastro);
+      if (!usuarios.any((u) => u.id == id)) return id;
+    }
+  }
+
+  static const primeiroIdCadastro = 10000000;
+  static const ultimoIdCadastro = 2000000000;
+  static final _sorteio = Random.secure();
 
   // ---------------------------------------------------------------------
   // Buscas por id

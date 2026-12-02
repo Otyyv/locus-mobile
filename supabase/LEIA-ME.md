@@ -9,7 +9,7 @@ O app Android lê e grava num banco de verdade, no Supabase. É o banco do proje
 | Instituição, serviços, profissionais, horários, **agendamentos**, **check-in por QR Code** e **lista de espera** | Login por e-mail e avisos |
 
 - **Regras de negócio:** ficam em funções do banco, em `schema.sql`. São as mesmas do app: 24h para cancelar, 48h para confirmar, vagas por semestre, 1 agendamento por horário, a janela do check-in (de 1h antes até 30 min depois do início) e a lista de espera (cancelar oferece a vaga ao 1º da fila). O `test/supabase_checkin_test.dart` e o `test/supabase_lista_espera_test.dart` conferem se as regras são iguais no banco e no app.
-- **Chave do app:** o app usa a chave **pública** do Supabase. Com ela, só dá para **ler** as tabelas; escrever, só pelas funções.
+- **Chave do app:** o app usa a chave **pública** do Supabase. Com ela, só dá para **ler** as tabelas; escrever, só pelas funções. As funções conferem as regras, mas **não conferem quem está chamando**: veja a seção 8, "Limitações conhecidas".
 - **Ligar ou desligar:** sem o arquivo `supabase.json`, o app roda normalmente com o mock.
 
 ## 1. Criar o banco (uma vez)
@@ -57,6 +57,8 @@ Use as **migrações** da pasta `supabase/migracoes/`, em ordem. Elas **só acre
 | `001_checkin.sql` | Check-in por QR Code: colunas `codigo_checkin` e `data_checkin` e a função `fazer_checkin` | ✅ Rodada em 27/11/2026 (129 agendamentos ganharam código) |
 | `002_login_google.sql` | Login com Google: tabela `perfil_paciente` e a função `entrar_com_google` | ✅ Rodada em 27/11/2026 |
 | `003_lista_espera.sql` | Lista de espera: tabela `lista_espera`, funções da fila e `agendar`/`cancelar_agendamento` usando a fila | ✅ Rodada em 29/11/2026 (fila vazia até rodar o `seed.sql` de novo) |
+| `004_agendar_sem_atalho.sql` | Correção: `agendar` passa a ignorar o parâmetro antigo `p_recebeu_vaga`, que deixava furar a fila e o limite de vagas | ⏳ **Falta rodar** no banco do grupo |
+| `005_vaga_concorrencia_e_fila.sql` | Correções: `agendar` trava o serviço (duas pessoas não pegam a última vaga juntas); quem desiste da vaga ofertada passa a vaga para o próximo da fila | ⏳ **Falta rodar** no banco do grupo (depois da 004) |
 
 Para rodar: **SQL Editor** → **New query** → cole o arquivo inteiro → **Run**. A última linha mostra uma conferência. Se der erro no meio, o Supabase desfaz tudo (nada fica pela metade).
 
@@ -136,7 +138,7 @@ Como funciona: o app abre a página do Google no navegador do celular; depois de
 - **O Google mostra "Acesso bloqueado":** o e-mail não está em **Test users**.
 - A tela do Google mostra o endereço do Supabase (`...supabase.co`) em vez de "Vitta". Trocar isso exige um domínio próprio no Supabase (plano pago).
 
-**Limites desta versão:** o perfil do Google fica no banco, mas a lista de espera e os avisos continuam no mock (como para os outros usuários). Editar perfil e trocar senha valem só para contas com e-mail e senha.
+**Limites desta versão:** o perfil do Google fica no banco, mas os avisos continuam no mock (como para os outros usuários). Editar perfil e trocar senha valem só para contas com e-mail e senha.
 
 ## 7. Alertas com som e vibração
 
@@ -158,10 +160,37 @@ O canal **"Alertas de atendimento"** do Android toca o som do Vitta (`android/ap
 **Testar com um celular só** (modo demonstração): o botão **"Cheguei à clínica"** aparece no **próximo atendimento a qualquer hora**, o alerta do prestador toca no mesmo celular e, 10 s depois, o de check-in confirmado. Não depende dos horários do banco nem da internet; se o atendimento estiver no horário do check-in, o check-in também é gravado no Supabase.
 
 ```powershell
-flutter run -d 0088874915 --dart-define-from-file=supabase.json --dart-define=DEMO_ALERTAS=true
+flutter run --dart-define-from-file=supabase.json --dart-define=DEMO_ALERTAS=true
 ```
 
 **Limites:** os alertas vindos do outro celular chegam com o app aberto ou em segundo plano há pouco tempo (com o app fechado seria preciso o Firebase). A hora do "Cheguei" fica só no celular do paciente. O lembrete de 15 minutos pode atrasar alguns minutos (o Android economiza bateria).
+
+## 8. Limitações conhecidas
+
+Este banco é de **demonstração acadêmica**. Ele confere as regras de negócio, mas ainda não está pronto para dados reais de pacientes. As limitações abaixo foram encontradas na revisão do código e ficam registradas aqui.
+
+### Segurança: o banco não sabe quem está chamando
+
+**O motivo:** o login por e-mail e senha ainda fica no mock do app (só o login com Google usa o Supabase). Então o banco não tem como saber se quem chama uma função é a Maria, a Carla ou outra pessoa. O app manda o número do usuário, e o banco acredita.
+
+**O que isso permite:** a chave pública vai dentro do APK. Quem extrair a chave do APK e chamar o Supabase direto, sem o app, consegue:
+- **ler todos os agendamentos e a lista de espera:** a política de leitura é `using (true)`, o que inclui o código do check-in, as observações e o número de cada paciente;
+- **agir em nome de outra pessoa:** as funções `agendar`, `cancelar_agendamento`, `confirmar_presenca`, `sair_lista_espera` e `entrar_lista_espera` aceitam o número de qualquer usuário ou agendamento;
+- **agir como prestador:** `registrar_atendimento`, `abrir_horario`, `fechar_horario`, `oferecer_vaga_ao_primeiro`, `remover_da_lista_espera` e `fazer_checkin` não conferem se quem chama é mesmo o prestador do serviço.
+
+**Pelo app, nada disso acontece:** as telas só mostram e só fazem o que o perfil logado pode.
+
+**Como corrigir (próxima versão):**
+1. Levar o login por e-mail e senha para o **Supabase Auth**, como já foi feito com o Google (`perfil_paciente`, migração 002).
+2. Nas funções, trocar o `p_id_usuario` que vem do app por `auth.uid()`, que o próprio Supabase garante. Nas funções do prestador, conferir com `auth.uid()` se ele é o profissional do serviço.
+3. Trocar as políticas `using (true)` de `agendamento` e `lista_espera` por "cada um vê só o que é seu" (paciente) ou "o que é do seu serviço" (prestador).
+4. Tirar o `grant execute ... to anon` das funções que gravam, deixando só para `authenticated`.
+
+### Outras limitações
+
+- **Vagas por semestre:** a contagem (`vagas_ocupadas`) soma todos os agendamentos não cancelados, sem separar por semestre. Na demonstração não faz diferença, porque o seed recria os dados. Para corrigir, o grupo precisa definir as datas de início e fim de cada semestre (o calendário acadêmico da UNIT não segue janeiro/julho).
+- **Cadastro de pacientes novos com o Supabase:** o cadastro por e-mail fica no mock, então a conta só existe naquele celular e some ao fechar o app. O número do paciente é sorteado, para não repetir entre celulares.
+- **Aviso da vaga passada adiante:** quando alguém desiste da vaga ofertada, o banco passa a vaga para o próximo (migração 005), mas com o Supabase o próximo não recebe o aviso dentro do app, porque os avisos ainda ficam no mock. Ele vê a vaga ao abrir a lista de espera.
 
 ## Para regenerar o seed
 

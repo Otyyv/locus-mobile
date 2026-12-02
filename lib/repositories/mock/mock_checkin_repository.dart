@@ -23,7 +23,7 @@ class MockCheckinRepository implements CheckinRepository {
   }) async {
     await _db.simularRede();
 
-    // 1) É um QR de check-in do Locus, com o código certo?
+    // 1) É um QR de check-in do Vitta, com o código certo?
     // A mensagem é a mesma nos dois casos, para não dar pistas de quais
     // agendamentos existem.
     const invalido = RepositoryException(

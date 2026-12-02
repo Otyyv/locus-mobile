@@ -46,7 +46,7 @@ class CheckinQr {
   }
 
   /// Lê o texto de um QR. Devolve `null` se não for um QR de check-in do
-  /// Locus (ex.: o QR de um site, de um boleto...).
+  /// Vitta (ex.: o QR de um site, de um boleto...).
   static LeituraCheckin? ler(String texto) {
     final limpo = texto.trim();
     if (!limpo.startsWith(_prefixo)) return null;

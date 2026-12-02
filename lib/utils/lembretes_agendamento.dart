@@ -27,11 +27,16 @@ const tituloLembrete = 'Lembrete de atendimento – Clínica-escola UNIT';
 const lembreteNoDia = Duration(hours: 1);
 const lembreteUltimoAviso = Duration(minutes: 15);
 
+/// O lembrete da véspera toca 2 horas ANTES do fim do prazo para cancelar
+/// (24h antes do atendimento). Se tocasse em cima do prazo, chegaria tarde:
+/// o Android atrasa um pouco as notificações para economizar bateria.
+const margemLembreteVespera = Duration(hours: 2);
+
 /// Parte 3: calcula os lembretes dos agendamentos ativos e futuros.
 ///
 /// - Quando a confirmação de presença abre (48h antes), se ainda não
 ///   foi confirmada.
-/// - Na véspera (24h antes), último momento para cancelar pelo app.
+/// - Na véspera (26h antes), 2 horas antes do fim do prazo para cancelar.
 /// - No dia: 1 hora antes (quando o check-in abre) e 15 minutos antes.
 ///
 /// Todos tocam o som e a vibração dos alertas do Vitta.
@@ -66,9 +71,10 @@ List<LembreteAgendado> calcularLembretes(
       );
     }
 
-    final vespera = a.inicio.subtract(
+    final prazoCancelar = a.inicio.subtract(
       RegrasNegocio.antecedenciaMinimaCancelamento,
     );
+    final vespera = prazoCancelar.subtract(margemLembreteVespera);
     if (vespera.isAfter(agora)) {
       lembretes.add(
         LembreteAgendado(
@@ -77,7 +83,8 @@ List<LembreteAgendado> calcularLembretes(
           titulo: tituloLembrete,
           texto:
               'Seu atendimento é amanhã, $quando. Se não puder ir, cancele '
-              'agora pelo app para liberar a vaga.',
+              'pelo app até as ${Formatadores.hora(prazoCancelar)} de hoje '
+              'para liberar a vaga.',
         ),
       );
     }
