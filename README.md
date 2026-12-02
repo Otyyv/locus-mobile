@@ -228,7 +228,7 @@ lib/
 ├── services/              # lembretes de consulta (notificações no celular)
 └── utils/                 # regras de prazo, formatadores, validadores e o texto do QR
 test/                      # testes automáticos
-docs/                      # check-in por QR Code, marca, prints das telas e apresentação (pitch)
+docs/                      # check-in por QR Code, marca (logo) e apresentação (pitch)
 tool/                      # gera o supabase/seed.sql a partir dos dados de exemplo
 supabase/                  # banco real: tabelas, funções com as regras e dados de exemplo
 ```
